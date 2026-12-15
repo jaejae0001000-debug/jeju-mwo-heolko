@@ -11,7 +11,7 @@
               "-ExecutionPolicy",
               "Bypass",
               "-File",
-              "C:\\Users\\user\\Desktop\\RUN 1일차\\.claude\\hooks\\auto-commit-check.ps1"
+              "C:\\Users\\user\\Desktop\\ZPT 기업과제\\.claude\\hooks\\auto-commit-check.ps1"
             ],
             "timeout": 30,
             "statusMessage": "커밋할 변경 확인 중"
