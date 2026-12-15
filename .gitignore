@@ -1,0 +1,7 @@
+# 개인용 Claude 설정 (저장소에 올리지 않음)
+.claude/settings.local.json
+
+# 시스템 파일
+Thumbs.db
+desktop.ini
+.DS_Store
