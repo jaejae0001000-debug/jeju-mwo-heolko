@@ -57,6 +57,7 @@ p{margin:0 0 12px;max-width:68ch}
 .rl .nm span{font-size:12.5px;font-weight:500;opacity:.8;white-space:nowrap}
 .rl .ms{display:block;margin-top:2px;opacity:.9}
 .rl .ms b{color:#ffd7a8}
+.rl .ms.ms0{opacity:.7}
 .seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;margin-top:14px;border-radius:16px}
 .seg button{flex:1 1 auto;font:inherit;font-size:14px;font-weight:500;min-height:40px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:#fff;cursor:pointer}
 .seg button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111418;font-weight:600}
@@ -286,7 +287,7 @@ footer{padding:32px max(5vw,20px);font-size:14px;color:var(--soft)}
 
 <section class="band alt" id="s6"><div class="wrap">
  <div class="lab">6. 하고 싶은 기능 (제한 없이 전부)</div>
- <h2>15개 기능 중 무엇을 남길지는 Day 6에 정합니다</h2>
+ <h2>16개 기능 중 무엇을 남길지는 Day 6에 정합니다</h2>
  <p>우선순위는 제안입니다. <span class="pri p1">핵심</span>은 이틀 안에 꼭 만들 기능입니다.</p>
  <table class="stack"><thead><tr><th>기능</th><th>설명</th><th>우선순위</th></tr></thead><tbody id="ft"></tbody></table>
 </div></section>
@@ -385,6 +386,7 @@ const F=[
 ['날씨 연동 배경','실시간 날씨에 따라 앱 배경이 자동으로 바뀜 (맑음·흐림·비·강풍·눈·노을)','핵심 (첫인상)'],
 ['대화형 추천','위치·동행·남은 시간을 말하면 3곳 추천','핵심'],
 ['날씨에 따른 일정 재구성','비·강풍이면 같은 테마로 다른 지역이나 실내로 교체','핵심'],
+['관광지 함께 추천','자연 명소 외에 무료 전시, 테마파크, 수족관, 박물관·체험관도 미션 없는 "자유 관람" 장소로 추천. 비·강풍·눈이면 3곳 중 1곳은 실내 관광지로 채움','중요'],
 ['맑은 날 vs 비 오는 날 비교','같은 질문에 날씨별 답을 나란히 보여 주는 시연용 화면','핵심 (발표용)'],
 ['물때 맞춤 해안 명소','썰물 시간에만 열리는 곳과 추천 시간대','중요'],
 ['제철 캘린더','이달의 음식·체험·꽃 (12월부터 직접 정리)','중요'],
@@ -533,6 +535,44 @@ const PL=[
 ['나바론 절벽','추자','바다 위로 솟은 절벽길이 맑은 날 가장 멋져요.',['날씨'],'전망대 인증샷','SC','CH',[11,17]],
 ['추자 제철 삼치 점심','추자','겨울 제철 삼치와 섬 밥상을 즐겨요.',['제철'],'오늘 미션 스탬프 확인','SC','CH',[11.5,14]],
 ['추자행 배편 확인','제주항','바람이 세거나 눈비가 오면 추자 배가 결항되거나 일찍 끊길 수 있어요. 운항 정보부터 확인할게요.',['날씨'],'결항이면 제주시 코스로 바꾸기','RWN','CH',[7,15.5],'운항 정보 먼저'],
+['산지천갤러리','제주시','원도심 산지천 옆 무료 전시관이에요. 비 와도 들르기 좋아요.',['관광','무료'],'','SCRNW','N',[10,18]],
+['제주도립미술관','제주시','신제주의 도립미술관. 관람료가 저렴하고 실내라 날씨 걱정이 없어요.',['관광'],'','SCRNW','N',[9,18]],
+['넥슨컴퓨터박물관','제주시','옛 게임과 컴퓨터를 직접 만져 보는 체험형 박물관이에요(유료).',['관광','체험'],'','SCRNW','N',[10,18]],
+['제주목 관아','제주시','원도심 한가운데 조선시대 관아. 짧게 둘러보기 좋아요.',['관광'],'','SC','N',[9,18]],
+['아라리오뮤지엄 탑동시네마','제주시','옛 극장을 고친 현대미술관이에요(유료).',['관광'],'','SCRNW','N',[10,19]],
+['제주4·3평화공원 기념관','제주시','제주 4·3의 역사를 배우는 무료 기념관이에요.',['관광','무료'],'','SCRNW','N',[9,18]],
+['제주문학관','제주시','제주 문학과 작가 이야기를 보는 무료 전시관이에요.',['관광','무료'],'','SCRNW','N',[9,18]],
+['아르떼뮤지엄 제주','애월','빛과 소리로 꾸민 몰입형 미디어아트 전시예요(유료).',['관광'],'','SCRNW','W',[10,20]],
+['9.81파크','애월','중력으로 달리는 레이싱 테마파크예요(유료).',['관광','체험'],'','SC','W',[9,18]],
+['더마파크','한림','말 공연과 승마 체험을 보는 테마파크예요(유료).',['관광','체험'],'','SC','W',[9,17]],
+['한림공원','한림','야자수길과 동굴, 정원을 한 번에 도는 유료 공원이에요.',['관광'],'','SC','W',[9,18]],
+['제주유리박물관','한경','유리 작품을 보고 공예 체험도 하는 곳이에요(유료).',['관광','체험'],'','SCRNW','W',[9,18]],
+['김창열미술관','한경','물방울 그림으로 유명한 화가의 도립미술관이에요.',['관광'],'','SCRNW','W',[9,18]],
+['제주항공우주박물관','안덕','항공기 전시와 우주 체험관이 있는 대형 실내 박물관이에요(유료).',['관광','체험'],'','SCRNW','SW',[9,18]],
+['오설록 티뮤지엄','안덕','녹차밭 옆 무료 차 박물관. 비 오는 날 실내에서 쉬어 가기 좋아요.',['관광','무료'],'','SCRNW','SW',[9,18]],
+['본태박물관','안덕','건축이 아름다운 전통·현대 공예 박물관이에요(유료).',['관광'],'','SCRNW','SW',[10,18]],
+['신화테마파크','안덕','놀이기구가 있는 가족형 테마파크예요(유료).',['관광','체험'],'','SC','SW',[10,18]],
+['카멜리아힐','안덕','겨울 동백으로 유명한 유료 정원이에요.',['관광'],'','SC','SW',[8.5,18]],
+['세계자동차&피아노박물관','안덕','클래식 자동차와 피아노를 전시한 실내 박물관이에요(유료).',['관광'],'','SCRNW','SW',[9,18]],
+['제주 초콜릿박물관','대정','초콜릿 만드는 과정을 보는 작은 박물관이에요(유료).',['관광'],'','SCRNW','SW',[10,18]],
+['테디베어뮤지엄','중문','곰인형으로 꾸민 실내 박물관이에요(유료).',['관광'],'','SCRNW','S',[9,19]],
+['박물관은 살아있다','중문','착시 그림 앞에서 사진 찍는 실내 체험관이에요(유료).',['관광','체험'],'','SCRNW','S',[9,20]],
+['이중섭미술관','서귀포','화가 이중섭이 살던 거리의 작은 미술관이에요. 관람료가 저렴해요.',['관광'],'','SCRNW','S',[9.5,17.5]],
+['기당미술관','서귀포','서귀포 시내의 작은 시립미술관이에요.',['관광'],'','SCRNW','S',[9,18]],
+['서귀포 감귤박물관','서귀포','감귤의 역사를 보고 겨울엔 귤 체험도 하는 곳이에요(유료).',['관광','체험'],'','SCRNW','S',[9,18]],
+['휴애리 자연생활공원','남원','겨울 동백과 귤, 동물 먹이 주기를 하는 유료 공원이에요.',['관광','체험'],'','SC','SE',[9,18]],
+['제주민속촌','표선','옛 제주 마을을 옮겨 놓은 야외 박물관이에요(유료).',['관광'],'','SC','SE',[9,17.5]],
+['성읍민속마을','표선','지금도 사람이 사는 옛 마을. 무료로 둘러볼 수 있어요.',['관광','무료'],'','SC','SE',[9,18]],
+['제주허브동산','표선','허브 정원과 저녁 불빛 정원으로 유명한 유료 공원이에요.',['관광'],'','SCD','SE',[9,21.5]],
+['아쿠아플라넷 제주','성산','대형 수조와 해양 생물 공연이 있는 아쿠아리움이에요(유료).',['관광','수족관'],'','SCRNW','E',[9.5,18]],
+['빛의 벙커','성산','옛 통신 벙커 안에서 보는 몰입형 미디어아트예요(유료).',['관광'],'','SCRNW','E',[10,18]],
+['일출랜드','성산','미천굴 동굴과 정원을 걷는 유료 관광지예요.',['관광'],'','SCRW','E',[8.5,17.5]],
+['스누피가든','구좌','스누피 캐릭터로 꾸민 실내외 정원이에요(유료).',['관광'],'','SC','E',[9,18]],
+['메이즈랜드','구좌','돌로 쌓은 미로를 푸는 테마파크예요(유료).',['관광','체험'],'','SC','E',[9,17.5]],
+['제주레일바이크','구좌','오름 사이를 달리는 레일바이크예요(유료).',['관광','체험'],'','SC','E',[9,17]],
+['에코랜드 테마파크','조천','곶자왈 숲 사이를 기차로 도는 테마파크예요(유료).',['관광'],'','SC','E',[8.5,17]],
+['제주돌문화공원','조천','제주 돌과 설문대할망 이야기를 보는 넓은 공원이에요(유료).',['관광'],'','SCRW','E',[9,18]],
+['제주항일기념관','조천','제주의 항일 운동 역사를 보는 무료 기념관이에요.',['관광','무료'],'','SCRNW','E',[9,18]],
 ['오늘의 기록','숙소','오늘 깬 미션으로 제주 지도를 색칠해요.',[],'스탬프 3개 모으면 배지','T','X',['S+2',23.5]]];
 const LOC={
 city:{n:'제주시 시내',a:'북부 · 원도심·신제주',o:['N','M','E','W','X'],k:/제주시|시내|공항|원도심|신제주|노형|연동|동문|이호|탑동/},
@@ -569,7 +609,8 @@ const autoSky=()=>now>=SS+.5?'night':now>=SS-1?'dusk':'sun';
 const recsNow=()=>{const L=LOC[loc],c=WC[k],out=[],has=n=>out.some(o=>o[0]===n),isl=ISL[L.o[0]];
 if(isl&&now>=isl.last-2.5&&now<isl.last)out.push(['마지막 배 타고 나오기',L.a+' · '+fmt(isl.last)+' 전','섬에서 나오는 마지막 배가 '+fmt(isl.last)+'쯤이에요(예시, 운항 정보 확인). 그 뒤 일정은 '+isl.to+' 쪽으로 옮겼어요.',['시간'],'배 시간 15분 전 선착장 도착']);
 if(loc==='aewol'&&k==='rain')L.rain.forEach(n=>{const i=PL.find(p=>p[0]===n);if(i&&isOpen(i)&&out.length<3)out.push(lab(i))});
-const add=t=>{for(const r of L.o){for(const i of PL)if(out.length<3&&i[6]===r&&t(i)&&isOpen(i)&&!has(i[0]))out.push(lab(i));if(out.length>=3)return}};
+const add=(t,m=3)=>{for(const r of L.o){for(const i of PL)if(out.length<m&&i[6]===r&&t(i)&&isOpen(i)&&!has(i[0]))out.push(lab(i));if(out.length>=m)return}};
+const T=i=>!i[4];if(/[RNW]/.test(c)&&out.length<3){add(i=>i[5].includes(c)&&!T(i),2);add(i=>i[5].includes(c)&&T(i))}
 add(i=>i[5].includes(c));if(out.length<3)add(i=>/[DT]/.test(i[5]));return out};
 const findLoc=s=>Object.keys(LOC).filter(id=>id!=='aewol').find(id=>LOC[id].k.test(s))||(LOC.aewol.k.test(s)?'aewol':null);
 let loc='aewol';
@@ -584,7 +625,7 @@ lm.addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);lb.focus({pre
 document.addEventListener('click',e=>{if(!lm.hidden&&!lm.contains(e.target))menu(false)});
 setLoc('aewol',false);
 const set=n=>{k=n;const v=W[n],r=R[n];el('wchip').textContent=r[0];['c1','c2','c3','c4'].forEach((id,i)=>el(id).textContent=r[1][i]);if(n==='rain'&&loc!=='aewol')el('c1').textContent='비 9°';el('c3').textContent=now>SS?hm(SS)+' 지남':hm(SS);el('rs').textContent=curSub();
-el('recs').innerHTML=curRecs().map(a=>`<li><span class="nm">${a[0]}<span>${a[1]}</span></span><span class="ms"><b>미션</b> ${a[2]}</span></li>`).join('');
+el('recs').innerHTML=curRecs().map(a=>`<li><span class="nm">${a[0]}<span>${a[1]}</span></span>${a[2]?`<span class="ms"><b>미션</b> ${a[2]}</span>`:`<span class="ms ms0">자유 관람 · 미션 없음</span>`}</li>`).join('');
 hero.style.background=v.sky[1];seed();if(rm)draw(0);
 document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===n||(b.dataset.w==='auto'&&!!auto)))};
 const order=['sun','cloud','rain','snow','wind','dusk','night'];
@@ -618,7 +659,7 @@ const box=say('a','데이터를 골라 확인하고 있어요'),ul=document.crea
 it.st.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.appendChild(ul);lg.scrollTop=lg.scrollHeight;
 for(const li of ul.children){await wait(650);li.classList.add('ok')}
 await wait(300);if(auto){clearInterval(auto);auto=null}set(it.w);
-if(it.r){el('recs').innerHTML=it.r.map(a=>`<li><span class="nm">${a[0]}<span>${a[1]}</span></span><span class="ms"><b>미션</b> ${a[2]}</span></li>`).join('');el('rs').textContent=it.rs}
+if(it.r){el('recs').innerHTML=it.r.map(a=>`<li><span class="nm">${a[0]}<span>${a[1]}</span></span>${a[2]?`<span class="ms"><b>미션</b> ${a[2]}</span>`:`<span class="ms ms0">자유 관람 · 미션 없음</span>`}</li>`).join('');el('rs').textContent=it.rs}
 const ans=say('a',it.a+' (시연용 예시 답변)'),go=document.createElement('button');go.type='button';go.className='ap-go';go.textContent='추천 카드 보기';go.addEventListener('click',close);ans.appendChild(go);lg.scrollTop=lg.scrollHeight;busy=false};
 document.querySelectorAll('#apc button').forEach(b=>b.addEventListener('click',()=>ask(b.textContent)));
 el('apf').addEventListener('submit',e=>{e.preventDefault();ask(qi.value)});
