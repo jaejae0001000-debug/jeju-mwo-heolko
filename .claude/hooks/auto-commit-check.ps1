@@ -13,8 +13,14 @@ $git = 'C:\Program Files\Git\cmd\git.exe'
 if (-not (Test-Path $git)) { $git = 'git' }
 
 $changes = & $git -C $dir status --porcelain 2>$null
-if (-not $changes) { exit 0 }
+# GitHub에 아직 안 올린 커밋 수
+$ahead = & $git -C $dir rev-list --count '@{u}..HEAD' 2>$null
+if (-not $ahead) { $ahead = 0 }
 
-$reason = "Uncommitted changes in the project. Check git status/diff, write a short Korean commit title describing what changed, run git add -A and git commit, then tell the user the commit title in one line."
+if ($changes) {
+  $reason = "Uncommitted changes in the project. Check git status/diff, write a short Korean commit title describing what changed, run git add -A and git commit, then git push to GitHub (origin main). Tell the user the commit title in one line."
+} elseif ([int]$ahead -gt 0) {
+  $reason = "There are $ahead commit(s) not yet pushed to GitHub. Run git push (origin main) and tell the user in one line."
+} else { exit 0 }
 @{ decision = 'block'; reason = $reason } | ConvertTo-Json -Compress
 exit 0
