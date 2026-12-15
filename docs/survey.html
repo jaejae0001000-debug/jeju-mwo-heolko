@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3a9ec4">
+<title>오늘 제주 뭐 헐코? 사용자 설문</title>
+<style>
+:root{
+  --tg:#ff8a1f; --tg2:#ffb347; --ink:#123247; --sub:#4d6b7d;
+  --glass:rgba(255,255,255,.72); --line:rgba(18,50,71,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(180deg,#8fd3f0 0%,#5db7dd 38%,#3a9ec4 62%,#2b86ad 100%);
+  min-height:100dvh; overflow-x:hidden;
+}
+/* 제주 풍경: 한라산 + 오름 + 바다 */
+.scene{position:fixed;left:0;right:0;bottom:0;height:42vh;pointer-events:none;z-index:0}
+.scene svg{width:100%;height:100%;display:block}
+.sun{position:fixed;top:9vh;right:12vw;width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle,#fff6d6 0%,#ffe08a 45%,rgba(255,224,138,0) 70%);z-index:0}
+.wave{animation:wv 7s ease-in-out infinite alternate}
+.wave2{animation:wv 9s ease-in-out infinite alternate-reverse}
+@keyframes wv{from{transform:translateX(0)}to{transform:translateX(-40px)}}
+
+.app{position:relative;z-index:1;max-width:460px;margin:0 auto;min-height:100dvh;
+  display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))}
+
+/* 상단: 로고 · 진행 바 */
+.top{display:flex;align-items:center;gap:10px;height:40px}
+.back{width:36px;height:36px;border:0;border-radius:12px;background:rgba(255,255,255,.35);
+  display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .2s}
+.back[hidden]{display:grid;visibility:hidden}
+.brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;color:#fff;letter-spacing:-.3px;text-shadow:0 1px 6px rgba(0,60,90,.25)}
+.count{margin-left:auto;font-size:13px;font-weight:700;color:#fff;opacity:.95}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.35);margin:10px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--tg2),var(--tg));box-shadow:0 0 10px rgba(255,138,31,.6);transition:width .45s cubic-bezier(.3,.8,.3,1)}
+.bar.off{visibility:hidden}
+
+/* 카드 */
+.stage{flex:1;position:relative}
+.card{background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  border:1px solid rgba(255,255,255,.7);border-radius:26px;padding:24px 20px 20px;
+  box-shadow:0 18px 40px rgba(0,50,80,.18);animation:in .38s cubic-bezier(.3,.8,.3,1)}
+.card.back-in{animation:inb .38s cubic-bezier(.3,.8,.3,1)}
+@keyframes in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes inb{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.qn{display:inline-block;font-size:12px;font-weight:800;color:var(--tg);background:rgba(255,138,31,.12);
+  padding:4px 10px;border-radius:99px;margin-bottom:12px}
+h1{font-size:22px;line-height:1.38;letter-spacing:-.5px;font-weight:800;word-break:keep-all}
+h2{font-size:21px;line-height:1.4;letter-spacing:-.5px;font-weight:800;word-break:keep-all}
+.hint{margin-top:6px;font-size:13px;color:var(--sub)}
+.lead{margin-top:12px;font-size:15px;line-height:1.65;color:var(--sub);word-break:keep-all}
+
+/* 보기 */
+.opts{margin-top:18px;display:flex;flex-direction:column;gap:9px}
+.opt{width:100%;text-align:left;font:inherit;font-size:15.5px;line-height:1.4;color:var(--ink);
+  background:rgba(255,255,255,.85);border:1.5px solid var(--line);border-radius:16px;
+  padding:14px 14px 14px 46px;position:relative;cursor:pointer;word-break:keep-all;transition:all .15s}
+.opt::before{content:"";position:absolute;left:15px;top:50%;width:20px;height:20px;margin-top:-10px;
+  border:2px solid #b9c9d3;border-radius:50%;background:#fff;transition:all .15s}
+.multi .opt::before{border-radius:7px}
+.opt:active{transform:scale(.985)}
+.opt.on{border-color:var(--tg);background:#fff7ef;box-shadow:0 4px 14px rgba(255,138,31,.18)}
+.opt.on::before{border-color:var(--tg);background:var(--tg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 6.8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.opt.dim{opacity:.45}
+
+/* 점수 */
+.scale{margin-top:22px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.scale button{font:inherit;font-size:20px;font-weight:800;color:var(--ink);aspect-ratio:1;border-radius:16px;
+  border:1.5px solid var(--line);background:rgba(255,255,255,.85);cursor:pointer;transition:all .15s}
+.scale button.on{background:linear-gradient(160deg,var(--tg2),var(--tg));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(255,138,31,.35);transform:translateY(-2px)}
+.ends{display:flex;justify-content:space-between;margin-top:9px;font-size:12.5px;color:var(--sub)}
+
+textarea{margin-top:18px;width:100%;min-height:150px;font:inherit;font-size:15.5px;line-height:1.55;color:var(--ink);
+  background:rgba(255,255,255,.88);border:1.5px solid var(--line);border-radius:16px;padding:14px;resize:none;outline:none}
+textarea:focus{border-color:var(--tg)}
+
+/* 하단 버튼 */
+.foot{padding-top:16px}
+.btn{width:100%;height:56px;border:0;border-radius:18px;font:inherit;font-size:17px;font-weight:800;color:#fff;cursor:pointer;
+  background:linear-gradient(160deg,var(--tg2),var(--tg));box-shadow:0 10px 24px rgba(255,120,20,.35);transition:all .2s}
+.btn:active{transform:scale(.985)}
+.btn:disabled{background:rgba(255,255,255,.55);color:rgba(18,50,71,.4);box-shadow:none;cursor:default}
+
+/* 시작·감사 화면 */
+.hero{text-align:center;padding:30px 22px 26px}
+.hero .ic{width:96px;height:96px;margin:0 auto 16px}
+.chips{display:flex;justify-content:center;gap:6px;margin-top:16px;flex-wrap:wrap}
+.chips span{font-size:12.5px;font-weight:700;color:#2b6f8f;background:rgba(43,134,173,.12);padding:6px 11px;border-radius:99px}
+.note{margin-top:14px;font-size:12px;color:var(--sub);opacity:.85}
+.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.3) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.conf i{position:absolute;top:-20px;width:10px;height:10px;border-radius:50%;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<div class="sun"></div>
+<div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 400 260" preserveAspectRatio="none">
+    <!-- 한라산 -->
+    <path d="M-10 170 C60 150 110 92 175 70 C190 65 205 65 220 70 C285 92 330 140 410 160 L410 260 L-10 260Z" fill="#4f8f6a" opacity=".85"/>
+    <path d="M168 74 C182 66 208 66 226 74 C214 78 182 79 168 74Z" fill="#eaf4f0" opacity=".9"/>
+    <!-- 오름 -->
+    <path d="M-10 190 C30 168 70 166 110 186 C140 172 175 172 205 190 L205 260 L-10 260Z" fill="#3f7d58"/>
+    <path d="M230 194 C265 174 300 172 335 190 C360 180 390 182 410 190 L410 260 L230 260Z" fill="#3a7552"/>
+    <!-- 유채꽃 들판 -->
+    <path d="M-10 205 C80 196 160 200 220 206 C300 212 350 204 410 206 L410 260 L-10 260Z" fill="#f2d24b"/>
+    <!-- 바다 -->
+    <g class="wave"><path d="M-40 222 Q-10 214 20 222 T80 222 T140 222 T200 222 T260 222 T320 222 T380 222 T440 222 T500 222 L500 260 L-40 260Z" fill="#2a8fb6"/></g>
+    <g class="wave2"><path d="M-40 236 Q-10 229 20 236 T80 236 T140 236 T200 236 T260 236 T320 236 T380 236 T440 236 T500 236 L500 260 L-40 260Z" fill="#1f7aa0"/></g>
+    <!-- 현무암 -->
+    <ellipse cx="40" cy="250" rx="26" ry="10" fill="#3b3f45"/><ellipse cx="72" cy="254" rx="16" ry="7" fill="#2f3338"/>
+    <ellipse cx="350" cy="252" rx="22" ry="9" fill="#33373c"/>
+  </svg>
+</div>
+
+<div class="app">
+  <div class="top">
+    <button class="back" id="back" hidden aria-label="이전 문항">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8.5" fill="#ff8a1f"/><path d="M12 5c1-2 3-3 5-2.5-1 2-3 3-5 2.5z" fill="#3f9a5c"/></svg>
+      오늘 제주 뭐 헐코?
+    </div>
+    <div class="count" id="count"></div>
+  </div>
+  <div class="bar off" id="bar"><i></i></div>
+  <div class="stage" id="stage"></div>
+  <div class="foot"><button class="btn" id="next">시작하기</button></div>
+</div>
+<div class="conf" id="conf"></div>
+
+<script>
+const Q=[
+ {t:"제주에 몇 번 가 보셨나요?",type:"one",o:["아직 안 가 봤어요 (계획 중)","1번","2~3번","4번 이상","제주에 살아요"]},
+ {t:"제주에서 주로 누구와 다니나요?",type:"one",o:["혼자","친구","연인·배우자","아이와 함께 가족","부모님과 함께"]},
+ {t:"여행 중 날씨 때문에 계획을 바꾼 적이 있나요?",type:"one",o:["자주 있어요","가끔 있어요","거의 없어요"]},
+ {t:"그날 갈 곳을 정할 때 가장 불편한 점은 무엇인가요?",type:"multi",max:2,o:["날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","정보가 여러 앱·블로그에 흩어져 있어요","관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요","운영 시간·요금을 따로 확인해야 해요","지금 있는 곳에서 얼마나 먼지 판단하기 어려워요"]},
+ {t:"갈 곳을 찾을 때 주로 무엇을 쓰나요?",type:"multi",o:["네이버·카카오 지도","인스타그램","블로그·유튜브","여행 앱","지인 추천"]},
+ {t:"추천을 받을 때 꼭 반영됐으면 하는 것은?",type:"multi",max:3,o:["오늘 날씨","지금 위치에서 거리","지금 시간에 문 연 곳","물때 (바닷길·해루질·스노클링)","제철 음식·꽃","유료·무료","아이·반려동물 동반 가능 여부"]},
+ {t:"날씨와 물때를 보고 \"오늘 할 일 3가지\"를 바로 골라 주는 앱이 있다면 써 볼 생각이 있나요?",type:"scale",lo:"전혀 없어요",hi:"꼭 써 볼래요"},
+ {t:"추천 장소에서 미션(스탬프)을 깨면 기념품·할인을 주는 기능은 어떤가요?",type:"one",o:["꼭 해 보고 싶어요","보상이 좋으면 해 볼래요","별로 관심 없어요"]},
+ {t:"추천 결과를 어떤 모습으로 받고 싶나요?",type:"one",o:["앱 화면의 추천 카드","카카오톡 메시지","지도 위 표시","하루 일정표"]},
+ {t:"이런 기능이 있으면 좋겠다, 하는 점을 자유롭게 적어 주세요.",type:"text",opt:true}
+];
+const A=Q.map(q=>q.type==="multi"?[]:q.type==="text"?"":null);
+let i=-1, dir=1, timer=null;
+const $=s=>document.querySelector(s), stage=$("#stage"), next=$("#next"), back=$("#back"), bar=$("#bar"), count=$("#count");
+const tangerine=`<svg class="ic" viewBox="0 0 100 100"><circle cx="50" cy="56" r="36" fill="#ff8a1f"/><circle cx="38" cy="44" r="9" fill="#ffb347" opacity=".7"/><path d="M50 22c4-10 14-15 24-12-4 10-14 15-24 12z" fill="#3f9a5c"/><path d="M50 22v-8" stroke="#5a4632" stroke-width="3" stroke-linecap="round"/></svg>`;
+
+function hint(q){
+  if(q.type==="multi") return q.max?`최대 ${q.max}개까지 고를 수 있어요`:"해당하는 것을 모두 골라 주세요";
+  if(q.type==="scale") return "1점부터 5점까지 하나를 골라 주세요";
+  if(q.type==="text") return "선택 문항이에요. 비워 두고 제출해도 돼요";
+  return "하나만 골라 주세요";
+}
+function ok(){const q=Q[i],a=A[i];return q.type==="multi"?a.length>0:q.type==="text"?true:a!==null}
+
+function render(){
+  clearTimeout(timer);
+  const anim=dir<0?" back-in":"";
+  if(i<0){
+    bar.classList.add("off");back.hidden=true;count.textContent="";
+    stage.innerHTML=`<div class="card hero${anim}">${tangerine}
+      <h1>오늘 제주에서 뭐 헐지,<br>같이 정해 볼까요?</h1>
+      <p class="lead">날씨·물때·제철에 맞춰 오늘 할 일을 골라 주는 서비스를 만들고 있어요. 더 쓸모 있게 만들도록 의견을 들려주세요.</p>
+      <div class="chips"><span>10문항</span><span>약 2분</span><span>이름·연락처 안 물어요</span></div></div>`;
+    next.textContent="시작하기";next.disabled=false;return;
+  }
+  if(i>=Q.length){
+    bar.classList.remove("off");bar.firstElementChild.style.width="100%";back.hidden=true;count.textContent="완료";
+    stage.innerHTML=`<div class="card hero">${tangerine.replace('class="ic"','class="ic pop"')}
+      <h1>소중한 의견 고맙수다!</h1>
+      <p class="lead">들려주신 내용은 "오늘 제주 뭐 헐코?"를 만드는 데 꼭 반영할게요. 제주에서 좋은 하루 보내세요.</p>
+      <div class="chips"><span>☀️ 맑으면 오름</span><span>🌧️ 비 오면 실내</span><span>🌊 물때 맞춰 바다</span></div></div>`;
+    next.textContent="처음으로";next.disabled=false;confetti();return;
+  }
+  const q=Q[i];
+  bar.classList.remove("off");bar.firstElementChild.style.width=((i+1)/Q.length*100)+"%";
+  back.hidden=false;count.textContent=`${i+1} / ${Q.length}`;
+  let body="";
+  if(q.type==="one"||q.type==="multi"){
+    body=`<div class="opts ${q.type}">`+q.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join("")+`</div>`;
+  }else if(q.type==="scale"){
+    body=`<div class="scale">`+[1,2,3,4,5].map(n=>`<button data-k="${n}">${n}</button>`).join("")+`</div><div class="ends"><span>${q.lo}</span><span>${q.hi}</span></div>`;
+  }else{
+    body=`<textarea id="ta" placeholder="예) 비 오는 날 아이랑 갈 만한 곳을 더 많이 알려 주면 좋겠어요">${A[i]}</textarea>`;
+  }
+  stage.innerHTML=`<div class="card${anim}"><span class="qn">Q${i+1}</span><h2>${q.t}</h2><p class="hint">${hint(q)}</p>${body}</div>`;
+  next.textContent=i===Q.length-1?"제출하기":"다음";
+  paint();
+  stage.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+  const ta=$("#ta");if(ta)ta.oninput=()=>A[i]=ta.value;
+}
+function paint(){
+  const q=Q[i],a=A[i];
+  stage.querySelectorAll("[data-k]").forEach(b=>{
+    const k=+b.dataset.k,on=q.type==="multi"?a.includes(k):a===k;
+    b.classList.toggle("on",on);
+    b.classList.toggle("dim",q.type==="multi"&&q.max&&a.length>=q.max&&!on);
+  });
+  next.disabled=!ok();
+}
+function pick(k){
+  const q=Q[i];
+  if(q.type==="multi"){
+    const a=A[i],p=a.indexOf(k);
+    if(p>=0)a.splice(p,1);else if(!q.max||a.length<q.max)a.push(k);
+  }else{
+    A[i]=k;timer=setTimeout(go,380); // 하나 고르는 문항은 자동으로 다음
+  }
+  paint();
+}
+function go(){
+  if(i>=Q.length){A.forEach((_,k)=>A[k]=Q[k].type==="multi"?[]:Q[k].type==="text"?"":null);i=-1;dir=-1;render();return}
+  if(i>=0&&!ok())return;
+  if(i===Q.length-1)save();
+  i++;dir=1;render();window.scrollTo({top:0,behavior:"smooth"});
+}
+function save(){
+  const r={at:new Date().toISOString()};
+  Q.forEach((q,k)=>{const a=A[k];r["Q"+(k+1)]=q.type==="multi"?a.map(x=>q.o[x]):q.type==="one"?q.o[a]:a});
+  try{const all=JSON.parse(localStorage.getItem("heolko-survey")||"[]");all.push(r);localStorage.setItem("heolko-survey",JSON.stringify(all))}catch(e){}
+}
+function confetti(){
+  const c=$("#conf"),cols=["#ff8a1f","#ffb347","#f2d24b","#3f9a5c","#5db7dd","#fff"];c.innerHTML="";
+  for(let n=0;n<42;n++){const e=document.createElement("i");e.style.left=Math.random()*100+"vw";
+    e.style.background=cols[n%cols.length];e.style.animationDuration=(1.8+Math.random()*1.6)+"s";e.style.animationDelay=Math.random()*.5+"s";
+    if(n%3===0){e.style.borderRadius="3px";e.style.height="6px"}c.appendChild(e)}
+  setTimeout(()=>c.innerHTML="",4200);
+}
+next.onclick=go;
+back.onclick=()=>{if(i>=0&&i<Q.length){i--;dir=-1;render()}};
+render();
+</script>
+</body>
+</html>
