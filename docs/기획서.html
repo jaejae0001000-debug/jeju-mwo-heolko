@@ -108,7 +108,11 @@ p{margin:0 0 12px;max-width:68ch}
 .ap-st li.ok{opacity:1}
 .ap-st li::before{content:'○';display:inline-block;width:18px;color:#A9D1FF;font-weight:700}
 .ap-st li.ok::before{content:'✓'}
-.ap-c{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.ap-c button{flex:none}
+.ap-c{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.ap-c::-webkit-scrollbar{display:none}
+.ap-c{cursor:grab;user-select:none;-webkit-user-select:none;--fl:0px;--fr:0px;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
+.ap-c.fl{--fl:24px}.ap-c.fr{--fr:24px}
+.ap-c.dg,.ap-c.dg button{cursor:grabbing}.ap-c button{flex:none}
 .ap-c button,.ap-go{font:inherit;font-size:13px;font-weight:500;min-height:34px;padding:0 12px;border-radius:17px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
 .ap-go{display:block;margin-top:8px;font-weight:600}
 .ap form{display:flex;gap:6px;margin-top:8px}
@@ -831,6 +835,15 @@ await wait(300);if(auto){clearInterval(auto);auto=null}set(it.w);
 if(it.r){it.r=ordNN(it.r);el('recs').innerHTML=it.r.map(a=>`<li><span class="nm"><b class="pn">${a[0]}${a[3]?`<em class="fee">${a[3]}</em>`:``}</b><span>${a[1]}</span></span>${a[2]?`<span class="ms"><b>미션</b> ${a[2]}</span>`:`<span class="ms ms0">자유 관람 · 미션 없음</span>`}</li>`).join('');LAST=it.r;routeDraw(routeOf(LAST));el('rs').textContent=it.rs}
 const ans=say('a',it.a+' (시연용 예시 답변)'),go=document.createElement('button');go.type='button';go.className='ap-go';go.textContent='추천 카드 보기';go.addEventListener('click',close);ans.appendChild(go);lg.scrollTop=lg.scrollHeight;busy=false};
 document.querySelectorAll('#apc button').forEach(b=>b.addEventListener('click',()=>ask(b.textContent)));
+{const c=el('apc');let sx=0,sl=0,drag=false,moved=false;
+ const edge=()=>{const m=c.scrollWidth-c.clientWidth;c.classList.toggle('fl',c.scrollLeft>2);c.classList.toggle('fr',c.scrollLeft<m-2)};
+ c.addEventListener('scroll',edge,{passive:true});new ResizeObserver(edge).observe(c);
+ c.addEventListener('wheel',e=>{if(c.scrollWidth<=c.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();c.scrollLeft+=e.deltaY},{passive:false});
+ c.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;drag=true;moved=false;sx=e.clientX;sl=c.scrollLeft});
+ addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientX-sx;if(Math.abs(d)>4){moved=true;c.classList.add('dg')}if(moved)c.scrollLeft=sl-d});
+ addEventListener('pointerup',()=>{drag=false;c.classList.remove('dg')});
+ c.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+ c.addEventListener('dragstart',e=>e.preventDefault());edge()}
 el('apf').addEventListener('submit',e=>{e.preventDefault();ask(qi.value)});
 el('apx').addEventListener('click',close);
 ap.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
