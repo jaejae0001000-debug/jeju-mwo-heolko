@@ -138,6 +138,7 @@ body.chat main{opacity:0;visibility:hidden}
 .stops .sp b{display:block;font-size:15px;font-weight:700}
 .stops .sp small{font-size:12.5px;opacity:.78}
 .stops .leg{margin-left:19px;padding:2px 0 2px 21px;border-left:2px dashed rgba(255,255,255,.4);font-size:12.5px;font-weight:600;opacity:.85}
+.stops .leg .lt{font-weight:500;opacity:.8}
 .mnote{margin:10px 2px 0;font-size:12px;opacity:.68}
 @media(prefers-reduced-motion:reduce){.msheet,.msb{transition:none}#mapsvg .me .rp{animation:none;opacity:0}}
 .rf[hidden]{display:none}
@@ -197,7 +198,7 @@ body.chat main{opacity:0;visibility:hidden}
   <button type="button" class="ap-x" id="msx" aria-label="지도 닫기">×</button></div>
  <svg id="mapsvg" viewBox="0 0 360 210" role="img" aria-label="추천 동선 지도"></svg>
  <ol class="stops" id="stops"></ol>
- <p class="mnote">시연용 간이 지도예요. 이동 시간은 직선거리로 어림한 값이고, 실제 앱에서는 지도 API로 계산합니다.</p>
+ <p class="mnote">시연용 간이 지도예요. 이동 시간은 직선거리와 출발 시간대(출퇴근·낮·밤)로 어림한 값이에요. 실제 앱에서는 지도 API의 출발 시각별 예상 시간을 씁니다.</p>
 </div>
 <div class="ap" id="ap" role="dialog" aria-label="Agent에게 물어보기" aria-hidden="true" inert>
  <div class="ap-h"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>오늘 제주 Agent<button type="button" class="ap-x" id="apx" aria-label="닫기">×</button></div>
@@ -406,11 +407,15 @@ const hsh=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h};
 const posOf=(name,town)=>{if(SPOT[name])return SPOT[name];const t=TOWN[town];if(!t)return null;const h=hsh(name);return[t[0]+((h&255)/255-.5)*.024,t[1]+(((h>>8)&255)/255-.5)*.03]};
 const islOf=p=>p[0]>33.7?'CH':(p[1]>126.945&&p[0]>33.48?'U':'');
 const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
-const legMin=(a,b)=>{const d=km(a,b)*1.35;let m=mode==='bus'?d/25*60+10:d/40*60;const ia=islOf(a),ib=islOf(b);if(ia!==ib){if(ia==='CH'||ib==='CH')return null;m+=25}return Math.max(5,Math.round(m/5)*5)};
-const mfmt=m=>m==null?'배 이동':m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분';
+/* travel time by departure hour: rush hours slower, quiet night faster, buses wait longer late */
+const hrOf=t=>{if(!t||/^지금/.test(t))return now;const m=String(t).match(/^(\d{1,2})(?::(\d{2}))?/);return m?+m[1]+(+(m[2]||0))/60:now};
+const tfOf=h=>h>=7&&h<9.5?{f:1.35,w:'출근길'}:h>=17&&h<19.5?{f:1.4,w:'퇴근길'}:h>=11&&h<16?{f:1.1,w:'관광객 많은 낮'}:(h>=21||h<6)?{f:.9,w:'한산한 밤'}:{f:1,w:''};
+const legMin=(a,b,h=now)=>{const d=km(a,b)*1.35,t=tfOf(h);let m=mode==='bus'?d/25*60*Math.max(1,t.f*.9)+(h>=20||h<6?20:10):d/40*60*t.f;const ia=islOf(a),ib=islOf(b);if(ia!==ib){if(ia==='CH'||ib==='CH')return null;m+=25}return Math.max(5,Math.round(m/5)*5)};
+const legTag=h=>{const t=tfOf(h);if(mode==='bus'&&(h>=20||h<6))return'배차 간격 길어요';return t.f>1.2||t.f<1?t.w:''};
+const mfmt=m=>m==null?'배 이동':'약 '+(m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분');
 function routeOf(list){const start=TOWN[LOCT[loc]],stops=[],no={};
  for(const r of list){const town=String(r[1]).split(' · ')[0],p=posOf(r[0],town);if(!p||stops.length>=3)continue;stops.push({n:r[0],town,time:String(r[1]).split(' · ')[1]||'',p});no[r[0]]=stops.length}
- let prev=start,total=0,ferry=false;for(const s of stops){s.m=legMin(prev,s.p);if(s.m==null)ferry=true;else total+=s.m;prev=s.p}
+ let prev=start,total=0,ferry=false;for(const s of stops){s.h=hrOf(s.time);s.m=legMin(prev,s.p,s.h);if(s.m==null)ferry=true;else total+=s.m;prev=s.p}
  return{start,stops,no,total,ferry}}
 let RT=null;
 const VB={w:360,h:210,lon0:126.13,lon1:126.99,lat0:33.18,lat1:33.585};
@@ -431,7 +436,7 @@ function mapSvg(R){const pts=c=>c.map(p=>xy(p).map(v=>v.toFixed(1)).join(',')).j
  return{s,vb:vb.map(n=>n.toFixed(1)).join(' ')}}
 const chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const modeW=()=>mode==='bus'?'버스로':'차로';
-const sumTxt=R=>`${modeW()} 이동 약 ${mfmt(R.total)}${R.ferry?' + 배':''} · ${R.stops.length}곳`;
+const sumTxt=R=>`${modeW()} 이동 ${mfmt(R.total)}${R.ferry?' + 배':''} · ${R.stops.length}곳`;
 function routeDraw(R){RT=R;const b=el('route');b.hidden=!R.stops.length;if(!R.stops.length)return;const t='지도로 동선 보기 · '+sumTxt(R);b.setAttribute('aria-label',t);b.title=t;if(el('mapsheet').classList.contains('on'))sheetFill()}
 /* sheet follows today's sky: same hue and saturation, only lightness lowered until white text has contrast ≥ 4.5 */
 const skyTint=()=>{const s=W[k].sky,hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),
@@ -442,7 +447,7 @@ const skyTint=()=>{const s=W[k].sky,hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2)
  el('mapsheet').style.background=`linear-gradient(180deg,${fit(s[0])},${fit(s[1])} 55%,${fit(s[2])}) border-box`};
 function sheetFill(){skyTint();const R=RT;el('msum').textContent=sumTxt(R);const sv=el('mapsvg'),M=mapSvg(R);sv.innerHTML=M.s;sv.setAttribute('viewBox',M.vb);
  sv.setAttribute('aria-label',`제주 간이 지도. 지금 위치 ${LOC[loc].n}에서 ${R.stops.map((x,i)=>(i+1)+'번 '+x.n).join(', ')} 순서로 이동`);
- el('stops').innerHTML=R.stops.map((x,i)=>`<li><div class="leg">${modeW()} ${esc(mfmt(x.m))}</div></li><li><button type="button" class="sp" data-i="${i}"><span class="dt">${i+1}</span><span><b>${esc(x.n)}</b><small>${esc(x.town)}${x.time?' · '+esc(x.time):''}</small></span></button></li>`).join('');
+ el('stops').innerHTML=R.stops.map((x,i)=>`<li><div class="leg">${modeW()} ${esc(mfmt(x.m))}${legTag(x.h)?` <span class="lt">· ${legTag(x.h)}</span>`:``}</div></li><li><button type="button" class="sp" data-i="${i}"><span class="dt">${i+1}</span><span><b>${esc(x.n)}</b><small>${esc(x.town)}${x.time?' · '+esc(x.time):''}</small></span></button></li>`).join('');
  const pick=i=>{sv.querySelectorAll('.pin').forEach(g=>g.classList.toggle('on',+g.dataset.i===i));el('stops').querySelectorAll('.sp').forEach(b=>b.classList.toggle('on',+b.dataset.i===i))};
  el('stops').querySelectorAll('.sp').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
  sv.querySelectorAll('.pin').forEach(g=>g.addEventListener('click',()=>{const i=+g.dataset.i;pick(i);el('stops').querySelector(`.sp[data-i="${i}"]`).scrollIntoView({block:'nearest'})}))}
