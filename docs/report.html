@@ -80,6 +80,17 @@ details td.r,details th.r{text-align:right;font-variant-numeric:tabular-nums}
 .grp ul{list-style:none;font-size:13.5px;color:var(--text-secondary)}
 .grp li{padding:2px 0}
 .grp li b{color:var(--text-primary);font-weight:700;margin-right:6px;font-variant-numeric:tabular-nums}
+.insights{border:1.5px solid var(--accent)}
+.ins{list-style:none;counter-reset:ins;margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.ins li{counter-increment:ins;position:relative;padding:14px 14px 12px 52px;background:var(--bg);border-radius:14px}
+.ins li::before{content:counter(ins);position:absolute;left:14px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+.ih{font-weight:800;font-size:15.5px;letter-spacing:-.3px;word-break:keep-all}
+.ig,.ia{font-size:13.5px;margin-top:5px;word-break:keep-all}
+.ig{color:var(--text-secondary)}
+.ig b{color:var(--text-primary)}
+.ins em{font-style:normal;font-size:11.5px;font-weight:800;padding:1px 7px;border-radius:99px;margin-right:6px;vertical-align:1px}
+.ig em{background:var(--grid);color:var(--text-secondary)}
+.ia em{background:var(--accent);color:#fff}
 footer{max-width:860px;margin:18px auto 0;padding:0 16px;font-size:12.5px;color:var(--text-secondary)}
 @media (max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:23px}}
 </style>
@@ -95,6 +106,28 @@ footer{max-width:860px;margin:18px auto 0;padding:0 16px;font-size:12.5px;color:
     <div class="warn"><b>⚠️ 테스트 데이터로 만든 리포트입니다</b>
       지금 들어 있는 응답 50개는 동작 확인을 위해 스크립트로 넣은 가상의 여행자 응답입니다. 숫자는 스크립트에 정해 둔 유형 비율에서 나온 것이라 <b style="display:inline">실제 사용자 조사 결과가 아니며</b>, 기획서·발표의 근거로 쓰면 안 됩니다. 실제 응답이 모이면 같은 방식으로 다시 만들면 됩니다.</div>
     <section class="tiles" id="tiles"></section>
+    <section class="card insights">
+      <span class="qn">INSIGHT</span>
+      <h2>핵심 인사이트 5가지</h2>
+      <p class="meta">테스트 응답 50개 기준 · 문항별 결과를 묶어 앱에 반영할 점을 정리했습니다</p>
+      <ol class="ins">
+        <li><div class="ih">날씨가 바뀌는 순간이 가장 큰 불편이다</div>
+          <div class="ig"><em>근거</em>날씨로 계획을 바꿔 본 경험 <b>72%</b>(자주 30% + 가끔 42%) · 불편한 점 1위 "날씨가 바뀌면 처음부터 다시 찾아야 해요" <b>44%</b></div>
+          <div class="ia"><em>반영</em>날씨가 바뀌면 "비가 와요, 실내 3곳으로 바꿀까요?" 알림과 한 번에 다시 추천하는 버튼을 첫 화면에 둡니다.</div></li>
+        <li><div class="ih">"얼마나 먼지"와 "돈이 드는지"를 가장 먼저 본다</div>
+          <div class="ig"><em>근거</em>추천에 꼭 반영할 것 1·2위: 지금 위치에서 거리 <b>46%</b>, 유료·무료 <b>44%</b> (오늘 날씨 32%보다 높음)</div>
+          <div class="ia"><em>반영</em>추천 카드 첫 줄에 "차로 약 15분 · 무료"를 함께 보여 주고, 이동 시간 기능을 다음 개발 순서 1번으로 둡니다.</div></li>
+        <li><div class="ih">정보를 여러 곳에서 따로 찾느라 번거롭다</div>
+          <div class="ig"><em>근거</em>한 사람이 평균 <b>2.2개</b> 채널 사용(인스타그램 54% · 지도 50% · 블로그·유튜브 48%) · "정보가 흩어져 있어요" <b>30%</b> · 여행 앱 사용은 24%뿐</div>
+          <div class="ia"><em>반영</em>카드 안에 운영 시간·요금·물때를 한데 모으고, 길찾기는 네이버·카카오 지도로 바로 넘겨 앱을 오가지 않게 합니다.</div></li>
+        <li><div class="ih">누구와 왔는지에 따라 필요한 정보가 다르다</div>
+          <div class="ig"><em>근거</em>동반자가 친구 26% · 연인 24% · 아이 동반 가족 22% · 혼자 20%로 고르게 나뉨 · 주관식 1위 "아이·가족 동반 정보" <b>9건</b> · 계획을 자주 바꾸는 15명 중 가족이 <b>6명</b></div>
+          <div class="ia"><em>반영</em>첫 화면에 "누구와?" 선택(혼자·친구·연인·아이와·부모님)을 넣고, 아이와 함께면 실내·유모차 가능 장소를 먼저 추천합니다.</div></li>
+        <li><div class="ih">앱은 쓰고 싶지만, 미션은 보상이 좋아야 한다</div>
+          <div class="ig"><em>근거</em>앱 사용 의향 평균 <b>4.22점</b>, 4~5점 <b>80%</b> · 받고 싶은 모습 "앱 화면의 추천 카드" <b>52%</b> · 미션은 "보상이 좋으면" 42%, "관심 없음" 22%</div>
+          <div class="ia"><em>반영</em>지금의 추천 카드 화면을 중심으로 두고, 미션은 원하는 사람만 켜는 선택 기능으로 만들어 받을 보상을 카드에 미리 보여 줍니다.</div></li>
+      </ol>
+    </section>
     <div id="cards"></div>
   </main>
   <footer>분석 문장은 위 테스트 응답 50개 기준으로 작성했습니다. 그래프에 마우스를 올리면 응답 수와 비율이 보이고, 각 문항의 "표로 보기"에서 숫자를 확인할 수 있습니다.</footer>
