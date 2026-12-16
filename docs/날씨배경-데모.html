@@ -285,6 +285,29 @@ body.chat main{opacity:0;visibility:hidden}
 .zpt span{font-size:12.5px;opacity:.85}
 .cnote{margin:14px 2px 0;font-size:11.5px;opacity:.65;line-height:1.5}
 @media (prefers-reduced-motion:reduce){.rec .more,.xb,.cpop,.cmb,.bcard .in,.bar i{transition:none}.rec .stp.bang,.rec.shake,.mb.pop,#fogmap .puff,#fogmap .nw,#fogmap .ring,.bcard .f::after,.bd::after{animation:none!important}}
+/* record popup: quieter glass look, one accent (peach) for progress and explored land */
+#fogmap{background:rgba(255,255,255,.06)}
+#fogmap .fi{fill:rgba(255,255,255,.12)}
+#fogmap .fo{stroke:rgba(255,255,255,.5)}
+#fogmap .fog{fill:rgba(255,255,255,.2)}
+#fogmap .puff{fill:rgba(255,255,255,.07)}
+#fogmap .ex{fill:rgba(255,215,168,.6)}
+#fogmap .dot{fill:rgba(255,255,255,.4)}
+#fogmap .al{fill:#fff;stroke:rgba(20,30,45,.35);stroke-width:2.5px;paint-order:stroke;stroke-linejoin:round}
+.bgrid{gap:10px 4px}
+.bd{aspect-ratio:auto;padding:2px 0;border:0;border-radius:12px;background:none;gap:6px;font-weight:600;opacity:1}
+.bd svg{width:46px;height:46px;padding:12px;border-radius:50%;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px var(--rc);color:var(--rc)}
+.bd.lock{opacity:1;border:0}
+.bd.lock svg{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:rgba(255,255,255,.35)}
+.bd.lock span{visibility:hidden}
+.bd[aria-pressed=true]{background:none}
+.bd[aria-pressed=true] svg{background:rgba(255,255,255,.24)}
+.bd.r2:not(.lock)::after,.bd.r3:not(.lock)::after{display:none}
+.pass{padding:0;background:none;border:0;gap:10px}
+.stmp{width:66px;height:66px;border:1.5px solid rgba(255,255,255,.7);color:#fff;box-shadow:none;background:rgba(255,255,255,.06)}
+.stmp svg{width:20px;height:20px}
+.stmp.empty{border:1px dashed rgba(255,255,255,.25);color:rgba(255,255,255,.35);font-size:15px;background:none}
+.prog{background:rgba(255,255,255,.08)}
 </style>
 </head>
 <body>
@@ -476,7 +499,7 @@ const recHTML=fresh=>{const n=DONE.length,T=mtitle(n),A=new Set(DONE.map(d=>d.a)
 <div class="bgrid">${MBO.map(id=>{const b=MB[id],o=own.has(id);return`<button type="button" class="bd r${b.r}${o?'':' lock'}" data-b="${id}" aria-pressed="false" aria-label="${b.n} · ${MRN[b.r]} · ${o?'모았어요':b.h+' 받아요'}">${mic(b.i)}<span>${o?b.n:'?'}</span></button>`}).join('')}</div>
 <p class="bhint" id="bhint" aria-live="polite">궂은 날일수록 희귀한 배지가 나와요. 배지를 누르면 받는 방법이 보여요.</p>
 <div class="sh">오늘의 도장<span>${n}개</span></div>
-<div class="pass">${DONE.map(d=>`<div class="stmp" style="--sc:${MSC[d.w]};--rt:${(Math.abs(hsh(d.n))%21)-10}deg" title="${esc(d.n)}">${mic(d.st)}<span>${esc(d.n.length>6?d.n.slice(0,6):d.n)}</span><small>${MWN[d.w]}</small></div>`).join('')}${'<div class="stmp empty" style="--rt:0deg">?</div>'.repeat(slots-n)}</div>
+<div class="pass">${DONE.map(d=>`<div class="stmp" style="--sc:${MSC[d.w]};--rt:${(Math.abs(hsh(d.n))%21)-10}deg" title="${esc(d.n)}">${mic(d.st)}<span>${esc(d.n.length>5?d.n.split(" ")[0].slice(0,5):d.n)}</span><small>${MWN[d.w]}</small></div>`).join('')}${'<div class="stmp empty" style="--rt:0deg">?</div>'.repeat(slots-n)}</div>
 <div class="prog"><div class="zpt">${mic('gift')}<div><b>ZPT 거점 음료 할인</b><span>${n>=MZ?'달성했어요 · 거점에서 이 화면을 보여 주세요':`미션 ${MZ-n}개 더 깨면 받아요`}</span></div></div>${mbar(Math.min(100,n/MZ*100),Math.min(100,n/MZ*100))}</div>
 <p class="cnote">시연용 기록이에요. 처음 두 개는 예시로 넣었고, 새로고침하면 처음 상태로 돌아가요. ZPT 거점 보상은 협의 전 예시입니다.</p>`};
 const recOpen=(fresh=null,ret)=>mopen('mrec',recHTML(fresh),ret||el('mbtn'));
