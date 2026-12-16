@@ -282,7 +282,7 @@ const o=x.createLinearGradient(0,0,0,h);o.addColorStop(0,'rgba(0,0,0,.12)');o.ad
 if(!rm)requestAnimationFrame(draw)}
 const el=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const recs=list=>{LAST=list;const R=routeOf(list);el('recs').innerHTML=list.map(r=>`<div class="glass rec"><div class="hd"><span class="nm">${R.no[r[0]]?`<span class="no" aria-label="동선 ${R.no[r[0]]}번">${R.no[r[0]]}</span>`:''}${esc(r[0])}</span><span class="tm">${esc(r[1])}</span></div><div class="why">${esc(r[2])}</div>${r[3].length?`<div class="tags">${r[3].map(t=>`<i>${esc(t)}</i>`).join('')}</div>`:''}${r[4]?`<div class="ms"><b>미션</b> ${esc(r[4])}</div>`:`<div class="ms ms0">자유 관람 · 미션 없음</div>`}</div>`).join('');routeDraw(R)};
+const recs=list=>{list=ordNN(list);LAST=list;const R=routeOf(list);el('recs').innerHTML=list.map(r=>`<div class="glass rec"><div class="hd"><span class="nm">${R.no[r[0]]?`<span class="no" aria-label="동선 ${R.no[r[0]]}번">${R.no[r[0]]}</span>`:''}${esc(r[0])}</span><span class="tm">${esc(r[1])}</span></div><div class="why">${esc(r[2])}</div>${r[3].length?`<div class="tags">${r[3].map(t=>`<i>${esc(t)}</i>`).join('')}</div>`:''}${r[4]?`<div class="ms"><b>미션</b> ${esc(r[4])}</div>`:`<div class="ms ms0">자유 관람 · 미션 없음</div>`}</div>`).join('');routeDraw(R)};
 const PL=[
 ['1100고지 설경','중산간','눈 온 날에만 볼 수 있는 설경이에요. 출발 전 도로 통제부터 확인할게요.',['날씨','무료'],'눈 덮인 습지 탐방로 걷기','N','M',[9,'S-0.5']],
 ['한라산 어리목 탐방','한라산','맑고 바람이 약해 윗세오름까지 시야가 트여요. 겨울엔 12시 전에 입산해야 해요.',['날씨','시간','무료'],'탐방로 쓰레기 5개 줍기','S','M',[6,12],'12시 전 입산'],
@@ -418,6 +418,9 @@ const tfOf=h=>h>=7&&h<9.5?{f:1.35,w:'출근길'}:h>=17&&h<19.5?{f:1.4,w:'퇴근�
 const legMin=(a,b,h=now)=>{const d=km(a,b)*1.35,t=tfOf(h);let m=mode==='bus'?d/25*60*Math.max(1,t.f*.9)+(h>=20||h<6?20:10):d/40*60*t.f;const ia=islOf(a),ib=islOf(b);if(ia!==ib){if(ia==='CH'||ib==='CH')return null;m+=25}return Math.max(5,Math.round(m/5)*5)};
 const legTag=h=>{const t=tfOf(h);if(mode==='bus'&&(h>=20||h<6))return'배차 간격 길어요';return t.f>1.2||t.f<1?t.w:''};
 const mfmt=m=>m==null?'배 이동':'약 '+(m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분');
+/* with the real location, visit the nearest place first (greedy), places without a position keep their order at the end */
+const ordNN=list=>{if(!GEO||!list)return list;const pts=list.map(r=>({r,p:posOf(r[0],String(r[1]).split(' · ')[0])})),has=pts.filter(x=>x.p),rest=pts.filter(x=>!x.p),out=[];let cur=GEO;
+ while(has.length){let bi=0;has.forEach((x,i)=>{if(km(cur,x.p)<km(cur,has[bi].p))bi=i});const x=has.splice(bi,1)[0];out.push(x.r);cur=x.p}return[...out,...rest.map(x=>x.r)]};
 function routeOf(list){const start=GEO||TOWN[LOCT[loc]],stops=[],no={};
  for(const r of list){const town=String(r[1]).split(' · ')[0],p=posOf(r[0],town);if(!p||stops.length>=3)continue;stops.push({n:r[0],town,time:String(r[1]).split(' · ')[1]||'',p});no[r[0]]=stops.length}
  let prev=start,total=0,ferry=false;for(const s of stops){s.h=hrOf(s.time);s.m=legMin(prev,s.p,s.h);if(s.m==null)ferry=true;else total+=s.m;prev=s.p}
