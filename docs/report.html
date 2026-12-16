@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘 제주 뭐 헐코? 설문 리포트</title>
+<style>
+.viz-root{
+  color-scheme:light;
+  --bg:#f3f7fa; --surface-1:#ffffff; --line:#e3e9ee; --grid:#eef2f5;
+  --text-primary:#191919; --text-secondary:#5f6b73; --accent:#e8701e;
+  --warn-bg:#fff4e5; --warn-line:#f2a600;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  --bar:#f47230;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    color-scheme:dark;
+    --bg:#121417; --surface-1:#191919; --line:#2c3136; --grid:#25292d;
+    --text-primary:#efefef; --text-secondary:#9c9c9c; --accent:#ff9a4d;
+    --warn-bg:#2b2213; --warn-line:#d28e05;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+    --bar:#e76624;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.6}
+.viz-root{background:var(--bg);color:var(--text-primary);min-height:100vh;padding:0 0 60px}
+.hero{background:linear-gradient(180deg,#8fd3f0 0%,#3a9ec4 100%);color:#fff;padding:40px 20px 70px;text-align:center}
+.hero small{font-weight:700;opacity:.9;letter-spacing:.5px}
+.hero h1{font-size:28px;letter-spacing:-.6px;margin-top:6px}
+.hero p{opacity:.92;margin-top:6px;font-size:14.5px}
+.wrap{max-width:860px;margin:-46px auto 0;padding:0 16px}
+.warn{background:var(--warn-bg);border:1.5px solid var(--warn-line);border-radius:16px;padding:14px 16px;font-size:14px;margin-bottom:16px}
+.warn b{display:block;font-size:15px;margin-bottom:2px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.tile{background:var(--surface-1);border:1px solid var(--line);border-radius:16px;padding:14px}
+.tile .v{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.tile .v span{font-size:14px;font-weight:700;color:var(--text-secondary)}
+.tile .k{font-size:12.5px;color:var(--text-secondary);margin-top:2px;word-break:keep-all}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:20px;padding:22px 20px 18px;margin-bottom:14px}
+.qn{display:inline-block;font-size:12px;font-weight:800;color:var(--accent);margin-bottom:4px}
+.card h2{font-size:18px;letter-spacing:-.4px;line-height:1.45;word-break:keep-all}
+.meta{font-size:12.5px;color:var(--text-secondary);margin-top:2px}
+.chart{margin-top:14px;position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{fill:var(--text-primary);font-size:13px}
+.chart .muted{fill:var(--text-secondary);font-size:12px}
+.donutrow{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.donutrow svg{width:190px;flex:none}
+.legend{list-style:none;flex:1;min-width:220px}
+.legend li{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.legend li:last-child{border:0}
+.legend i{width:12px;height:12px;border-radius:4px;flex:none}
+.legend .n{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+.legend .n b{color:var(--text-primary)}
+.analysis{margin-top:14px;background:var(--bg);border-radius:14px;padding:12px 14px;font-size:14px}
+.analysis strong{display:block;font-size:12.5px;color:var(--accent);margin-bottom:2px}
+details{margin-top:10px;font-size:13px;color:var(--text-secondary)}
+details table{width:100%;border-collapse:collapse;margin-top:6px}
+details td,details th{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+details td.r,details th.r{text-align:right;font-variant-numeric:tabular-nums}
+.tip{position:fixed;pointer-events:none;background:var(--text-primary);color:var(--surface-1);font-size:12.5px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:10;white-space:nowrap}
+.hit{cursor:default}
+.hit:hover .mark{opacity:.85}
+.hbars{display:flex;flex-direction:column;gap:10px}
+.hrow{padding:2px 0}
+.hl{font-size:14px;word-break:keep-all;margin-bottom:4px}
+.ht{display:flex;align-items:center;gap:10px}
+.track{flex:1;height:20px;border-radius:4px;background:var(--grid);overflow:hidden}
+.track i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.hv{flex:none;width:84px;font-size:13px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.hv b{color:var(--text-primary)}
+.groups{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.grp{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.grp .gh{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
+.grp .gh .cnt{margin-left:auto;font-size:13px;font-weight:700;color:var(--text-secondary)}
+.grp .gbar{height:8px;border-radius:4px;background:var(--grid);margin:8px 0 6px;overflow:hidden}
+.grp .gbar i{display:block;height:100%;border-radius:4px;background:var(--bar)}
+.grp ul{list-style:none;font-size:13.5px;color:var(--text-secondary)}
+.grp li{padding:2px 0}
+.grp li b{color:var(--text-primary);font-weight:700;margin-right:6px;font-variant-numeric:tabular-nums}
+footer{max-width:860px;margin:18px auto 0;padding:0 16px;font-size:12.5px;color:var(--text-secondary)}
+@media (max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <header class="hero">
+    <small>🍊 오늘 제주 뭐 헐코?</small>
+    <h1>사용자 설문 리포트</h1>
+    <p>응답 <b id="nResp"></b>명 · 10문항 · 자료: docs/설문결과.xlsx</p>
+  </header>
+  <main class="wrap">
+    <div class="warn"><b>⚠️ 테스트 데이터로 만든 리포트입니다</b>
+      지금 들어 있는 응답 50개는 동작 확인을 위해 스크립트로 넣은 가상의 여행자 응답입니다. 숫자는 스크립트에 정해 둔 유형 비율에서 나온 것이라 <b style="display:inline">실제 사용자 조사 결과가 아니며</b>, 기획서·발표의 근거로 쓰면 안 됩니다. 실제 응답이 모이면 같은 방식으로 다시 만들면 됩니다.</div>
+    <section class="tiles" id="tiles"></section>
+    <div id="cards"></div>
+  </main>
+  <footer>분석 문장은 위 테스트 응답 50개 기준으로 작성했습니다. 그래프에 마우스를 올리면 응답 수와 비율이 보이고, 각 문항의 "표로 보기"에서 숫자를 확인할 수 있습니다.</footer>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const ROWS = [["2~3번","연인·배우자","가끔 있어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요;정보가 여러 앱·블로그에 흩어져 있어요","네이버·카카오 지도","오늘 날씨;물때 (바닷길·해루질·스노클링)","4","보상이 좋으면 해 볼래요","지도 위 표시","[테스트] 20대 커플 · 비 오는 날 데이트 코스가 필요해요"],["2~3번","연인·배우자","자주 있어요","정보가 여러 앱·블로그에 흩어져 있어요","여행 앱;네이버·카카오 지도","물때 (바닷길·해루질·스노클링);지금 위치에서 거리;제철 음식·꽃","5","보상이 좋으면 해 볼래요","앱 화면의 추천 카드","[테스트] 20대 커플"],["1번","연인·배우자","자주 있어요","정보가 여러 앱·블로그에 흩어져 있어요","인스타그램","물때 (바닷길·해루질·스노클링);오늘 날씨","5","보상이 좋으면 해 볼래요","앱 화면의 추천 카드","[테스트] 20대 커플 · 노을 예쁜 시간에 맞춰 갈 곳 알려 주면 좋겠어요"],["1번","연인·배우자","가끔 있어요","관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요","네이버·카카오 지도;인스타그램","제철 음식·꽃;오늘 날씨;물때 (바닷길·해루질·스노클링)","4","꼭 해 보고 싶어요","하루 일정표","[테스트] 20대 커플 · 커플 사진 찍기 좋은 곳 추천"],["2~3번","연인·배우자","가끔 있어요","정보가 여러 앱·블로그에 흩어져 있어요","인스타그램;블로그·유튜브;네이버·카카오 지도","제철 음식·꽃;물때 (바닷길·해루질·스노클링);지금 위치에서 거리","5","꼭 해 보고 싶어요","지도 위 표시","[테스트] 20대 커플 · 커플 사진 찍기 좋은 곳 추천"],["2~3번","혼자","가끔 있어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","인스타그램;블로그·유튜브","물때 (바닷길·해루질·스노클링);아이·반려동물 동반 가능 여부","5","꼭 해 보고 싶어요","지도 위 표시","[테스트] 20대 커플 · 커플 사진 찍기 좋은 곳 추천"],["1번","연인·배우자","자주 있어요","정보가 여러 앱·블로그에 흩어져 있어요;관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요","네이버·카카오 지도;지인 추천;블로그·유튜브","물때 (바닷길·해루질·스노클링);아이·반려동물 동반 가능 여부;제철 음식·꽃","4","보상이 좋으면 해 볼래요","앱 화면의 추천 카드","[테스트] 20대 커플 · 커플 사진 찍기 좋은 곳 추천"],["2~3번","연인·배우자","자주 있어요","정보가 여러 앱·블로그에 흩어져 있어요;관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요","여행 앱;인스타그램;블로그·유튜브","물때 (바닷길·해루질·스노클링);지금 위치에서 거리;유료·무료","5","꼭 해 보고 싶어요","앱 화면의 추천 카드","[테스트] 20대 커플 · 커플 사진 찍기 좋은 곳 추천"],["2~3번","연인·배우자","가끔 있어요","관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요","네이버·카카오 지도;블로그·유튜브","지금 위치에서 거리","4","꼭 해 보고 싶어요","앱 화면의 추천 카드","[테스트] 20대 커플"],["1번","연인·배우자","가끔 있어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","인스타그램","오늘 날씨;물때 (바닷길·해루질·스노클링);제철 음식·꽃","4","꼭 해 보고 싶어요","앱 화면의 추천 카드","[테스트] 20대 커플"],["아직 안 가 봤어요 (계획 중)","아이와 함께 가족","자주 있어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요;운영 시간·요금을 따로 확인해야 해요","인스타그램","물때 (바닷길·해루질·스노클링);오늘 날씨","5","꼭 해 보고 싶어요","하루 일정표","[테스트] 아이 동반 가족 · 아이 낮잠 시간 고려한 일정"],["2~3번","아이와 함께 가족","자주 있어요","운영 시간·요금을 따로 확인해야 해요;날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","지인 추천;블로그·유튜브;인스타그램","지금 시간에 문 연 곳;유료·무료","4","보상이 좋으면 해 볼래요","하루 일정표","[테스트] 아이 동반 가족"],["1번","아이와 함께 가족","자주 있어요","지금 있는 곳에서 얼마나 먼지 판단하기 어려워요;날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","지인 추천;네이버·카카오 지도","유료·무료;지금 시간에 문 연 곳;제철 음식·꽃","5","꼭 해 보고 싶어요","하루 일정표","[테스트] 아이 동반 가족 · 유모차 갈 수 있는지 표시해 주세요"],["2~3번","아이와 함께 가족","가끔 있어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요;지금 있는 곳에서 얼마나 먼지 판단하기 어려워요","지인 추천;블로그·유튜브","아이·반려동물 동반 가능 여부;유료·무료","5","꼭 해 보고 싶어요","앱 화면의 추천 카드","[테스트] 아이 동반 가족 · 유모차 갈 수 있는지 표시해 주세요"],["2~3번","아이와 함께 가족","가끔 있어요","운영 시간·요금을 따로 확인해야 해요;날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","블로그·유튜브;네이버·카카오 지도;지인 추천","지금 시간에 문 연 곳;오늘 날씨;아이·반려동물 동반 가능 여부","5","보상이 좋으면 해 볼래요","앱 화면의 추천 카드","[테스트] 아이 동반 가족 · 아이 낮잠 시간 고려한 일정"],["2~3번","아이와 함께 가족","자주 있어요","지금 있는 곳에서 얼마나 먼지 판단하기 어려워요","지인 추천;네이버·카카오 지도","아이·반려동물 동반 가능 여부","4","꼭 해 보고 싶어요","하루 일정표","[테스트] 아이 동반 가족 · 아이 낮잠 시간 고려한 일정"],["4번 이상","아이와 함께 가족","거의 없어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요;지금 있는 곳에서 얼마나 먼지 판단하기 어려워요","지인 추천;블로그·유튜브;네이버·카카오 지도","지금 시간에 문 연 곳","5","보상이 좋으면 해 볼래요","앱 화면의 추천 카드","[테스트] 아이 동반 가족 · 실내 놀이 공간 정보"],["2~3번","아이와 함께 가족","자주 있어요","정보가 여러 앱·블로그에 흩어져 있어요","블로그·유튜브;지인 추천","유료·무료","5","보상이 좋으면 해 볼래요","앱 화면의 추천 카드","[테스트] 아이 동반 가족 · 아이 낮잠 시간 고려한 일정"],["2~3번","아이와 함께 가족","자주 있어요","지금 있는 곳에서 얼마나 먼지 판단하기 어려워요;날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","지인 추천","아이·반려동물 동반 가능 여부;유료·무료;오늘 날씨","4","꼭 해 보고 싶어요","앱 화면의 추천 카드","[테스트] 아이 동반 가족 · 아이 낮잠 시간 고려한 일정"],["2~3번","아이와 함께 가족","거의 없어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","지인 추천;네이버·카카오 지도","유료·무료;지금 위치에서 거리","4","보상이 좋으면 해 볼래요","카카오톡 메시지","[테스트] 아이 동반 가족 · 아이 낮잠 시간 고려한 일정"],["1번","혼자","가끔 있어요","정보가 여러 앱·블로그에 흩어져 있어요","블로그·유튜브;인스타그램","물때 (바닷길·해루질·스노클링);유료·무료;지금 위치에서 거리","4","보상이 좋으면 해 볼래요","앱 화면의 추천 카드","[테스트] 혼자 여행"],["2~3번","혼자","가끔 있어요","관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요","인스타그램;여행 앱;블로그·유튜브","유료·무료;지금 위치에서 거리;제철 음식·꽃","4","꼭 해 보고 싶어요","앱 화면의 추천 카드","[테스트] 혼자 여행 · 혼밥하기 좋은 곳"],["1번","혼자","거의 없어요","지금 있는 곳에서 얼마나 먼지 판단하기 어려워요","여행 앱;블로그·유튜브;인스타그램","제철 음식·꽃","3","별로 관심 없어요","앱 화면의 추천 카드","[테스트] 혼자 여행 · 혼밥하기 좋은 곳"],["1번","혼자","거의 없어요","관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요","블로그·유튜브","물때 (바닷길·해루질·스노클링);제철 음식·꽃;지금 위치에서 거리","5","꼭 해 보고 싶어요","앱 화면의 추천 카드","[테스트] 혼자 여행 · 버스로 갈 수 있는지 알려 주면 좋겠어요"],["2~3번","혼자","가끔 있어요","정보가 여러 앱·블로그에 흩어져 있어요","여행 앱;인스타그램;블로그·유튜브","유료·무료;지금 위치에서 거리","3","별로 관심 없어요","앱 화면의 추천 카드","[테스트] 혼자 여행 · 버스로 갈 수 있는지 알려 주면 좋겠어요"],["2~3번","혼자","거의 없어요","지금 있는 곳에서 얼마나 먼지 판단하기 어려워요","인스타그램","제철 음식·꽃;유료·무료;지금 위치에서 거리","5","별로 관심 없어요","지도 위 표시","[테스트] 혼자 여행 · 사람 적은 오름 추천"],["1번","연인·배우자","가끔 있어요","정보가 여러 앱·블로그에 흩어져 있어요;관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요","지인 추천;인스타그램","지금 시간에 문 연 곳","5","꼭 해 보고 싶어요","앱 화면의 추천 카드","[테스트] 혼자 여행"],["제주에 살아요","혼자","가끔 있어요","운영 시간·요금을 따로 확인해야 해요","블로그·유튜브","유료·무료;제철 음식·꽃;지금 위치에서 거리","5","꼭 해 보고 싶어요","앱 화면의 추천 카드","[테스트] 혼자 여행 · 버스로 갈 수 있는지 알려 주면 좋겠어요"],["1번","혼자","거의 없어요","지금 있는 곳에서 얼마나 먼지 판단하기 어려워요;정보가 여러 앱·블로그에 흩어져 있어요","여행 앱;지인 추천;블로그·유튜브","지금 위치에서 거리;제철 음식·꽃;유료·무료","3","꼭 해 보고 싶어요","지도 위 표시","[테스트] 혼자 여행 · 사람 적은 오름 추천"],["2~3번","친구","가끔 있어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","인스타그램","물때 (바닷길·해루질·스노클링)","5","꼭 해 보고 싶어요","앱 화면의 추천 카드","[테스트] 친구 여행"],["1번","친구","가끔 있어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","인스타그램;네이버·카카오 지도","아이·반려동물 동반 가능 여부;제철 음식·꽃","4","보상이 좋으면 해 볼래요","앱 화면의 추천 카드","[테스트] 친구 여행 · 액티비티 위주 추천"],["2~3번","친구","가끔 있어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요;정보가 여러 앱·블로그에 흩어져 있어요","인스타그램;네이버·카카오 지도;블로그·유튜브","제철 음식·꽃;지금 위치에서 거리;물때 (바닷길·해루질·스노클링)","5","보상이 좋으면 해 볼래요","지도 위 표시","[테스트] 친구 여행 · 액티비티 위주 추천"],["2~3번","친구","자주 있어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","네이버·카카오 지도;인스타그램;여행 앱","제철 음식·꽃","5","보상이 좋으면 해 볼래요","카카오톡 메시지","[테스트] 친구 여행 · 단톡방에 공유하기 쉬웠으면"],["1번","친구","가끔 있어요","운영 시간·요금을 따로 확인해야 해요;정보가 여러 앱·블로그에 흩어져 있어요","인스타그램;네이버·카카오 지도;여행 앱","오늘 날씨;물때 (바닷길·해루질·스노클링)","5","보상이 좋으면 해 볼래요","카카오톡 메시지","[테스트] 친구 여행 · 단톡방에 공유하기 쉬웠으면"],["1번","친구","가끔 있어요","운영 시간·요금을 따로 확인해야 해요","네이버·카카오 지도;인스타그램;지인 추천","제철 음식·꽃;지금 위치에서 거리;물때 (바닷길·해루질·스노클링)","5","별로 관심 없어요","앱 화면의 추천 카드","[테스트] 친구 여행 · 액티비티 위주 추천"],["1번","친구","가끔 있어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","네이버·카카오 지도;인스타그램","오늘 날씨;유료·무료;지금 위치에서 거리","4","보상이 좋으면 해 볼래요","앱 화면의 추천 카드","[테스트] 친구 여행"],["2~3번","부모님과 함께","자주 있어요","운영 시간·요금을 따로 확인해야 해요;관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요","네이버·카카오 지도","지금 위치에서 거리;유료·무료","3","별로 관심 없어요","카카오톡 메시지","[테스트] 부모님과 여행 · 글씨가 컸으면 좋겠어요"],["2~3번","부모님과 함께","거의 없어요","운영 시간·요금을 따로 확인해야 해요;날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","네이버·카카오 지도;지인 추천;인스타그램","유료·무료;지금 시간에 문 연 곳;지금 위치에서 거리","4","보상이 좋으면 해 볼래요","카카오톡 메시지","[테스트] 부모님과 여행"],["4번 이상","친구","거의 없어요","운영 시간·요금을 따로 확인해야 해요","지인 추천;네이버·카카오 지도","지금 위치에서 거리;지금 시간에 문 연 곳;유료·무료","3","보상이 좋으면 해 볼래요","하루 일정표","[테스트] 부모님과 여행 · 글씨가 컸으면 좋겠어요"],["2~3번","부모님과 함께","거의 없어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","네이버·카카오 지도","제철 음식·꽃;지금 위치에서 거리","4","보상이 좋으면 해 볼래요","카카오톡 메시지","[테스트] 부모님과 여행 · 글씨가 컸으면 좋겠어요"],["2~3번","부모님과 함께","거의 없어요","운영 시간·요금을 따로 확인해야 해요","지인 추천;네이버·카카오 지도;인스타그램","유료·무료;지금 위치에서 거리","3","별로 관심 없어요","카카오톡 메시지","[테스트] 부모님과 여행"],["1번","친구","자주 있어요","운영 시간·요금을 따로 확인해야 해요;관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요","여행 앱","오늘 날씨;유료·무료","4","보상이 좋으면 해 볼래요","지도 위 표시","[테스트] 외국인 여행자 · 영어·중국어 안내가 있으면 좋겠어요"],["아직 안 가 봤어요 (계획 중)","연인·배우자","가끔 있어요","정보가 여러 앱·블로그에 흩어져 있어요;관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요","블로그·유튜브","오늘 날씨;유료·무료","5","보상이 좋으면 해 볼래요","지도 위 표시","[테스트] 외국인 여행자"],["1번","혼자","자주 있어요","관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요","여행 앱;블로그·유튜브;인스타그램","지금 위치에서 거리;오늘 날씨;유료·무료","4","별로 관심 없어요","앱 화면의 추천 카드","[테스트] 외국인 여행자"],["아직 안 가 봤어요 (계획 중)","연인·배우자","거의 없어요","지금 있는 곳에서 얼마나 먼지 판단하기 어려워요","블로그·유튜브;여행 앱;인스타그램","지금 위치에서 거리","4","보상이 좋으면 해 볼래요","지도 위 표시","[테스트] 외국인 여행자 · Need info about bus routes"],["아직 안 가 봤어요 (계획 중)","친구","거의 없어요","운영 시간·요금을 따로 확인해야 해요;정보가 여러 앱·블로그에 흩어져 있어요","블로그·유튜브;여행 앱","유료·무료;지금 시간에 문 연 곳;지금 위치에서 거리","5","꼭 해 보고 싶어요","앱 화면의 추천 카드","[테스트] 외국인 여행자"],["제주에 살아요","친구","가끔 있어요","관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요;날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","네이버·카카오 지도;지인 추천;인스타그램","오늘 날씨;물때 (바닷길·해루질·스노클링)","3","별로 관심 없어요","카카오톡 메시지","[테스트] 제주 도민"],["제주에 살아요","친구","자주 있어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요;관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요","네이버·카카오 지도;지인 추천;인스타그램","물때 (바닷길·해루질·스노클링);제철 음식·꽃;오늘 날씨","2","별로 관심 없어요","카카오톡 메시지","[테스트] 제주 도민 · 물때 정보가 정확했으면"],["1번","친구","거의 없어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요;관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요","네이버·카카오 지도;지인 추천;블로그·유튜브","물때 (바닷길·해루질·스노클링);제철 음식·꽃;오늘 날씨","3","별로 관심 없어요","앱 화면의 추천 카드","[테스트] 제주 도민"],["제주에 살아요","아이와 함께 가족","거의 없어요","날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","지인 추천;블로그·유튜브","오늘 날씨","3","별로 관심 없어요","앱 화면의 추천 카드","[테스트] 제주 도민 · 물때 정보가 정확했으면"]];
+const N = ROWS.length;
+const Q = [
+  {t:"1. 제주에 몇 번 가 보셨나요?", type:"one", chart:"bar", sort:false,
+   o:["아직 안 가 봤어요 (계획 중)","1번","2~3번","4번 이상","제주에 살아요"],
+   a:"제주를 2~3번 와 본 사람이 46%로 가장 많고, 1번이 34%였습니다. 처음 오는 사람보다 한두 번 와 본 재방문 여행자가 많아, 이미 가 본 유명 관광지 말고 그날 상황에 맞는 새로운 곳을 찾는 수요와 이어집니다."},
+  {t:"2. 제주에서 주로 누구와 다니나요?", type:"one", chart:"donut",
+   o:["혼자","친구","연인·배우자","아이와 함께 가족","부모님과 함께"],
+   a:"친구 26%, 연인·배우자 24%, 아이 동반 가족 22%, 혼자 20%로 고르게 나뉘었습니다. 한 유형에 몰리지 않으므로 누구와 왔는지에 따라 추천을 바꿔 주는 기능이 쓸모 있습니다."},
+  {t:"3. 여행 중 날씨 때문에 계획을 바꾼 적이 있나요?", type:"one", chart:"donut",
+   o:["자주 있어요","가끔 있어요","거의 없어요"],
+   a:"자주(30%)와 가끔(42%)을 합치면 72%가 날씨 때문에 계획을 바꿔 본 적이 있습니다. '자주 있어요' 15명 중 아이 동반 가족이 6명으로 가장 많았습니다."},
+  {t:"4. 그날 갈 곳을 정할 때 가장 불편한 점은 무엇인가요? (최대 2개)", type:"multi", chart:"bar", sort:true,
+   o:["날씨가 바뀌면 갈 곳을 처음부터 다시 찾아야 해요","정보가 여러 앱·블로그에 흩어져 있어요","관광객 많은 곳 말고 현지 느낌 나는 곳을 몰라요","운영 시간·요금을 따로 확인해야 해요","지금 있는 곳에서 얼마나 먼지 판단하기 어려워요"],
+   a:"'날씨가 바뀌면 처음부터 다시 찾아야 한다'가 44%로 1위였고, 정보가 흩어져 있다(30%)와 현지 느낌 나는 곳을 모른다(28%)가 뒤를 이었습니다. 날씨에 맞춰 바로 다시 추천해 주는 서비스의 핵심 기능과 맞닿아 있습니다."},
+  {t:"5. 갈 곳을 찾을 때 주로 무엇을 쓰나요? (모두 선택)", type:"multi", chart:"bar", sort:true,
+   o:["네이버·카카오 지도","인스타그램","블로그·유튜브","여행 앱","지인 추천"],
+   a:"인스타그램(54%), 지도 앱(50%), 블로그·유튜브(48%)가 비슷하게 많았고, 한 사람이 평균 2.2개를 함께 씁니다. 여러 곳에 흩어진 정보를 한 화면에 모아 주는 것이 차별점이 될 수 있습니다. 여행 앱은 24%로 가장 낮았습니다."},
+  {t:"6. 추천을 받을 때 꼭 반영됐으면 하는 것은? (최대 3개)", type:"multi", chart:"bar", sort:true,
+   o:["오늘 날씨","지금 위치에서 거리","지금 시간에 문 연 곳","물때 (바닷길·해루질·스노클링)","제철 음식·꽃","유료·무료","아이·반려동물 동반 가능 여부"],
+   a:"지금 위치에서 거리(46%)와 유료·무료(44%)가 가장 많았고, 물때와 제철 음식·꽃이 각 38%였습니다. 앱에 넣은 유료·무료 표시와 물때 추천, 계획 중인 이동 시간 표시가 이 결과와 맞습니다. 문 연 곳(16%)과 동반 가능 여부(14%)는 낮았습니다."},
+  {t:"7. 날씨와 물때를 보고 \"오늘 할 일 3가지\"를 바로 골라 주는 앱이 있다면 써 볼 생각이 있나요?", type:"scale", chart:"column",
+   o:["1","2","3","4","5"], lo:"전혀 없어요", hi:"꼭 써 볼래요",
+   a:"평균 4.22점(5점 만점)이고, 5점 44%와 4점 36%를 합쳐 80%가 써 보겠다고 답했습니다. 2점 이하는 1명뿐이었습니다."},
+  {t:"8. 추천 장소에서 미션(스탬프)을 깨면 기념품·할인을 주는 기능은 어떤가요?", type:"one", chart:"donut",
+   o:["꼭 해 보고 싶어요","보상이 좋으면 해 볼래요","별로 관심 없어요"],
+   a:"'보상이 좋으면 해 볼래요'가 42%로 '꼭 해 보고 싶어요'(36%)보다 많았고, 관심 없다는 응답도 22%였습니다. 미션은 보상의 매력에 따라 반응이 갈리므로, 기본 기능보다는 원하는 사람만 쓰는 선택 기능이 알맞습니다."},
+  {t:"9. 추천 결과를 어떤 모습으로 받고 싶나요?", type:"one", chart:"donut",
+   o:["앱 화면의 추천 카드","카카오톡 메시지","지도 위 표시","하루 일정표"],
+   a:"앱 화면의 추천 카드가 52%로 절반을 넘었고, 지도 위 표시와 카카오톡 메시지가 각 18%, 하루 일정표가 12%였습니다. 지금의 카드 방식을 중심에 두고 지도는 보조로 붙이는 방향이 맞습니다."},
+  {t:"10. 이런 기능이 있으면 좋겠다, 하는 점을 자유롭게 적어 주세요. (선택)", type:"text"}
+];
+const TEXT_GROUPS = [
+  {name:"아이·가족 동반 정보", kw:["아이","유모차","놀이"]},
+  {name:"사진·분위기 좋은 곳", kw:["사진","노을","데이트"]},
+  {name:"대중교통·외국어 안내", kw:["버스","bus","영어","중국어"]},
+  {name:"액티비티·일행과 공유", kw:["액티비티","단톡방","공유"]},
+  {name:"혼자·한적한 곳", kw:["혼밥","사람 적은","한적"]},
+  {name:"보기 편한 화면", kw:["글씨"]},
+  {name:"물때 정보 정확도", kw:["물때"]}
+];
+const SERIES = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7","--s8"].map(v=>`var(${v})`);
+const pct = n => Math.round(n / N * 100);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function tally(qi){
+  const q = Q[qi], cnt = q.o.map(()=>0);
+  ROWS.forEach(r => {
+    const v = r[qi];
+    const parts = q.type === "multi" ? String(v).split(";") : [String(v)];
+    parts.forEach(p => { const k = q.o.indexOf(p.trim()); if (k >= 0) cnt[k]++; });
+  });
+  return q.o.map((label,k)=>({label, n:cnt[k], color:SERIES[k % 8]}));
+}
+
+const tip = document.getElementById("tip");
+function bindTip(el, text){
+  el.addEventListener("mousemove", e => { tip.textContent = text; tip.style.opacity = 1; tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY - 30) + "px"; });
+  el.addEventListener("mouseleave", () => tip.style.opacity = 0);
+}
+
+function barChart(items){
+  const max = Math.max(...items.map(d=>d.n), 1);
+  return `<div class="hbars">` + items.map(d => `<div class="hit hrow" data-tip="${esc(d.label)}: ${d.n}명 (${pct(d.n)}%)">
+      <div class="hl">${esc(d.label)}</div>
+      <div class="ht"><div class="track"><i class="mark" style="width:${Math.max(d.n / max * 100, 1)}%"></i></div>
+      <div class="hv"><b>${d.n}명</b> ${pct(d.n)}%</div></div></div>`).join("") + `</div>`;
+}
+
+function columnChart(items, lo, hi){
+  const W = 760, H = 230, padL = 30, padB = 46, plotH = H - padB - 20, plotW = W - padL - 10;
+  const max = Math.max(...items.map(d=>d.n), 1), colW = plotW / items.length, bw = Math.min(70, colW * 0.55);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  [0, .5, 1].forEach(f => { const y = 20 + plotH * (1 - f); s += `<line x1="${padL}" x2="${W-10}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text class="muted" x="${padL-8}" y="${y+4}" text-anchor="end">${Math.round(max*f)}</text>`; });
+  items.forEach((d,i) => {
+    const h = Math.max(d.n / max * plotH, d.n ? 3 : 0), x = padL + colW * i + (colW - bw) / 2, y = 20 + plotH - h;
+    s += `<g class="hit" data-tip="${d.label}점: ${d.n}명 (${pct(d.n)}%)"><rect x="${padL+colW*i}" y="10" width="${colW}" height="${plotH+40}" fill="transparent"/>`;
+    if (h > 0) s += `<path class="mark" d="M${x} ${20+plotH} v-${h-4} a4 4 0 0 1 4 -4 h${bw-8} a4 4 0 0 1 4 4 v${h-4} z" fill="var(--bar)"/>`;
+    s += `<text x="${x+bw/2}" y="${y-6}" text-anchor="middle" font-weight="800">${d.n}명</text>
+      <text x="${x+bw/2}" y="${20+plotH+20}" text-anchor="middle">${d.label}점</text></g>`;
+  });
+  s += `<text class="muted" x="${padL}" y="${H-4}">← ${lo}</text><text class="muted" x="${W-10}" y="${H-4}" text-anchor="end">${hi} →</text>`;
+  return s + `</svg>`;
+}
+
+function donutChart(items){
+  const R = 80, r = 50, C = 95; let a0 = -Math.PI / 2, s = `<svg viewBox="0 0 190 190" role="img">`;
+  const total = items.reduce((t,d)=>t+d.n, 0) || 1;
+  items.forEach(d => {
+    if (!d.n) return;
+    const a1 = a0 + d.n / total * Math.PI * 2, big = a1 - a0 > Math.PI ? 1 : 0;
+    const p = (rad, rr) => `${C + rr*Math.cos(rad)} ${C + rr*Math.sin(rad)}`;
+    s += `<g class="hit" data-tip="${esc(d.label)}: ${d.n}명 (${pct(d.n)}%)"><path class="mark" d="M${p(a0,R)} A${R} ${R} 0 ${big} 1 ${p(a1,R)} L${p(a1,r)} A${r} ${r} 0 ${big} 0 ${p(a0,r)} Z" fill="${d.color}" stroke="var(--surface-1)" stroke-width="2"/></g>`;
+    a0 = a1;
+  });
+  const top = items.reduce((m,d)=>d.n>m.n?d:m, items[0]);
+  s += `<text x="${C}" y="${C-2}" text-anchor="middle" font-size="22" font-weight="800">${pct(top.n)}%</text><text class="muted" x="${C}" y="${C+16}" text-anchor="middle">가장 많은 답</text>`;
+  return s + `</svg>`;
+}
+
+function table(items){
+  return `<details><summary>표로 보기</summary><table><tr><th>보기</th><th class="r">응답 수</th><th class="r">비율</th></tr>${items.map(d=>`<tr><td>${esc(d.label)}</td><td class="r">${d.n}</td><td class="r">${pct(d.n)}%</td></tr>`).join("")}</table></details>`;
+}
+
+function textGroups(qi){
+  const notes = ROWS.map(r => String(r[qi] || "")).map(v => { const k = v.indexOf(" · "); return k >= 0 ? v.slice(k + 3).trim() : ""; });
+  const blank = notes.filter(v => !v).length;
+  const groups = TEXT_GROUPS.map(g => ({...g, items:{}, n:0}));
+  const other = {name:"기타", items:{}, n:0};
+  notes.filter(Boolean).forEach(v => {
+    const g = groups.find(g => g.kw.some(k => v.toLowerCase().includes(k.toLowerCase()))) || other;
+    g.items[v] = (g.items[v] || 0) + 1; g.n++;
+  });
+  const list = groups.concat(other.n ? [other] : []).filter(g => g.n).sort((a,b) => b.n - a.n);
+  const max = Math.max(...list.map(g=>g.n), 1), written = N - blank;
+  const html = list.map(g => `<div class="grp"><div class="gh">${esc(g.name)}<span class="cnt">${g.n}건</span></div>
+    <div class="gbar"><i style="width:${g.n/max*100}%"></i></div>
+    <ul>${Object.entries(g.items).sort((a,b)=>b[1]-a[1]).map(([t,c])=>`<li><b>${c}</b>${esc(t)}</li>`).join("")}</ul></div>`).join("");
+  return {html, blank, written, list};
+}
+
+// 요약 타일
+document.getElementById("nResp").textContent = N;
+const q3 = tally(2), q7 = tally(6);
+const avg7 = (ROWS.reduce((t,r)=>t + Number(r[6]), 0) / N).toFixed(2);
+document.getElementById("tiles").innerHTML = [
+  [N + "<span>명</span>", "응답 수 (테스트)"],
+  [avg7 + "<span>/5</span>", "앱 사용 의향 평균 점수"],
+  [pct(q7[3].n + q7[4].n) + "<span>%</span>", "앱을 써 보겠다 (4~5점)"],
+  [pct(q3[0].n + q3[1].n) + "<span>%</span>", "날씨로 계획 바꾼 경험"]
+].map(([v,k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+
+// 문항 카드
+const cards = document.getElementById("cards");
+Q.forEach((q, qi) => {
+  let body = "";
+  if (q.type === "text") {
+    const g = textGroups(qi);
+    body = `<p class="meta">답을 적은 ${g.written}명의 내용을 비슷한 것끼리 묶어 많이 나온 순서로 보여 줍니다. (유형만 있고 내용이 없는 ${g.blank}건 제외)</p><div class="groups">${g.html}</div>
+      <div class="analysis"><strong>분석</strong>아이·가족 동반 정보(낮잠 시간을 고려한 일정, 유모차 가능 여부 등)를 바라는 의견이 가장 많았고, 사진·분위기 좋은 곳과 대중교통·외국어 안내가 뒤를 이었습니다. 동반자 유형에 따라 필요한 정보가 다르므로, 2번 응답과 연결해 추천 카드에 맞춤 정보를 보여 주는 방향을 생각해 볼 수 있습니다.</div>`;
+  } else {
+    let items = tally(qi);
+    if (q.sort) items = [...items].sort((a,b) => b.n - a.n);
+    const base = q.type === "multi" ? `복수 선택 · 비율은 응답자 ${N}명 대비` : `응답 ${N}명`;
+    let chart;
+    if (q.chart === "donut") chart = `<div class="donutrow">${donutChart(items)}<ul class="legend">${items.map(d=>`<li><i style="background:${d.color}"></i>${esc(d.label)}<span class="n"><b>${d.n}명</b> · ${pct(d.n)}%</span></li>`).join("")}</ul></div>`;
+    else if (q.chart === "column") chart = columnChart(items, q.lo, q.hi);
+    else chart = barChart(items);
+    body = `<p class="meta">${base}</p><div class="chart">${chart}</div>${table(items)}<div class="analysis"><strong>분석</strong>${q.a}</div>`;
+  }
+  cards.insertAdjacentHTML("beforeend", `<section class="card"><span class="qn">Q${qi+1}</span><h2>${esc(q.t.replace(/^\d+\.\s*/, ""))}</h2>${body}</section>`);
+});
+document.querySelectorAll(".hit").forEach(el => bindTip(el, el.dataset.tip));
+</script>
+</body>
+</html>
