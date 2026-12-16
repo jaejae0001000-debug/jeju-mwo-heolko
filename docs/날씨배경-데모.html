@@ -102,6 +102,58 @@ body.chat main{opacity:0;visibility:hidden}
 .lmenu button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111418;text-shadow:none}
 .lmenu button[aria-pressed=true] span{color:#5b6570;opacity:1}
 .lmenu button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+/* route strip + map sheet */
+.rec .no{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:7px;border-radius:50%;background:rgba(255,255,255,.92);color:#111418;font-size:12.5px;font-weight:800;vertical-align:2px}
+.route{display:block;width:100%;font:inherit;color:#fff;text-align:left;padding:12px 16px 14px;cursor:pointer;min-height:44px}
+.route[hidden]{display:none}
+.route:hover{background:rgba(255,255,255,.2)}
+.route .rh{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.route .rh b{font-size:14px;font-weight:700}
+.route .rh span{opacity:.82;margin-left:6px}
+.route .rgo{display:inline-flex;align-items:center;gap:3px;font-weight:600;opacity:.9;white-space:nowrap}
+.route .rgo svg{width:14px;height:14px}
+.chain{display:flex;align-items:center;margin-top:10px}
+.chain .dt{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:rgba(255,255,255,.92);color:#111418}
+.chain .me{background:transparent;border:2px solid rgba(255,255,255,.9)}
+.chain .me::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
+.chain .sg{flex:1;position:relative;height:2px;margin:0 4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 5px,transparent 5px 9px)}
+.chain .sg i{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:600;white-space:nowrap;opacity:.92}
+.msb{position:fixed;inset:0;z-index:5;background:rgba(5,12,25,.35);opacity:0;transition:opacity .25s;pointer-events:none}
+.msb.on{opacity:1;pointer-events:auto}
+.msheet{position:fixed;left:50%;bottom:0;z-index:6;width:min(100%,460px);max-height:88vh;display:flex;flex-direction:column;padding:8px 16px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:rgba(22,34,52,.62);border:1px solid rgba(255,255,255,.2);border-bottom:0;backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%);box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translate(-50%,105%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.msheet.on{transform:translate(-50%,0)}
+.msheet.drag{transition:none}
+.grab{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.45);margin:2px auto 8px}
+.mh{display:flex;align-items:center;gap:10px;touch-action:none;cursor:grab}
+.mh .mt{flex:1}
+.mh .mt b{display:block;font-size:17px;font-weight:700}
+.mh .mt span{font-size:13px;opacity:.82}
+.mode{display:flex;gap:2px;padding:3px;border-radius:14px;background:rgba(255,255,255,.12)}
+.mode button{font:inherit;font-size:13px;font-weight:600;min-height:34px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:#fff;cursor:pointer}
+.mode button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111418}
+#mapsvg{display:block;width:100%;height:auto;margin:12px 0 6px;border-radius:18px;background:rgba(120,180,235,.16)}
+#mapsvg .isl{fill:rgba(255,255,255,.2);stroke:rgba(255,255,255,.55);stroke-width:1}
+#mapsvg .hl{fill:rgba(255,255,255,.35)}
+#mapsvg .lbl{fill:rgba(255,255,255,.7);font-size:8px;font-weight:600}
+#mapsvg .path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:5 4}
+#mapsvg .pin circle{fill:#fff;stroke:rgba(17,20,24,.35);stroke-width:1}
+#mapsvg .pin text{fill:#111418;font-size:9px;font-weight:800;text-anchor:middle;dominant-baseline:central}
+#mapsvg .pin.on circle{fill:#ffd7a8}
+#mapsvg .pin{cursor:pointer;transition:transform .2s}
+#mapsvg .me circle{fill:#4aa3ff;stroke:#fff;stroke-width:2}
+#mapsvg .me .rp{fill:none;stroke:#9fd0ff;stroke-width:1.5;animation:mp 2s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes mp{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}
+.stops{list-style:none;margin:0;padding:0;overflow-y:auto;min-height:0}
+.stops li{margin:0}
+.stops .sp{display:flex;align-items:center;gap:10px;width:100%;font:inherit;color:#fff;text-align:left;padding:9px 8px;border:0;border-radius:14px;background:transparent;cursor:pointer}
+.stops .sp:hover,.stops .sp.on{background:rgba(255,255,255,.12)}
+.stops .sp .dt{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.92);color:#111418}
+.stops .sp.on .dt{background:#ffd7a8}
+.stops .sp b{display:block;font-size:15px;font-weight:700}
+.stops .sp small{font-size:12.5px;opacity:.78}
+.stops .leg{margin-left:19px;padding:2px 0 2px 21px;border-left:2px dashed rgba(255,255,255,.4);font-size:12.5px;font-weight:600;opacity:.85}
+.mnote{margin:10px 2px 0;font-size:12px;opacity:.68}
+@media(prefers-reduced-motion:reduce){.msheet,.msb{transition:none}#mapsvg .me .rp{animation:none;opacity:0}}
 </style>
 </head>
 <body>
@@ -132,6 +184,7 @@ body.chat main{opacity:0;visibility:hidden}
   <div><span>제철</span><b id="c4">방어·감귤</b></div>
  </div>
  <h2 id="rh"><span class="rt">지금 가기 좋은 곳<span id="rs">날씨·물때·제철로 골랐어요</span></span><button class="rf" id="rf" type="button" aria-label="가까운 다른 곳 추천" title="가까운 다른 곳 추천"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V9H15"/></svg></button></h2>
+ <button type="button" class="glass route" id="route" aria-haspopup="dialog" aria-controls="mapsheet" hidden></button>
  <div id="recs" class="col" style="width:100%"></div>
  <div class="glass clean"><b>오늘의 클린 미션</b><span id="cm"></span></div>
  <form class="glass" id="ask"><input id="q" type="text" placeholder="지금 어디, 누구랑, 몇 시간 남았어?" aria-label="상황 입력"><button type="submit">추천받기</button></form>
@@ -150,6 +203,16 @@ body.chat main{opacity:0;visibility:hidden}
  <div class="note">추천은 지금 시각에 맞춰 바뀌고, 일몰은 오늘 날짜로 계산합니다. 물때·운영 시간·배 시간은 시연용 예시입니다.</div>
 </div></main>
 <button type="button" class="glass agent" id="agent" aria-label="Agent에게 물어보기. 끌어서 옮길 수 있고, Alt와 방향키로도 옮길 수 있습니다"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg></button>
+<div class="msb" id="msb"></div>
+<div class="msheet" id="mapsheet" role="dialog" aria-modal="true" aria-label="오늘 동선 지도" aria-hidden="true" inert>
+ <div class="grab" aria-hidden="true"></div>
+ <div class="mh" id="mh"><div class="mt"><b>오늘 동선</b><span id="msum"></span></div>
+  <div class="mode" role="group" aria-label="이동 수단"><button type="button" data-m="car" aria-pressed="true">차</button><button type="button" data-m="bus" aria-pressed="false">버스</button></div>
+  <button type="button" class="ap-x" id="msx" aria-label="지도 닫기">×</button></div>
+ <svg id="mapsvg" viewBox="0 0 360 210" role="img" aria-label="오늘 동선 지도"></svg>
+ <ol class="stops" id="stops"></ol>
+ <p class="mnote">시연용 간이 지도예요. 이동 시간은 직선거리로 어림한 값이고, 실제 앱에서는 지도 API로 계산합니다.</p>
+</div>
 <div class="ap" id="ap" role="dialog" aria-label="Agent에게 물어보기" aria-hidden="true" inert>
  <div class="ap-h"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>오늘 제주 Agent<button type="button" class="ap-x" id="apx" aria-label="닫기">×</button></div>
  <div class="ap-log" id="aplog" aria-live="polite"></div>
@@ -227,7 +290,7 @@ const o=x.createLinearGradient(0,0,0,h);o.addColorStop(0,'rgba(0,0,0,.12)');o.ad
 if(!rm)requestAnimationFrame(draw)}
 const el=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const recs=list=>{el('recs').innerHTML=list.map(r=>`<div class="glass rec"><div class="hd"><span class="nm">${esc(r[0])}</span><span class="tm">${esc(r[1])}</span></div><div class="why">${esc(r[2])}</div>${r[3].length?`<div class="tags">${r[3].map(t=>`<i>${esc(t)}</i>`).join('')}</div>`:''}${r[4]?`<div class="ms"><b>미션</b> ${esc(r[4])}</div>`:`<div class="ms ms0">자유 관람 · 미션 없음</div>`}</div>`).join('')};
+const recs=list=>{LAST=list;const R=routeOf(list);el('recs').innerHTML=list.map(r=>`<div class="glass rec"><div class="hd"><span class="nm">${R.no[r[0]]?`<span class="no" aria-label="동선 ${R.no[r[0]]}번">${R.no[r[0]]}</span>`:''}${esc(r[0])}</span><span class="tm">${esc(r[1])}</span></div><div class="why">${esc(r[2])}</div>${r[3].length?`<div class="tags">${r[3].map(t=>`<i>${esc(t)}</i>`).join('')}</div>`:''}${r[4]?`<div class="ms"><b>미션</b> ${esc(r[4])}</div>`:`<div class="ms ms0">자유 관람 · 미션 없음</div>`}</div>`).join('');routeDraw(R)};
 const PL=[
 ['1100고지 설경','중산간','눈 온 날에만 볼 수 있는 설경이에요. 출발 전 도로 통제부터 확인할게요.',['날씨','무료'],'눈 덮인 습지 탐방로 걷기','N','M',[9,'S-0.5']],
 ['한라산 어리목 탐방','한라산','맑고 바람이 약해 윗세오름까지 시야가 트여요. 겨울엔 12시 전에 입산해야 해요.',['날씨','시간','무료'],'탐방로 쓰레기 5개 줍기','S','M',[6,12],'12시 전 입산'],
@@ -348,6 +411,62 @@ pyoseon:{n:'서귀포시 표선면',a:'남동부',o:['SE','E','S','M','X'],k:/�
 east:{n:'서귀포시 성산읍',a:'동부',o:['E','SE','N','M','X'],k:/성산|섭지|광치기|일출봉/}};
 const ISL={U:{last:17,to:'성산'},CH:{last:16,to:'제주시'}};
 const SUBX={rain:'비를 피할 수 있는 숲과 실내로 골랐어요',cloud:'햇살이 약해 걷기 편한 날이에요'};
+/* route: approximate positions (lat, lon) by area, some places exact-ish */
+const TOWN={'제주시':[33.50,126.52],'제주항':[33.52,126.54],'애월':[33.46,126.33],'한림':[33.41,126.27],'한경':[33.33,126.19],'대정':[33.23,126.25],'안덕':[33.25,126.33],'중문':[33.25,126.41],'서귀포':[33.25,126.56],'하효':[33.26,126.60],'남원':[33.28,126.70],'표선':[33.33,126.82],'성산':[33.45,126.90],'성산항':[33.47,126.93],'우도':[33.505,126.955],'구좌':[33.52,126.84],'조천':[33.53,126.64],'중산간':[33.36,126.46],'한라산':[33.39,126.50],'추자':[33.95,126.30],'추자도':[33.95,126.30],'서부':[33.40,126.30],'동부':[33.45,126.78]};
+const SPOT={'새별오름':[33.366,126.357],'협재해변':[33.394,126.240],'서건도 바닷길':[33.237,126.517],'위미리 동백군락':[33.277,126.665],'위미리 동백 설경':[33.277,126.665],'사려니숲길':[33.417,126.630],'비자림':[33.490,126.809],'수월봉':[33.295,126.163],'애월 한담해안':[33.462,126.311],'1100고지 설경':[33.357,126.462],'한라산 어리목 탐방':[33.392,126.495],'동문시장':[33.512,126.527],'동문시장 야시장':[33.512,126.527],'아부오름':[33.444,126.779],'금오름':[33.354,126.305],'성산일출봉':[33.458,126.942],'용머리해안':[33.232,126.315],'산방산':[33.239,126.312]};
+const LOCT={city:'제주시',aewol:'애월',hallim:'한림',hangyeong:'한경',jocheon:'조천',gujwa:'구좌',uodo:'우도',chuja:'추자',sgp:'서귀포',jungmun:'중문',daejeong:'대정',andeok:'안덕',namwon:'남원',pyoseon:'표선',east:'성산'};
+let mode='car',LAST=[];
+const hsh=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h};
+const posOf=(name,town)=>{if(SPOT[name])return SPOT[name];const t=TOWN[town];if(!t)return null;const h=hsh(name);return[t[0]+((h&255)/255-.5)*.024,t[1]+(((h>>8)&255)/255-.5)*.03]};
+const islOf=p=>p[0]>33.7?'CH':(p[1]>126.945&&p[0]>33.48?'U':'');
+const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const legMin=(a,b)=>{const d=km(a,b)*1.35;let m=mode==='bus'?d/25*60+10:d/40*60;const ia=islOf(a),ib=islOf(b);if(ia!==ib){if(ia==='CH'||ib==='CH')return null;m+=25}return Math.max(5,Math.round(m/5)*5)};
+const mfmt=m=>m==null?'배 이동':m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분';
+function routeOf(list){const start=TOWN[LOCT[loc]],stops=[],no={};
+ for(const r of list){const town=String(r[1]).split(' · ')[0],p=posOf(r[0],town);if(!p||stops.length>=3)continue;stops.push({n:r[0],town,time:String(r[1]).split(' · ')[1]||'',p});no[r[0]]=stops.length}
+ let prev=start,total=0,ferry=false;for(const s of stops){s.m=legMin(prev,s.p);if(s.m==null)ferry=true;else total+=s.m;prev=s.p}
+ return{start,stops,no,total,ferry}}
+let RT=null;
+const VB={w:360,h:210,lon0:126.13,lon1:126.99,lat0:33.18,lat1:33.585};
+const xy=p=>{let [la,lo]=p;if(la>33.7)return[34,22];return[(lo-VB.lon0)/(VB.lon1-VB.lon0)*VB.w,(VB.lat1-la)/(VB.lat1-VB.lat0)*VB.h]};
+const COAST=[[33.52,126.53],[33.553,126.68],[33.558,126.78],[33.54,126.86],[33.50,126.925],[33.462,126.945],[33.43,126.93],[33.38,126.875],[33.33,126.84],[33.30,126.76],[33.27,126.66],[33.24,126.57],[33.225,126.47],[33.24,126.38],[33.21,126.29],[33.205,126.25],[33.245,126.20],[33.30,126.155],[33.345,126.165],[33.398,126.232],[33.43,126.265],[33.462,126.32],[33.483,126.40],[33.51,126.46]];
+function mapSvg(R){const pts=c=>c.map(p=>xy(p).map(v=>v.toFixed(1)).join(',')).join(' ');
+ const hs=xy([33.362,126.533]),ud=xy([33.505,126.955]),chu=R.stops.some(x=>x.p[0]>33.7)||R.start[0]>33.7;
+ const all=[R.start,...R.stops.map(x=>x.p)].map(xy);
+ /* zoom to the route, keep the 360:210 shape, never smaller than a third of the island */
+ let vb=[0,0,VB.w,VB.h];if(!chu){const X=all.map(v=>v[0]),Y=all.map(v=>v[1]);let w=Math.max(Math.max(...X)-Math.min(...X)+70,(Math.max(...Y)-Math.min(...Y)+60)*VB.w/VB.h,130);w=Math.min(w,VB.w);const h=w*VB.h/VB.w;
+  let x0=(Math.max(...X)+Math.min(...X))/2-w/2,y0=(Math.max(...Y)+Math.min(...Y))/2-h/2;x0=Math.min(Math.max(0,x0),VB.w-w);y0=Math.min(Math.max(0,y0),VB.h-h);vb=[x0,y0,w,h]}
+ const k=vb[2]/VB.w,f=n=>(n*k).toFixed(2),ns='vector-effect="non-scaling-stroke"';
+ let s=`<polygon class="isl" ${ns} points="${pts(COAST)}"/><ellipse class="isl" ${ns} cx="${ud[0].toFixed(1)}" cy="${ud[1].toFixed(1)}" rx="5" ry="3.5"/><path class="hl" d="M${hs[0]-9*k},${hs[1]+5*k} L${hs[0]},${hs[1]-6*k} L${hs[0]+9*k},${hs[1]+5*k}Z"/><text class="lbl" style="font-size:${f(8)}px" x="${hs[0]}" y="${hs[1]+15*k}" text-anchor="middle">한라산</text>`;
+ if(chu)s+=`<rect x="14" y="8" width="58" height="28" rx="8" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 2"/><text class="lbl" x="43" y="44" text-anchor="middle">추자도 (위치 줄임)</text>`;
+ s+=`<polyline class="path" ${ns} points="${all.map(v=>v.map(n=>n.toFixed(1)).join(',')).join(' ')}"/>`;
+ const m=xy(R.start);s+=`<g class="me"><circle class="rp" ${ns} cx="${m[0]}" cy="${m[1]}" r="${f(6)}"/><circle ${ns} cx="${m[0]}" cy="${m[1]}" r="${f(5)}"/></g>`;
+ R.stops.forEach((x,i)=>{const v=xy(x.p);s+=`<g class="pin" data-i="${i}"><circle ${ns} cx="${v[0].toFixed(1)}" cy="${v[1].toFixed(1)}" r="${f(9)}"/><text style="font-size:${f(9)}px" x="${v[0].toFixed(1)}" y="${v[1].toFixed(1)}">${i+1}</text></g>`});
+ return{s,vb:vb.map(n=>n.toFixed(1)).join(' ')}}
+const chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const modeW=()=>mode==='bus'?'버스로':'차로';
+const sumTxt=R=>`${modeW()} 이동 약 ${mfmt(R.total)}${R.ferry?' + 배':''} · ${R.stops.length}곳`;
+function routeDraw(R){RT=R;const b=el('route');if(!R.stops.length){b.hidden=true;return}b.hidden=false;
+ b.setAttribute('aria-label',`오늘 동선, ${sumTxt(R)}. ${R.stops.map((x,i)=>(i+1)+' '+x.n).join(', ')}. 눌러서 지도로 보기`);
+ b.innerHTML=`<div class="rh"><div><b>오늘 동선</b><span>${esc(sumTxt(R))}</span></div><span class="rgo">지도 ${chev}</span></div><div class="chain" aria-hidden="true"><span class="dt me" title="지금 위치"></span>${R.stops.map((x,i)=>`<span class="sg"><i>${mfmt(x.m)}</i></span><span class="dt">${i+1}</span>`).join('')}</div>`;
+ if(el('mapsheet').classList.contains('on'))sheetFill()}
+function sheetFill(){const R=RT;el('msum').textContent=sumTxt(R);const sv=el('mapsvg'),M=mapSvg(R);sv.innerHTML=M.s;sv.setAttribute('viewBox',M.vb);
+ sv.setAttribute('aria-label',`제주 간이 지도. 지금 위치 ${LOC[loc].n}에서 ${R.stops.map((x,i)=>(i+1)+'번 '+x.n).join(', ')} 순서로 이동`);
+ el('stops').innerHTML=R.stops.map((x,i)=>`<li><div class="leg">${modeW()} ${esc(mfmt(x.m))}</div></li><li><button type="button" class="sp" data-i="${i}"><span class="dt">${i+1}</span><span><b>${esc(x.n)}</b><small>${esc(x.town)}${x.time?' · '+esc(x.time):''}</small></span></button></li>`).join('');
+ const pick=i=>{sv.querySelectorAll('.pin').forEach(g=>g.classList.toggle('on',+g.dataset.i===i));el('stops').querySelectorAll('.sp').forEach(b=>b.classList.toggle('on',+b.dataset.i===i))};
+ el('stops').querySelectorAll('.sp').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
+ sv.querySelectorAll('.pin').forEach(g=>g.addEventListener('click',()=>{const i=+g.dataset.i;pick(i);el('stops').querySelector(`.sp[data-i="${i}"]`).scrollIntoView({block:'nearest'})}))}
+{const sh=el('mapsheet'),bd=el('msb'),rb=el('route');
+ const open=()=>{sheetFill();sh.classList.add('on');bd.classList.add('on');sh.inert=false;sh.removeAttribute('aria-hidden');el('agent').style.visibility='hidden';document.querySelector('main').inert=true;setTimeout(()=>el('msx').focus({preventScroll:true}),rm?0:250)};
+ const close=()=>{sh.classList.remove('on');sh.style.transform='';bd.classList.remove('on');sh.inert=true;sh.setAttribute('aria-hidden','true');el('agent').style.visibility='';document.querySelector('main').inert=false;rb.focus({preventScroll:true})};
+ rb.addEventListener('click',open);el('msx').addEventListener('click',close);bd.addEventListener('click',close);
+ sh.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ sh.querySelectorAll('.mode button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;sh.querySelectorAll('.mode button').forEach(x=>x.setAttribute('aria-pressed',x===b));recs(LAST)}));
+ let y0=null,dy=0;const mh=el('mh');
+ mh.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY;dy=0;sh.classList.add('drag');mh.setPointerCapture(e.pointerId)});
+ mh.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);sh.style.transform=`translate(-50%,${dy}px)`});
+ const up=()=>{if(y0==null)return;y0=null;sh.classList.remove('drag');if(dy>90)close();else sh.style.transform=''};
+ mh.addEventListener('pointerup',up);mh.addEventListener('pointercancel',up)}
 const WC={sun:'S',cloud:'C',rain:'R',snow:'N',wind:'W',dusk:'D',night:'T'};
 const sunsetH=d=>{const r=Math.PI/180,lat=33.45*r,lon=126.55,n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),g=2*Math.PI/365*(n-1+(18-12)/24);
 const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
