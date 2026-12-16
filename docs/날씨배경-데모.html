@@ -32,9 +32,9 @@ h2 #rs{font-weight:500;opacity:.8;font-size:14px;margin-left:6px}
 .rf:hover{background:rgba(255,255,255,.26)}.rf:focus-visible{outline:2px solid #fff;outline-offset:2px}.rf svg{width:15px;height:15px}
 .rf.spin svg{animation:rfs .5s ease}@keyframes rfs{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.rf.spin svg{animation:none}}
 .rec{padding:16px 18px}
-.safe{display:flex;align-items:flex-start;gap:8px;box-sizing:border-box;width:100%;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,215,168,.5);font-size:13px;font-weight:600;line-height:1.45;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.15);animation:safein .35s ease}
+.safe{display:flex;align-items:flex-start;gap:8px;box-sizing:border-box;width:100%;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);font-size:13px;font-weight:600;line-height:1.45;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.15);animation:safein .35s ease}
 .safe[hidden]{display:none}
-.safe svg{width:16px;height:16px;flex:none;margin-top:1px;color:#ffd7a8}
+.safe svg{width:16px;height:16px;flex:none;margin-top:1px;color:#fff}
 @keyframes safein{from{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.safe{animation:none}}
 .safe{font-size:14px;padding:11px 14px;border-radius:14px}
@@ -45,7 +45,7 @@ h2 #rs{font-weight:500;opacity:.8;font-size:14px;margin-left:6px}
 .tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .tags i{font-style:normal;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;background:rgba(255,255,255,.2)}
 .ms{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18);font-size:13.5px}
-.ms b{font-weight:700;color:#ffd7a8}
+.ms b{font-weight:800;color:#fff}
 .ms.ms0{opacity:.75}
 .clean{padding:14px 18px;font-size:14.5px}
 .clean b{display:block;font-size:13px;opacity:.8;font-weight:600}
@@ -139,7 +139,7 @@ body.chat main{opacity:0;visibility:hidden}
 #mapsvg .path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:5 4}
 #mapsvg .pin circle{fill:#fff;stroke:rgba(17,20,24,.35);stroke-width:1}
 #mapsvg .pin text{fill:#111418;font-size:9px;font-weight:800;text-anchor:middle;dominant-baseline:central}
-#mapsvg .pin.on circle{fill:#ffd7a8}
+#mapsvg .pin.on circle{fill:#fff}
 #mapsvg .pin{cursor:pointer;transition:transform .2s}
 #mapsvg .me circle{fill:#4aa3ff;stroke:#fff;stroke-width:2}
 #mapsvg .me .rp{fill:none;stroke:#9fd0ff;stroke-width:1.5;animation:mp 2s ease-out infinite;transform-origin:center;transform-box:fill-box}
@@ -149,7 +149,7 @@ body.chat main{opacity:0;visibility:hidden}
 .stops .sp{display:flex;align-items:center;gap:10px;width:100%;font:inherit;color:#fff;text-align:left;padding:9px 8px;border:0;border-radius:14px;background:transparent;cursor:pointer}
 .stops .sp:hover,.stops .sp.on{background:rgba(255,255,255,.12)}
 .stops .sp .dt{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.92);color:#111418}
-.stops .sp.on .dt{background:#ffd7a8}
+.stops .sp.on .dt{background:#fff}
 .stops .sp b{display:block;font-size:15px;font-weight:700}
 .stops .sp small{font-size:12.5px;opacity:.78}
 .stops .leg{margin-left:19px;padding:2px 0 2px 21px;border-left:2px dashed rgba(255,255,255,.4);font-size:12.5px;font-weight:600;opacity:.85}
@@ -183,7 +183,7 @@ body.chat main{opacity:0;visibility:hidden}
 .acts{display:flex;gap:8px;margin:12px 0 2px}
 .acts button{flex:1;font:inherit;font-size:14px;font-weight:700;min-height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
 .acts button:hover{background:rgba(255,255,255,.2)}
-.acts .go{background:rgba(255,215,168,.2);border-color:rgba(255,215,168,.75)}
+.acts .go{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.75)}
 .acts button[disabled]{opacity:.55;cursor:default}
 .acts svg{width:16px;height:16px}
 .acts button:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -238,14 +238,14 @@ body.chat main{opacity:0;visibility:hidden}
 .prog+.prog{margin-top:8px}
 .prog b{font-weight:800}
 .bar{height:7px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;margin:8px 0 2px}
-.bar i{display:block;height:100%;width:0;background:#ffd7a8;border-radius:4px;transition:width .9s cubic-bezier(.3,1,.4,1)}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:4px;transition:width .9s cubic-bezier(.3,1,.4,1)}
 .cbtns{display:flex;gap:8px;margin-top:16px}
 .cbtns button{flex:1;font:inherit;font-size:15px;font-weight:700;min-height:46px;border-radius:15px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
 .cbtns .pri{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.6)}
 .cbtns button:hover{background:rgba(255,255,255,.22)}
 .cpop button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .ttl{display:flex;align-items:center;gap:12px}
-.ttl .tic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,215,168,.18);border:1.5px solid rgba(255,215,168,.7);color:#ffd7a8}
+.ttl .tic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.7);color:#fff}
 .ttl .tic svg{width:24px;height:24px}
 .ttl small{display:block;font-size:12px;opacity:.75}
 .ttl b{font-size:18px;font-weight:800}
@@ -262,7 +262,7 @@ body.chat main{opacity:0;visibility:hidden}
 @keyframes drift{to{transform:translateX(16px)}}
 #fogmap .nw{animation:clr 1.8s cubic-bezier(.3,1,.4,1) .35s both}
 @keyframes clr{from{r:0}}
-#fogmap .ring{fill:none;stroke:#ffd7a8;stroke-width:2;animation:ring 1.6s ease-out .5s 2 both;transform-box:fill-box;transform-origin:center}
+#fogmap .ring{fill:none;stroke:#fff;stroke-width:2;animation:ring 1.6s ease-out .5s 2 both;transform-box:fill-box;transform-origin:center}
 @keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(1.8);opacity:0}}
 #fogmap .al{font-size:9.5px;font-weight:800;fill:#3a2410;text-anchor:middle;text-shadow:none}
 #fogmap .dot{fill:rgba(60,80,110,.35)}
@@ -280,7 +280,7 @@ body.chat main{opacity:0;visibility:hidden}
 .stmp small{font-size:9px;font-weight:700;opacity:.85}
 .stmp.empty{border-style:dashed;border-color:rgba(255,255,255,.35);color:rgba(255,255,255,.5);font-size:18px}
 .zpt{display:flex;align-items:center;gap:10px}
-.zpt svg{width:22px;height:22px;flex:none;color:#ffd7a8}
+.zpt svg{width:22px;height:22px;flex:none;color:#fff}
 .zpt b{display:block;font-size:14px}
 .zpt span{font-size:12.5px;opacity:.85}
 .cnote{margin:14px 2px 0;font-size:11.5px;opacity:.65;line-height:1.5}
@@ -291,9 +291,9 @@ body.chat main{opacity:0;visibility:hidden}
 #fogmap .fo{stroke:rgba(255,255,255,.5)}
 #fogmap .fog{fill:rgba(255,255,255,.2)}
 #fogmap .puff{fill:rgba(255,255,255,.07)}
-#fogmap .ex{fill:rgba(255,215,168,.6)}
+#fogmap .ex{fill:rgba(255,255,255,.75)}
 #fogmap .dot{fill:rgba(255,255,255,.4)}
-#fogmap .al{fill:#fff;stroke:rgba(20,30,45,.35);stroke-width:2.5px;paint-order:stroke;stroke-linejoin:round}
+#fogmap .al{fill:#1d2b3d;stroke:none}
 .bgrid{gap:10px 4px}
 .bd{aspect-ratio:auto;padding:2px 0;border:0;border-radius:12px;background:none;gap:6px;font-weight:600;opacity:1}
 .bd svg{width:46px;height:46px;padding:12px;border-radius:50%;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px var(--rc);color:var(--rc)}
@@ -458,7 +458,7 @@ const MB={oreum:{n:'오름 정복자',r:1,i:'mt',h:'오름 미션을 깨면'},se
 const MBO=['oreum','sea','forest','clean','explorer','rain','wind','dusk','night','snow'];
 const MRN={1:'일반',2:'희귀',3:'전설'},MRAR={rain:2,wind:2,dusk:2,night:2,snow:3};
 const MWN={sun:'맑음',cloud:'구름',rain:'비',snow:'눈',wind:'강풍',dusk:'노을',night:'밤'};
-const MSC={sun:'#ffd7a8',cloud:'#e6eef6',rain:'#9fd0ff',snow:'#ffffff',wind:'#bfe8d6',dusk:'#ffb59a',night:'#d9ccff'};
+const MSC={sun:'#fff',cloud:'#e6eef6',rain:'#9fd0ff',snow:'#ffffff',wind:'#bfe8d6',dusk:'#ffb59a',night:'#d9ccff'};
 const MST={'새별오름':'들불축제로 알려진 오름이에요. 정상에 서면 한라산과 서쪽 바다가 함께 보여요.','협재해변':'바다 건너 비양도가 손에 닿을 듯 보이는 해변이에요.','사려니숲길':'"사려니"는 신성한 곳이라는 뜻으로 알려져 있어요.','1100고지 설경':'람사르 습지로 지정된 고산 습지예요.','이호테우해변':'빨간 말과 하얀 말 모양 등대가 마주 서 있는 해변이에요.','위미리 동백군락':'한 할머니가 바람막이로 심은 동백나무가 숲이 된 곳이에요.','사라봉':'노을이 아름다워 영주십경의 "사봉낙조"로 불렸어요.','서건도 바닷길':'썰물 때만 바닷길이 열려 걸어 들어갈 수 있는 무인도예요.','금오름':'비가 오면 분화구에 물이 고여 작은 호수가 생겨요.','성산일출봉':'유네스코 세계자연유산으로 지정된 화산체예요.'};
 const MAREA=['city','aewol','hallim','hangyeong','jocheon','gujwa','sgp','jungmun','daejeong','andeok','namwon','pyoseon','east'];
 const MT=[[0,'올레 새내기'],[3,'오름 탐험가'],[6,'제주 자연인']],MZ=4;
