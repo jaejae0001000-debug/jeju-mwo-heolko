@@ -32,6 +32,12 @@ h2 #rs{font-weight:500;opacity:.8;font-size:14px;margin-left:6px}
 .rf:hover{background:rgba(255,255,255,.26)}.rf:focus-visible{outline:2px solid #fff;outline-offset:2px}.rf svg{width:15px;height:15px}
 .rf.spin svg{animation:rfs .5s ease}@keyframes rfs{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.rf.spin svg{animation:none}}
 .rec{padding:16px 18px}
+.safe{display:flex;align-items:flex-start;gap:8px;box-sizing:border-box;width:100%;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,215,168,.5);font-size:13px;font-weight:600;line-height:1.45;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.15);animation:safein .35s ease}
+.safe[hidden]{display:none}
+.safe svg{width:16px;height:16px;flex:none;margin-top:1px;color:#ffd7a8}
+@keyframes safein{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.safe{animation:none}}
+.safe{font-size:14px;padding:11px 14px;border-radius:14px}
 .rec .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .rec .nm{font-size:18px;font-weight:700;letter-spacing:-.02em}
 .rec .tm{font-size:13px;opacity:.8;white-space:nowrap}
@@ -186,6 +192,7 @@ body.chat main{opacity:0;visibility:hidden}
   <div><span>제철</span><b id="c4">방어·감귤</b></div>
  </div>
  <h2 id="rh"><span class="rt">지금 가기 좋은 곳<span id="rs">날씨·물때·제철로 골랐어요</span></span><button class="rf" id="route" type="button" style="margin-left:auto" aria-haspopup="dialog" aria-controls="mapsheet" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button><button class="rf" id="rf" type="button" aria-label="가까운 다른 곳 추천" title="가까운 다른 곳 추천"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V9H15"/></svg></button></h2>
+<div class="safe" id="safe" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19L12 3.5z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><span id="safet"></span></div>
  <div id="recs" class="col" style="width:100%"></div>
  <div class="glass clean"><b>오늘의 클린 미션</b><span id="cm"></span></div>
  <form class="glass" id="ask"><input id="q" type="text" placeholder="지금 어디, 누구랑, 몇 시간 남았어?" aria-label="상황 입력"><button type="submit">추천받기</button></form>
@@ -524,7 +531,9 @@ lm.querySelectorAll('button[data-l]').forEach(b=>b.addEventListener('click',()=>
 lm.addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);lb.focus()}});
 document.addEventListener('click',e=>{if(!lm.hidden&&!lm.contains(e.target))menu(false)});
 setLoc('aewol',false);
-const set=(n,keep)=>{if(!keep)seen.clear();k=n;const v=W[n];el('wchip').textContent=v.chip;['c1','c2','c3','c4'].forEach((id,i)=>el(id).textContent=v.c[i]);if(n==='rain'&&loc!=='aewol')el('c1').textContent='비 9°';el('c3').textContent=now>SS?hm(SS)+' 지남':hm(SS);el('rs').textContent=curSub();el('cm').textContent=v.cm;el('msg').textContent='';
+const SAFE={wind:'강풍주의보 · 한라산 입산 통제 가능, 해안 산책로는 뺐어요',snow:'대설 · 1100도로 통제 가능, 출발 전 도로부터 확인해요'};
+const safeDraw=n=>{const s=el('safe'),t=SAFE[n];s.hidden=!t;if(t)el('safet').textContent=t};
+const set=(n,keep)=>{if(!keep)seen.clear();k=n;const v=W[n];el('wchip').textContent=v.chip;['c1','c2','c3','c4'].forEach((id,i)=>el(id).textContent=v.c[i]);if(n==='rain'&&loc!=='aewol')el('c1').textContent='비 9°';el('c3').textContent=now>SS?hm(SS)+' 지남':hm(SS);el('rs').textContent=curSub();safeDraw(n);el('cm').textContent=v.cm;el('msg').textContent='';
 recs(curRecs());
 document.body.style.background=v.sky[1];seed();if(rm)draw(0);
 document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===n||(b.dataset.w==='auto'&&!!auto)))};
