@@ -107,6 +107,23 @@ details td.r,details th.r{text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:640px){.pgrid{grid-template-columns:1fr}}
 footer{max-width:860px;margin:18px auto 0;padding:0 16px;font-size:12.5px;color:var(--text-secondary)}
 @media (max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:23px}}
+.dl{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+.dl button,.dl a{font:inherit;font-size:14px;font-weight:800;color:#1f5f7a;background:rgba(255,255,255,.92);border:0;border-radius:99px;padding:9px 16px;cursor:pointer;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.dl button:hover,.dl a:hover{background:#fff}
+@page{size:A4;margin:12mm}
+@media print{
+  .no-print,.tip,details{display:none!important}
+  .viz-root{background:#fff;padding:0;min-height:0}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .hero{padding:18px 12px 20px}
+  .wrap{margin-top:12px;max-width:none;padding:0}
+  .card,.pc,.ins li,.grp,.warn,.tile,.chart,.analysis,.hrow,.donutrow{break-inside:avoid;page-break-inside:avoid}
+  .card{border-color:#ccc}
+  .insights,.personas,.card:has(.groups){break-inside:auto;page-break-inside:auto}
+  .card h2,.qn{break-after:avoid;page-break-after:avoid}
+  .pgrid{grid-template-columns:1fr 1fr}
+  footer{max-width:none;padding:0}
+}
 </style>
 </head>
 <body>
@@ -115,6 +132,11 @@ footer{max-width:860px;margin:18px auto 0;padding:0 16px;font-size:12.5px;color:
     <small>🍊 오늘 제주 뭐 헐코?</small>
     <h1>사용자 설문 리포트</h1>
     <p>응답 <b id="nResp"></b>명 · 10문항 · 자료: docs/설문결과.xlsx</p>
+    <nav class="dl no-print">
+      <button type="button" onclick="window.print()">📄 PDF로 저장</button>
+      <a href="report.docx" download>📝 Word로 받기</a>
+      <a href="report.xlsx" download>📊 Excel로 받기</a>
+    </nav>
   </header>
   <main class="wrap">
     <div class="warn"><b>⚠️ 테스트 데이터로 만든 리포트입니다</b>
