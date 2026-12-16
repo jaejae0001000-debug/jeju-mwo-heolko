@@ -196,6 +196,10 @@ footer{padding:32px max(5vw,20px);font-size:14px;color:var(--soft)}
 .mnote{margin:10px 2px 0;font-size:12px;opacity:.68}
 @media(prefers-reduced-motion:reduce){.msheet,.msb{transition:none}#mapsvg .me .rp{animation:none;opacity:0}}
 .rf[hidden]{display:none}
+.lmenu .geo{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,.18);border-radius:12px 12px 6px 6px}
+.lmenu .geo svg{width:18px;height:18px;grid-row:1/3}
+.lmenu .geo span{grid-column:2}
+.lmenu .geo[aria-busy=true] svg{animation:rfs 1.2s linear infinite}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -214,6 +218,7 @@ footer{padding:32px max(5vw,20px);font-size:14px;color:var(--soft)}
    <div class="glass card" role="group" aria-label="앱 홈 화면 데모">
     <div class="loc"><button type="button" class="locb" id="locb" aria-haspopup="true" aria-expanded="false" aria-controls="lmenu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="locn">제주시 애월읍</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span id="wchip">12° 맑음</span>
      <div class="lmenu" id="lmenu" role="group" aria-label="위치 선택" hidden>
+<button type="button" class="geo" id="geob" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>현재 위치 사용<span id="geos">위치는 거리 계산에만 쓰고 저장하지 않아요</span></button>
 <button type="button" data-l="city">제주시 시내<span>북부 · 원도심·신제주</span></button>
 <button type="button" data-l="aewol">제주시 애월읍<span>서부</span></button>
 <button type="button" data-l="hallim">제주시 한림읍<span>서부</span></button>
@@ -366,7 +371,7 @@ footer{padding:32px max(5vw,20px);font-size:14px;color:var(--soft)}
  <h2>설치 없이 휴대폰 브라우저에서 도는 화면 4개입니다</h2>
  <p>심사위원이 QR로 바로 접속해 써 볼 수 있습니다.</p>
  <ol class="steps">
-  <li><b>홈: 오늘의 제주</b><ul><li>현재 위치와 작은 날씨 표시 (예: 12° 맑음)</li><li>오늘의 조건 한 줄: 날씨, 물때, 일몰, 제철</li><li>지도 아이콘: 첫 화면이 복잡하지 않게 추천 목록 옆에 아이콘 하나만 두고, 누르면 2D 지도 시트가 열려 추천 3곳의 순서와 이동 시간을 보여 줌 (차·버스 전환)</li><li>"지금 가기 좋은 곳" 카드 3개 (장소, 시간, 오늘 여기인 이유, 근거 태그, 미션)와 오늘의 클린 미션</li><li>"지금 어디, 누구랑, 몇 시간 남았어?" 입력창과 화면 위에 떠 있는 유리 Agent 버튼</li></ul></li>
+  <li><b>홈: 오늘의 제주</b><ul><li>현재 위치와 작은 날씨 표시 (예: 12° 맑음) · 위치 메뉴 맨 위 "현재 위치 사용"을 누를 때만 위치 권한을 묻고, 거리 계산에만 쓰며 저장하지 않음. 거부하거나 제주 밖이면 지역을 직접 고름</li><li>오늘의 조건 한 줄: 날씨, 물때, 일몰, 제철</li><li>지도 아이콘: 첫 화면이 복잡하지 않게 추천 목록 옆에 아이콘 하나만 두고, 누르면 2D 지도 시트가 열려 추천 3곳의 순서와 이동 시간을 보여 줌 (차·버스 전환)</li><li>"지금 가기 좋은 곳" 카드 3개 (장소, 시간, 오늘 여기인 이유, 근거 태그, 미션)와 오늘의 클린 미션</li><li>"지금 어디, 누구랑, 몇 시간 남았어?" 입력창과 화면 위에 떠 있는 유리 Agent 버튼</li></ul></li>
   <li><b>조건 입력 또는 대화</b><ul><li>누구와, 지금 어디, 몇 시간 남았는지 버튼으로 고르기</li><li>또는 채팅창에 자유롭게 입력</li></ul></li>
   <li><b>추천 결과</b><ul><li>장소 카드 3개: 사진, "오늘 여기인 이유", 제주 이야기 한 줄, 자연 미션</li><li>지도에 동선과 이동 시간 표시 (홈의 지도 아이콘을 눌러도 같은 지도가 열림)</li><li>"비 오면 어떻게 돼?" 버튼으로 바뀐 코스 비교</li></ul></li>
   <li><b>나의 제주 기록</b><ul><li>미션을 깬 지역이 색칠되는 제주 지도, 스탬프, 날씨 한정 배지, 칭호</li><li>AI가 만든 "오늘의 제주" 공유용 엽서</li></ul></li>
@@ -466,7 +471,7 @@ const F=[
 ['맑은 날 vs 비 오는 날 비교','같은 질문에 날씨별 답을 나란히 보여 주는 시연용 화면','핵심 (발표용)'],
 ['물때 맞춤 해안 명소','썰물 시간에만 열리는 곳과 추천 시간대','중요'],
 ['제철 캘린더','이달의 음식·체험·꽃 (12월부터 직접 정리)','중요'],
-['지도와 동선·이동 시간 <span class="sv">설문 반영</span>','추천 목록 옆 지도 아이콘을 누르면 2D 지도가 아래에서 올라와 ①②③ 동선과 이동 시간을 보여 줌. 차·버스 전환, 이동 시간은 출발 시간대(출퇴근·밤)에 따라 달라지고 정확한 값이 아니라 "약 25분"처럼 표시 (거리 반영 요청 46%로 1위). 중요 → 핵심','핵심'],
+['지도와 동선·이동 시간 <span class="sv">설문 반영</span>','추천 목록 옆 지도 아이콘을 누르면 2D 지도가 아래에서 올라와 ①②③ 동선과 이동 시간을 보여 줌. 차·버스 전환, 이동 시간은 출발 시간대(출퇴근·밤)에 따라 달라지고 정확한 값이 아니라 "약 25분"처럼 표시, 현재 위치를 허용하면 실제 위치에서 출발해 계산 (거리 반영 요청 46%로 1위). 중요 → 핵심','핵심'],
 ['자연 미션','"오름 하나 오르기", "쓰레기 10개 줍기" 등 ZPT식 작은 도전','중요'],
 ['미션 보상','제주 지도 색칠, 스탬프 애니메이션, 날씨 한정 배지, 칭호 단계. <span class="sv">설문 반영</span>"보상이 좋으면 해 볼래요" 42%, "관심 없음" 22%라 원하는 사람만 켜는 선택 기능으로 두고 받을 보상을 미리 보여 줌','중요'],
 ['일몰·일출 명소','오늘 일몰 시각과 구름 양으로 명소 추천','있으면 좋음'],
@@ -684,7 +689,7 @@ const tfOf=h=>h>=7&&h<9.5?{f:1.35,w:'출근길'}:h>=17&&h<19.5?{f:1.4,w:'퇴근�
 const legMin=(a,b,h=now)=>{const d=km(a,b)*1.35,t=tfOf(h);let m=mode==='bus'?d/25*60*Math.max(1,t.f*.9)+(h>=20||h<6?20:10):d/40*60*t.f;const ia=islOf(a),ib=islOf(b);if(ia!==ib){if(ia==='CH'||ib==='CH')return null;m+=25}return Math.max(5,Math.round(m/5)*5)};
 const legTag=h=>{const t=tfOf(h);if(mode==='bus'&&(h>=20||h<6))return'배차 간격 길어요';return t.f>1.2||t.f<1?t.w:''};
 const mfmt=m=>m==null?'배 이동':'약 '+(m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분');
-function routeOf(list){const start=TOWN[LOCT[loc]],stops=[],no={};
+function routeOf(list){const start=GEO||TOWN[LOCT[loc]],stops=[],no={};
  for(const r of list){const town=String(r[1]).split(' · ')[0],p=posOf(r[0],town);if(!p||stops.length>=3)continue;stops.push({n:r[0],town,time:String(r[1]).split(' · ')[1]||'',p});no[r[0]]=stops.length}
  let prev=start,total=0,ferry=false;for(const s of stops){s.h=hrOf(s.time);s.m=legMin(prev,s.p,s.h);if(s.m==null)ferry=true;else total+=s.m;prev=s.p}
  return{start,stops,no,total,ferry}}
@@ -760,9 +765,21 @@ const curRecs=()=>recsNow().map(i=>[i[0],i[1].split(' · ').pop(),i[4],i[3].incl
 const curSub=()=>loc==='aewol'?R[k][2]:(SUBX[k]||R[k][2]);
 const lb=document.getElementById('locb'),lm=document.getElementById('lmenu');
 const menu=on=>{lm.hidden=!on;lb.setAttribute('aria-expanded',on);lb.closest('.card').classList.toggle('picking',on);if(on)(lm.querySelector('[aria-pressed=true]')||lm.querySelector('button')).focus({preventScroll:true})};
-const setLoc=(id,render=true)=>{loc=id;document.getElementById('locn').textContent=LOC[id].n;lm.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===id));if(render)set(k)};
+let GEO=null;
+const setLoc=(id,render=true,geo=null)=>{GEO=geo;loc=id;document.getElementById('locn').textContent=geo?'현재 위치 · '+LOC[id].n.replace(/^(제주시|서귀포시) /,'')+' 근처':LOC[id].n;el('geob').setAttribute('aria-pressed',!!geo);lm.querySelectorAll('button[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===id));if(render)set(k)};
 lb.addEventListener('click',e=>{e.stopPropagation();menu(lm.hidden)});
-lm.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{setLoc(b.dataset.l);menu(false);lb.focus({preventScroll:true})}));
+lm.querySelectorAll('button[data-l]').forEach(b=>b.addEventListener('click',()=>{setLoc(b.dataset.l);menu(false);lb.focus({preventScroll:true})}));
+/* current location: asked only when tapped, used only on this screen for distance, never stored or sent */
+{const gb=el('geob'),gs=el('geos'),say=t=>{gs.textContent=t},
+ inJeju=c=>(c[0]>33.1&&c[0]<33.62&&c[1]>126.1&&c[1]<127)||(c[0]>33.9&&c[0]<34.05&&c[1]>126.2&&c[1]<126.4),
+ near=c=>Object.keys(LOC).filter(id=>TOWN[LOCT[id]]).reduce((a,id)=>km(c,TOWN[LOCT[id]])<km(c,TOWN[LOCT[a]])?id:a,'aewol');
+ gb.addEventListener('click',()=>{if(!navigator.geolocation){say('이 브라우저는 위치를 못 써요 · 아래에서 지역을 골라 주세요');return}
+  say('위치 찾는 중…');gb.setAttribute('aria-busy','true');
+  navigator.geolocation.getCurrentPosition(p=>{gb.removeAttribute('aria-busy');const c=[p.coords.latitude,p.coords.longitude];
+   if(!inJeju(c)){say('지금 제주 밖이에요 · 아래에서 지역을 골라 주세요');return}
+   setLoc(near(c),true,c);say('위치는 거리 계산에만 쓰고 저장하지 않아요');menu(false);lb.focus({preventScroll:true})},
+  e=>{gb.removeAttribute('aria-busy');say(e.code===1?'위치 허용이 꺼져 있어요 · 아래에서 지역을 골라 주세요':'위치를 찾지 못했어요 · 아래에서 지역을 골라 주세요')},
+  {enableHighAccuracy:false,timeout:8000,maximumAge:300000})})}
 lm.addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);lb.focus({preventScroll:true})}});
 document.addEventListener('click',e=>{if(!lm.hidden&&!lm.contains(e.target))menu(false)});
 setLoc('aewol',false);

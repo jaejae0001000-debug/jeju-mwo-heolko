@@ -142,6 +142,10 @@ body.chat main{opacity:0;visibility:hidden}
 .mnote{margin:10px 2px 0;font-size:12px;opacity:.68}
 @media(prefers-reduced-motion:reduce){.msheet,.msb{transition:none}#mapsvg .me .rp{animation:none;opacity:0}}
 .rf[hidden]{display:none}
+.lmenu .geo{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,.18);border-radius:12px 12px 6px 6px}
+.lmenu .geo svg{width:18px;height:18px;grid-row:1/3}
+.lmenu .geo span{grid-column:2}
+.lmenu .geo[aria-busy=true] svg{animation:rfs 1.2s linear infinite}
 </style>
 </head>
 <body>
@@ -149,6 +153,7 @@ body.chat main{opacity:0;visibility:hidden}
 <main><div class="col">
  <div class="top"><button type="button" class="locb" id="locb" aria-haspopup="true" aria-expanded="false" aria-controls="lmenu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="locn">제주시 애월읍</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <div class="lmenu" id="lmenu" role="group" aria-label="위치 선택" hidden>
+<button type="button" class="geo" id="geob" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>현재 위치 사용<span id="geos">위치는 거리 계산에만 쓰고 저장하지 않아요</span></button>
 <button type="button" data-l="city">제주시 시내<span>북부 · 원도심·신제주</span></button>
 <button type="button" data-l="aewol">제주시 애월읍<span>서부</span></button>
 <button type="button" data-l="hallim">제주시 한림읍<span>서부</span></button>
@@ -413,7 +418,7 @@ const tfOf=h=>h>=7&&h<9.5?{f:1.35,w:'출근길'}:h>=17&&h<19.5?{f:1.4,w:'퇴근�
 const legMin=(a,b,h=now)=>{const d=km(a,b)*1.35,t=tfOf(h);let m=mode==='bus'?d/25*60*Math.max(1,t.f*.9)+(h>=20||h<6?20:10):d/40*60*t.f;const ia=islOf(a),ib=islOf(b);if(ia!==ib){if(ia==='CH'||ib==='CH')return null;m+=25}return Math.max(5,Math.round(m/5)*5)};
 const legTag=h=>{const t=tfOf(h);if(mode==='bus'&&(h>=20||h<6))return'배차 간격 길어요';return t.f>1.2||t.f<1?t.w:''};
 const mfmt=m=>m==null?'배 이동':'약 '+(m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분');
-function routeOf(list){const start=TOWN[LOCT[loc]],stops=[],no={};
+function routeOf(list){const start=GEO||TOWN[LOCT[loc]],stops=[],no={};
  for(const r of list){const town=String(r[1]).split(' · ')[0],p=posOf(r[0],town);if(!p||stops.length>=3)continue;stops.push({n:r[0],town,time:String(r[1]).split(' · ')[1]||'',p});no[r[0]]=stops.length}
  let prev=start,total=0,ferry=false;for(const s of stops){s.h=hrOf(s.time);s.m=legMin(prev,s.p,s.h);if(s.m==null)ferry=true;else total+=s.m;prev=s.p}
  return{start,stops,no,total,ferry}}
@@ -489,9 +494,21 @@ const curRecs=()=>recsNow();
 const curSub=()=>loc==='aewol'?W[k].sub:(SUBX[k]||W[k].sub);
 const lb=document.getElementById('locb'),lm=document.getElementById('lmenu');
 const menu=on=>{lm.hidden=!on;lb.setAttribute('aria-expanded',on);if(on)(lm.querySelector('[aria-pressed=true]')||lm.querySelector('button')).focus()};
-const setLoc=(id,render=true)=>{loc=id;document.getElementById('locn').textContent=LOC[id].n;lm.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===id));if(render)set(k)};
+let GEO=null;
+const setLoc=(id,render=true,geo=null)=>{GEO=geo;loc=id;document.getElementById('locn').textContent=geo?'현재 위치 · '+LOC[id].n.replace(/^(제주시|서귀포시) /,'')+' 근처':LOC[id].n;el('geob').setAttribute('aria-pressed',!!geo);lm.querySelectorAll('button[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===id));if(render)set(k)};
 lb.addEventListener('click',e=>{e.stopPropagation();menu(lm.hidden)});
-lm.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{setLoc(b.dataset.l);menu(false);lb.focus()}));
+lm.querySelectorAll('button[data-l]').forEach(b=>b.addEventListener('click',()=>{setLoc(b.dataset.l);menu(false);lb.focus()}));
+/* current location: asked only when tapped, used only on this screen for distance, never stored or sent */
+{const gb=el('geob'),gs=el('geos'),say=t=>{gs.textContent=t},
+ inJeju=c=>(c[0]>33.1&&c[0]<33.62&&c[1]>126.1&&c[1]<127)||(c[0]>33.9&&c[0]<34.05&&c[1]>126.2&&c[1]<126.4),
+ near=c=>Object.keys(LOC).filter(id=>TOWN[LOCT[id]]).reduce((a,id)=>km(c,TOWN[LOCT[id]])<km(c,TOWN[LOCT[a]])?id:a,'aewol');
+ gb.addEventListener('click',()=>{if(!navigator.geolocation){say('이 브라우저는 위치를 못 써요 · 아래에서 지역을 골라 주세요');return}
+  say('위치 찾는 중…');gb.setAttribute('aria-busy','true');
+  navigator.geolocation.getCurrentPosition(p=>{gb.removeAttribute('aria-busy');const c=[p.coords.latitude,p.coords.longitude];
+   if(!inJeju(c)){say('지금 제주 밖이에요 · 아래에서 지역을 골라 주세요');return}
+   setLoc(near(c),true,c);say('위치는 거리 계산에만 쓰고 저장하지 않아요');menu(false);lb.focus({preventScroll:true})},
+  e=>{gb.removeAttribute('aria-busy');say(e.code===1?'위치 허용이 꺼져 있어요 · 아래에서 지역을 골라 주세요':'위치를 찾지 못했어요 · 아래에서 지역을 골라 주세요')},
+  {enableHighAccuracy:false,timeout:8000,maximumAge:300000})})}
 lm.addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);lb.focus()}});
 document.addEventListener('click',e=>{if(!lm.hidden&&!lm.contains(e.target))menu(false)});
 setLoc('aewol',false);
