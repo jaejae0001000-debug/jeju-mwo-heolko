@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘 제주 뭐 헐코? 중간평가</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--s0:#2f6fb6;--s1:#5b9bd8;--s2:#a9cdee}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1a2b}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#fff;-webkit-font-smoothing:antialiased;word-break:keep-all}
+.sky{position:fixed;inset:0;background:linear-gradient(180deg,var(--s0),var(--s1) 55%,var(--s2));transition:background 1s}
+body[data-sky=sun]{--s0:#2f6fb6;--s1:#5b9bd8;--s2:#a9cdee}
+body[data-sky=cloud]{--s0:#4f6074;--s1:#75889e;--s2:#a9b7c6}
+body[data-sky=rain]{--s0:#25323f;--s1:#3d4e61;--s2:#5f7286}
+body[data-sky=dusk]{--s0:#34386a;--s1:#8a5a7e;--s2:#d08a74}
+body[data-sky=night]{--s0:#0a1430;--s1:#172650;--s2:#2a3c6a}
+.sky::after{content:'';position:absolute;inset:0;background:radial-gradient(60% 50% at 80% 10%,rgba(255,255,255,.22),transparent 70%)}
+.stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;translate:-50% -50%}
+.slide{position:absolute;inset:0;padding:84px 104px 96px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s,transform .45s,visibility 0s .45s}
+.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s,transform .45s}
+.kick{font-size:22px;font-weight:700;letter-spacing:.06em;opacity:.8;margin:0 0 14px}
+h1{font-size:104px;line-height:1.08;letter-spacing:-.04em;margin:0;font-weight:800}
+h2{font-size:58px;line-height:1.18;letter-spacing:-.035em;margin:0 0 36px;font-weight:800}
+h3{font-size:30px;margin:0 0 12px;letter-spacing:-.02em}
+p,li{font-size:27px;line-height:1.55}
+p{margin:0}
+.lede{font-size:34px;line-height:1.5;opacity:.92;max-width:1150px;margin-top:28px}
+.sub{opacity:.78}
+.small{font-size:21px;opacity:.75}
+.glass{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:28px;-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);box-shadow:0 18px 50px rgba(0,0,0,.12)}
+.g{display:grid;gap:24px}
+.c2{grid-template-columns:repeat(2,1fr)}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.card{padding:30px 32px}
+.card p,.card li{font-size:24px}
+.card h3{font-size:29px}
+.num{font-size:84px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.num small{font-size:40px}
+.tag{display:inline-block;font-size:18px;font-weight:700;padding:5px 13px;border-radius:14px;background:rgba(255,255,255,.18);margin:0 6px 8px 0}
+.tag.w{background:#fff;color:#14213d}
+ul.dl{list-style:none;margin:0;padding:0}
+ul.dl li{position:relative;padding-left:30px;margin-bottom:10px}
+ul.dl li::before{content:'';position:absolute;left:4px;top:.62em;width:10px;height:10px;border-radius:50%;background:#fff;opacity:.85}
+ol.st{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.st li{counter-increment:s;position:relative;padding-left:62px;margin-bottom:22px}
+ol.st li::before{content:counter(s);position:absolute;left:0;top:2px;width:42px;height:42px;border-radius:50%;background:#fff;color:#14213d;font-size:22px;font-weight:800;display:grid;place-items:center}
+table{width:100%;border-collapse:collapse;font-size:23px}
+th,td{text-align:left;padding:15px 18px;border-bottom:1px solid rgba(255,255,255,.2);vertical-align:top;line-height:1.45}
+th{font-size:19px;font-weight:700;opacity:.75;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+.tb{padding:10px 18px}
+.tight td{padding:11px 18px;font-size:22px}.tight th{padding:10px 18px}
+.foot{position:absolute;left:104px;right:104px;bottom:76px;display:flex;justify-content:space-between;font-size:17px;opacity:.6}
+.big{flex:1;display:flex;flex-direction:column;justify-content:center}
+.toc{columns:2;column-gap:60px;list-style:none;padding:0;margin:0;counter-reset:t}
+.toc li{counter-increment:t;font-size:30px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.18);break-inside:avoid}
+.toc li::before{content:counter(t,decimal-leading-zero);font-weight:800;opacity:.6;margin-right:18px}
+.flow{display:flex;align-items:stretch;gap:18px}
+.flow .card{flex:1}
+.flow .ar{flex:none;align-self:center;font-size:40px;opacity:.7}
+.quote{font-size:38px;line-height:1.5;font-weight:600;padding:36px 44px}
+.demo{flex:1;display:grid;grid-template-columns:1fr 470px;gap:44px;min-height:0}
+.phone{position:relative;border-radius:44px;padding:12px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);box-shadow:0 30px 70px rgba(0,0,0,.25);height:100%;max-height:720px}
+.phone iframe{width:100%;height:100%;border:0;border-radius:34px;background:#5b9bd8;display:block}
+.phone .ph{position:absolute;inset:12px;border-radius:34px;display:grid;place-items:center;font-size:22px;opacity:.8;pointer-events:none}
+a{color:#fff;text-underline-offset:4px}
+.links td:first-child{white-space:nowrap;font-weight:700}
+.links a{font-size:20px;word-break:break-all}
+.chk{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;color:#14213d;font-size:18px;font-weight:900;margin-right:12px;vertical-align:2px}
+.chk.no{background:transparent;border:2px dashed rgba(255,255,255,.7);color:#fff}
+.note{margin-top:auto;padding-top:18px;font-size:19px;opacity:.7}
+/* controls */
+.bar{position:fixed;left:0;bottom:0;height:4px;background:#fff;opacity:.85;transition:width .4s;z-index:3}
+.nav{position:fixed;right:22px;bottom:18px;display:flex;align-items:center;gap:8px;z-index:3;font:600 15px Pretendard,sans-serif}
+.nav button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.16);color:#fff;font-size:20px;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.nav button:hover{background:rgba(255,255,255,.28)}
+.nav button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.nav span{min-width:62px;text-align:center;opacity:.85}
+.hint{position:fixed;left:22px;bottom:24px;font-size:14px;opacity:.55;z-index:3}
+@media (prefers-reduced-motion:reduce){.slide,.slide.on,.sky,.bar{transition:none}}
+@media print{
+ @page{size:1600px 900px;margin:0}
+ html,body{overflow:visible;height:auto;background:none}
+ .sky,.nav,.bar,.hint{display:none}
+ .stage{position:static;translate:none;transform:none!important}
+ .slide{position:relative;width:1600px;height:900px;opacity:1;visibility:visible;transform:none;page-break-after:always;background:linear-gradient(180deg,#2f6fb6,#5b9bd8 55%,#a9cdee);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body data-sky="sun">
+<div class="sky" aria-hidden="true"></div>
+<main class="stage" id="stage" aria-roledescription="발표 자료" aria-label="오늘 제주 뭐 헐코? 중간평가 발표">
+
+<!-- 1 cover -->
+<section class="slide" data-sky="sun" aria-label="표지">
+ <div class="big">
+  <p class="kick">ZPT 기업과제 · 중간평가</p>
+  <h1>오늘 제주<br>뭐 헐코?</h1>
+  <p class="lede">날씨가 허락한 오늘의 제주 자연에 도전하는 AI 가이드.<br>날씨·물때·제철을 보고 지금만 즐길 수 있는 자연 경험과 작은 도전 미션을 골라 줍니다.</p>
+ </div>
+ <div class="foot"><span>제주대학교 청년도약 부트캠프 BOOT UP 초·중급 3기</span><span>2026년 12월 16일</span></div>
+</section>
+
+<!-- 2 toc -->
+<section class="slide" data-sky="sun" aria-label="목차">
+ <p class="kick">목차</p>
+ <h2>오늘 발표할 내용</h2>
+ <ol class="toc">
+  <li>지금까지 한 일</li>
+  <li>문제와 설문 결과</li>
+  <li>대상</li>
+  <li>해결 방법과 ZPT 연결</li>
+  <li>AI Agent가 판단하는 일</li>
+  <li>시연 시나리오</li>
+  <li>앱 데모와 만든 기능</li>
+  <li>미션과 보상</li>
+  <li>데이터·기대 효과</li>
+  <li>남은 일과 결과물 링크</li>
+ </ol>
+</section>
+
+<!-- 3 progress -->
+<section class="slide" data-sky="sun" aria-label="지금까지 한 일">
+ <p class="kick">01 · 지금까지 한 일</p>
+ <h2>이틀 동안 기획부터 동작하는 데모까지</h2>
+ <div class="g c3" style="margin-bottom:24px">
+  <div class="glass card"><div class="num">6<small>종</small></div><p class="sub" style="margin-top:10px">결과물<br>기획서·데모·설문·리포트·발표 자료·PDF</p></div>
+  <div class="glass card"><div class="num">50<small>건</small></div><p class="sub" style="margin-top:10px">설문 응답<br>AI를 사용한 가상의 응답</p></div>
+  <div class="glass card"><div class="num">18<small>개</small></div><p class="sub" style="margin-top:10px">기획한 기능<br>핵심 7개는 데모에서 동작</p></div>
+ </div>
+ <div class="glass tb"><table>
+  <tr><th>날짜</th><th>한 일</th></tr>
+  <tr><td>12월 15일</td><td>기획서 초안, 날씨 배경 데모, 설문지 10문항·구글 폼, 응답 50건 수집, 설문 리포트(웹·엑셀·워드)</td></tr>
+  <tr><td>12월 16일</td><td>설문 반영 기획서, 데모에 위치·시간 추천·동선 지도·안전 알림·Agent·미션 기능, 발표 자료 14장, 최종 PDF</td></tr>
+ </table></div>
+</section>
+
+<!-- 4 problem -->
+<section class="slide" data-sky="cloud" aria-label="문제">
+ <p class="kick">02 · 문제</p>
+ <h2>제주 자연은 그날 날씨·물때·계절에 따라<br>할 수 있는 것이 달라집니다</h2>
+ <div class="g c3">
+  <div class="glass card"><h3>지역마다 날씨가 달라요</h3><p class="sub">한라산을 사이에 두고 제주시·서귀포, 동부·서부가 갈려요. 한 곳에 비가 와도 다른 곳은 맑을 수 있어요.</p></div>
+  <div class="glass card"><h3>물때를 모르면 헛걸음</h3><p class="sub">용머리해안은 자주 통제되고, 서건도 바닷길은 썰물에만 열려요. 여행 앱은 물때를 거의 안 다뤄요.</p></div>
+  <div class="glass card"><h3>제철을 몰라요</h3><p class="sub">12월 방어, 감귤 따기, 동백처럼 지금만 되는 경험을 찾으려면 블로그를 여러 개 뒤져야 해요.</p></div>
+ </div>
+ <p class="lede" style="margin-top:34px">결국 정보가 흩어져 있어서 <b>모두 같은 유명 명소로</b> 갑니다.</p>
+</section>
+
+<!-- 5 survey numbers -->
+<section class="slide" data-sky="cloud" aria-label="설문 결과">
+ <p class="kick">02 · 설문 결과</p>
+ <h2>설문으로 확인한 불편</h2>
+ <div class="g c4">
+  <div class="glass card"><div class="num">72<small>%</small></div><p style="margin-top:14px">날씨 때문에 계획을 바꿔 봤어요</p></div>
+  <div class="glass card"><div class="num">44<small>%</small></div><p style="margin-top:14px">가장 큰 불편 1위<br><span class="sub">"날씨가 바뀌면 처음부터 다시 찾아야 해요"</span></p></div>
+  <div class="glass card"><div class="num">46<small>%</small></div><p style="margin-top:14px">추천에 꼭 반영할 것 1위<br><span class="sub">지금 위치에서 거리 (2위 유료·무료 44%)</span></p></div>
+  <div class="glass card"><div class="num">80<small>%</small></div><p style="margin-top:14px">이 앱을 써 보겠어요<br><span class="sub">5점 만점에 평균 4.22점</span></p></div>
+ </div>
+ <div class="g c2" style="margin-top:24px">
+  <div class="glass card"><p>물때·제철을 꼭 반영해 달라 <b>각 38%</b> · 한 사람이 평균 <b>2.2개</b> 채널을 함께 씀</p></div>
+  <div class="glass card"><p>날씨에 가장 민감한 그룹은 <b>가족(30%)</b> → 가족을 핵심 대상으로 올림</p></div>
+ </div>
+ <p class="note">조사 방법: AI를 사용한 가상의 응답 50건 (구글 폼 10문항, 2026년 12월 15일). 실제 사용자 조사 결과가 아닙니다.</p>
+</section>
+
+<!-- 6 survey process -->
+<section class="slide" data-sky="cloud" aria-label="설문 진행 과정">
+ <p class="kick">02 · 설문 진행 과정</p>
+ <h2>설문지부터 리포트까지 한 흐름으로</h2>
+ <div class="flow">
+  <div class="glass card"><h3>설문지</h3><p class="sub">10문항<br>날씨 경험·불편·반영할 조건·사용 의향</p></div>
+  <div class="ar" aria-hidden="true">→</div>
+  <div class="glass card"><h3>구글 폼 · 웹 설문</h3><p class="sub">구글 폼과 휴대폰용 설문 페이지(한 화면에 한 문항)</p></div>
+  <div class="ar" aria-hidden="true">→</div>
+  <div class="glass card"><h3>응답 50건</h3><p class="sub">스크립트로 넣은 테스트 응답을 엑셀로 내려받음</p></div>
+  <div class="ar" aria-hidden="true">→</div>
+  <div class="glass card"><h3>리포트</h3><p class="sub">웹 리포트, 차트가 연결된 엑셀, 워드 문서</p></div>
+ </div>
+ <div class="glass card" style="margin-top:28px"><h3>기획서에 반영한 것</h3>
+  <ul class="dl"><li>새 기능 2개: 유료·무료 표시, 카카오톡 공유</li><li>우선순위 올림: 지도와 동선·이동 시간(→ 핵심), 동행 맞춤(→ 중요), 날씨에 따른 일정 재구성</li><li>미션 보상은 "관심 없음" 22%를 보고 원하는 사람만 켜는 선택 기능으로</li></ul></div>
+</section>
+
+<!-- 7 target -->
+<section class="slide" data-sky="sun" aria-label="대상">
+ <p class="kick">03 · 대상</p>
+ <h2>2~4일 일정으로 제주에 온 자유여행객</h2>
+ <div class="g c3">
+  <div class="glass card"><span class="tag w">핵심</span><h3>20~30대 커플·친구</h3><p class="sub">설문 50%. 즉흥적으로 일정을 바꾸고 SNS에 남길 경험을 찾음. 커플은 "정보가 흩어져 있다" 67%</p></div>
+  <div class="glass card"><span class="tag w">핵심</span><h3>가족 여행객</h3><p class="sub">설문 30%. 비바람이면 아이와 갈 곳이 급히 필요함. "처음부터 다시 찾아야 한다" 73%, 유료·무료 표시 60%</p></div>
+  <div class="glass card"><span class="tag">확장</span><h3>혼자 걷기·등산</h3><p class="sub">설문 20%. 오름·올레·한라산이 목적. 지금 위치에서 거리 80%, 버스로 갈 수 있는지 요청</p></div>
+ </div>
+ <p class="note">나이와 이동 수단은 설문에서 묻지 않아 "20~30대", "렌터카나 버스"는 아직 확인하지 못한 가정입니다.</p>
+</section>
+
+<!-- 8 solution -->
+<section class="slide" data-sky="sun" aria-label="해결 방법">
+ <p class="kick">04 · 해결 방법</p>
+ <h2>세 가지 조건을 AI Agent가 한 번에 따져<br>오늘 갈 곳 3곳과 동선을 추천합니다</h2>
+ <div class="g c4">
+  <div class="glass card"><h3>오늘의 제주 카드</h3><p class="sub">열자마자 지역 날씨, 물때, 제철이 한 화면에</p></div>
+  <div class="glass card"><h3>대화형 추천</h3><p class="sub">"지금 애월인데 오후에 비 온대" 한마디로</p></div>
+  <div class="glass card"><h3>자동 일정 수정</h3><p class="sub">비·강풍·만조면 같은 테마로 다른 곳·시간대로</p></div>
+  <div class="glass card"><h3>자연 미션</h3><p class="sub">"오름 하나 오르기", "쓰레기 10개 줍기"</p></div>
+ </div>
+ <div class="glass quote" style="margin-top:30px">날씨 앱은 날씨만, 여행 앱은 장소만 알려 줍니다.<br>이 서비스는 <b>오늘 조건에서 실제로 가능한 것</b>만 골라 줍니다.</div>
+</section>
+
+<!-- 9 zpt -->
+<section class="slide" data-sky="sun" aria-label="ZPT 과제와의 연결">
+ <p class="kick">04 · ZPT 과제와의 연결</p>
+ <h2>"제주 자연을 기존과 다른 방식으로 경험하는<br>새로운 관광 콘텐츠"에 대한 답</h2>
+ <div class="glass tb" style="margin-bottom:24px"><table>
+  <tr><td style="width:220px"><b>누구에게</b></td><td>2~4일 일정으로 제주에 온 20~30대 자유여행객</td></tr>
+  <tr><td><b>무엇을</b></td><td>날씨·물때·제철이 허락한 오늘의 제주 자연 경험과 작은 도전 미션</td></tr>
+  <tr><td><b>어떤 콘텐츠로</b></td><td>오늘 갈 곳과 미션을 골라 주는 AI Agent 웹앱 + 생성형 AI 배경·배지·엽서·숏폼 시안</td></tr>
+ </table></div>
+ <div class="g c3">
+  <div class="glass card"><h3>도전</h3><p class="sub">"오름 하나 오르기" → ZPT의 "평범한 사람의 대단한 도전"</p></div>
+  <div class="glass card"><h3>보상</h3><p class="sub">미션 보상 → ZPT 오프라인 거점 방문, 본 챌린지 참가 (제안)</p></div>
+  <div class="glass card"><h3>친환경</h3><p class="sub">"오늘의 클린 미션" → ZPT 친환경 캠페인</p></div>
+ </div>
+</section>
+
+<!-- 10 agent -->
+<section class="slide" data-sky="cloud" aria-label="Agent가 스스로 판단하는 일">
+ <p class="kick">05 · AI Agent</p>
+ <h2>질문을 보고 확인할 데이터를 스스로 고릅니다</h2>
+ <div class="glass tb tight"><table>
+  <tr><th style="width:24%">사용자 요청</th><th style="width:36%">Agent의 판단</th><th>고르는 도구</th></tr>
+  <tr><td>"지금 뭐 하지?"</td><td>위치와 시간을 보고 세 조건을 모두 확인</td><td>날씨 → 물때 → 제철 → 관광지</td></tr>
+  <tr><td>"오후에 비 온대"</td><td>맑은 지역이나 실내로 바꿀지 판단</td><td>날씨(지역 비교) → 관광지</td></tr>
+  <tr><td>"바다 보고 싶어"</td><td>물때와 파도로 갈 수 있는 해안·시간대 판단</td><td>물때·파고 → 지도</td></tr>
+  <tr><td>"아이랑 갈 만한 오름?"</td><td>난이도를 낮추고 바람을 확인</td><td>날씨(풍속) → 오름 데이터</td></tr>
+  <tr><td>(위험 상황)</td><td>묻지 않아도 위험한 곳을 빼고 이유를 먼저 설명</td><td>날씨 특보·파고</td></tr>
+  <tr><td>(우도·추자)</td><td>비바람이면 배편부터 확인, 마지막 배 뒤 일정은 육지로</td><td>배편 운항 정보 → 날씨</td></tr>
+  <tr><td>(시간)</td><td>지난 시간대·문 닫은 곳을 빼고 일몰 전엔 노을, 밤엔 밤 코스</td><td>시계·일몰 계산 → 운영 시간</td></tr>
+ </table></div>
+</section>
+
+<!-- 11 scenario -->
+<section class="slide" data-sky="rain" aria-label="시연 시나리오">
+ <p class="kick">06 · 시연 시나리오</p>
+ <h2>"지금 애월인데 오후 2시부터 비 온대"</h2>
+ <div class="g c3" style="margin-bottom:24px">
+  <div class="glass card"><span class="tag">1 · 날씨</span><p class="sub">애월은 14시부터 강수확률 80%, 풍속 11m/s → 새별오름은 위험. 서귀포는 20%</p></div>
+  <div class="glass card"><span class="tag">2 · 물때</span><p class="sub">서부 해안은 파도가 높음. 서귀포는 14~16시 간조라 바닷길이 열림</p></div>
+  <div class="glass card"><span class="tag">3 · 제철</span><p class="sub">"바다 느낌 + 비 피하기 + 12월 제철"로 동백·감귤·방어를 묶음</p></div>
+ </div>
+ <div class="glass tb"><table>
+  <tr><th>바뀐 코스</th><th>시간</th><th>자연 미션</th></tr>
+  <tr><td>서건도 바닷길 산책</td><td>13:30~15:00</td><td>바닷길 왕복 + 해양 쓰레기 5개 줍기</td></tr>
+  <tr><td>위미리 동백군락·감귤 농장</td><td>15:30~16:30</td><td>떨어진 동백꽃잎으로 하트 인증샷 (꺾기 금지)</td></tr>
+  <tr><td>제철 방어 저녁</td><td>17:00~</td><td>오늘 미션 스탬프 확인</td></tr>
+ </table></div>
+ <p class="note">날씨·물때 수치는 시연용 예시이며, 발표 당일에는 실제 API 값으로 바꿉니다.</p>
+</section>
+
+<!-- 12 live demo -->
+<section class="slide" data-sky="sun" aria-label="앱 데모" data-demo>
+ <p class="kick">07 · 앱 데모</p>
+ <div class="demo">
+  <div>
+   <h2>앱 첫 화면 데모<br>직접 눌러 보세요</h2>
+   <ol class="st">
+    <li>아래 날씨 버튼으로 맑음·비·눈·강풍·노을·밤을 바꾸면 배경과 추천이 함께 바뀌어요</li>
+    <li>강풍이나 눈이면 추천 목록 위에 안전 알림 한 줄이 떠요</li>
+    <li>지도 아이콘을 누르면 ①②③ 동선과 약 몇 분 이동 시간이 보여요</li>
+    <li>카드를 펼쳐 [미션 완료]를 누르면 도장과 배지가 나와요</li>
+   </ol>
+   <p class="small" style="margin-top:10px">장소·물때·운영 시간·Agent 답변은 시연용 예시입니다.</p>
+  </div>
+  <div class="phone"><iframe title="날씨 배경 데모" data-src="날씨배경-데모.html"></iframe><span class="ph" aria-hidden="true">데모를 불러오는 중</span></div>
+ </div>
+</section>
+
+<!-- 13 built features -->
+<section class="slide" data-sky="sun" aria-label="데모에서 동작하는 기능">
+ <p class="kick">07 · 데모에서 동작하는 기능</p>
+ <h2>기획한 기능 중 데모에 만든 것</h2>
+ <div class="g c2">
+  <div class="glass card"><ul class="dl">
+   <li><b>날씨 연동 배경</b> · 7가지 날씨, 자동 전환</li>
+   <li><b>위치 선택</b> · 제주 15개 지역, 현재 위치 사용(저장 안 함)</li>
+   <li><b>시간에 맞춘 추천</b> · 지난 시간대·문 닫은 곳 제외, 일몰 계산</li>
+   <li><b>유료·무료 표시</b>와 실내 관광지 함께 추천</li>
+  </ul></div>
+  <div class="glass card"><ul class="dl">
+   <li><b>동선 지도</b> · 가까운 순서, 차·버스, 출발 시간대별 약 이동 시간</li>
+   <li><b>안전 알림 띠</b> · 강풍·눈일 때만 한 줄</li>
+   <li><b>Agent 대화창</b> · 데이터를 고르는 과정을 단계로 보여 줌</li>
+   <li><b>미션과 기록</b> · 도장, 배지, 안개 지도, 칭호</li>
+  </ul></div>
+ </div>
+ <div class="glass card" style="margin-top:24px"><p><b>디자인 원칙</b> · 날씨 앱처럼 깔끔한 유리 화면. 날씨는 배경과 작은 표시로만 두고 <b>추천 3곳이 화면의 중심</b></p></div>
+</section>
+
+<!-- 14 mission -->
+<section class="slide" data-sky="dusk" aria-label="미션과 보상">
+ <p class="kick">08 · 미션과 보상</p>
+ <h2>깔끔하지만 게임처럼</h2>
+ <div class="g c3" style="margin-bottom:24px">
+  <div class="glass card"><h3>도장 "쾅"</h3><p class="sub">미션을 깨면 카드에 도장이 찍히고 날씨별 조각이 튀어요 (맑음 감귤, 비 물방울, 눈 눈송이, 노을 동백)</p></div>
+  <div class="glass card"><h3>날씨 희귀도 배지</h3><p class="sub">궂은 날일수록 희귀해요. 맑음 일반, 비·강풍·노을·밤 희귀, 눈 전설. 처음 받으면 카드가 뒤집혀요</p></div>
+  <div class="glass card"><h3>안개 걷히는 지도</h3><p class="sub">미션을 깬 지역만 안개가 걷혀요. "13곳 중 N곳 탐험"</p></div>
+ </div>
+ <div class="g c2">
+  <div class="glass card"><h3>칭호</h3><p class="sub">올레 새내기 → 오름 탐험가 → 제주 자연인</p></div>
+  <div class="glass card"><h3>ZPT 거점 보상 (예시)</h3><p class="sub">미션 4개를 깨면 거점 음료 할인. ZPT와 협의 전 제안입니다</p></div>
+ </div>
+ <p class="note">점수·순위·연속 기록은 넣지 않았습니다. 미션은 원하는 사람만 켜는 선택 기능입니다.</p>
+</section>
+
+<!-- 15 priorities -->
+<section class="slide" data-sky="cloud" aria-label="기능 우선순위">
+ <p class="kick">09 · 기능 우선순위</p>
+ <h2>18개 기능 중 무엇을 먼저</h2>
+ <div class="g c3">
+  <div class="glass card"><span class="tag w">핵심</span><ul class="dl" style="margin-top:12px"><li>오늘의 제주 카드</li><li>날씨 연동 배경</li><li>대화형 추천</li><li>날씨에 따른 일정 재구성</li><li>유료·무료 표시</li><li>지도와 동선·이동 시간</li><li>맑은 날 vs 비 오는 날 비교</li></ul></div>
+  <div class="glass card"><span class="tag">중요</span><ul class="dl" style="margin-top:12px"><li>관광지 함께 추천</li><li>물때 맞춤 해안 명소</li><li>제철 캘린더</li><li>자연 미션</li><li>미션 보상</li><li>동행 맞춤</li></ul></div>
+  <div class="glass card"><span class="tag">있으면 좋음</span><ul class="dl" style="margin-top:12px"><li>일몰·일출 명소</li><li>장소 이야기 카드</li><li>공유용 엽서 이미지</li><li>카카오톡 공유</li><li>안전 알림</li></ul></div>
+ </div>
+</section>
+
+<!-- 16 data -->
+<section class="slide" data-sky="cloud" aria-label="데이터와 도구">
+ <p class="kick">09 · 데이터와 도구</p>
+ <h2>공공 API 4개 + 직접 만드는 제철 캘린더</h2>
+ <div class="glass tb"><table>
+  <tr><th>데이터·도구</th><th>용도</th><th>필요도</th></tr>
+  <tr><td>기상청 단기예보</td><td>제주시·서귀포·동부·서부 날씨와 풍속 비교, 배경 선택</td><td>필수</td></tr>
+  <tr><td>한국관광공사 TourAPI</td><td>관광지, 음식점, 축제</td><td>필수</td></tr>
+  <tr><td>제철 캘린더 (직접 정리)</td><td>이달의 음식·체험·꽃. 다른 팀에 없는 우리만의 자산</td><td>필수</td></tr>
+  <tr><td>국립해양조사원 조석·파고</td><td>물때와 파도로 해안 명소 판단</td><td>중요</td></tr>
+  <tr><td>한국천문연구원 출몰 정보</td><td>일몰·일출 시각</td><td>있으면 좋음</td></tr>
+  <tr><td>지도 API · 생성형 AI</td><td>동선 표시 · 질문 이해와 도구 선택, 이미지 시안</td><td>필수·중요</td></tr>
+ </table></div>
+</section>
+
+<!-- 17 effect -->
+<section class="slide" data-sky="sun" aria-label="기대 효과">
+ <p class="kick">09 · 기대 효과</p>
+ <h2>헛걸음은 줄이고, 관광은 더 넓게</h2>
+ <div class="g c3">
+  <div class="glass card"><h3>여행객</h3><p class="sub">날씨·물때로 망치는 일정이 줄고, 지금만 가능한 제철 경험을 놓치지 않음</p></div>
+  <div class="glass card"><h3>제주 지역</h3><p class="sub">오름·해안·농장으로 방문이 흩어지고, 비 오는 날에도 관광이 이어짐</p></div>
+  <div class="glass card"><h3>ZPT</h3><p class="sub">일반 2030 여행객까지 넓히는 입구, 거점 방문과 본 챌린지 참가, 친환경 캠페인 참여</p></div>
+ </div>
+ <div class="glass card" style="margin-top:24px"><p><b>성과 지표(안)</b> · 같은 질문에 날씨별로 다른 답이 나오는지, 테스트 사용자 5명 이상이 "실제로 쓰고 싶다"고 답하는지</p></div>
+</section>
+
+<!-- 18 next -->
+<section class="slide" data-sky="night" aria-label="남은 일">
+ <p class="kick">10 · 남은 일</p>
+ <h2>데모데이까지 할 일</h2>
+ <div class="g c2">
+  <div class="glass card"><h3>끝낸 것</h3>
+   <p style="margin-bottom:12px"><span class="chk">✓</span>기획서 (웹·문서·PDF 10쪽)</p>
+   <p style="margin-bottom:12px"><span class="chk">✓</span>설문지·응답 50건·리포트</p>
+   <p style="margin-bottom:12px"><span class="chk">✓</span>앱 첫 화면 데모와 미션 기능</p>
+   <p><span class="chk">✓</span>발표 자료 14장 초안</p></div>
+  <div class="glass card"><h3>남은 것</h3>
+   <p style="margin-bottom:12px"><span class="chk no"></span>실제 여행객 설문으로 수치 바꾸기</p>
+   <p style="margin-bottom:12px"><span class="chk no"></span>공공 API 키 신청과 실제 데이터 연결</p>
+   <p style="margin-bottom:12px"><span class="chk no"></span>생성형 AI 시안 (배경·배지·엽서·숏폼)</p>
+   <p><span class="chk no"></span>ZPT 거점·리워드 협의, 발표 자료 마무리</p></div>
+ </div>
+</section>
+
+<!-- 19 links -->
+<section class="slide" data-sky="night" aria-label="결과물 링크">
+ <p class="kick">10 · 결과물 링크</p>
+ <h2>웹에서 바로 볼 수 있어요</h2>
+ <div class="glass tb links"><table>
+  <tr><td>기획서 웹페이지</td><td><a href="기획서.html">jaejae0001000-debug.github.io/jeju-mwo-heolko/docs/기획서.html</a></td></tr>
+  <tr><td>앱 첫 화면 데모</td><td><a href="날씨배경-데모.html">jaejae0001000-debug.github.io/jeju-mwo-heolko/docs/날씨배경-데모.html</a></td></tr>
+  <tr><td>설문 리포트</td><td><a href="report.html">jaejae0001000-debug.github.io/jeju-mwo-heolko/docs/report.html</a></td></tr>
+  <tr><td>웹 설문</td><td><a href="survey.html">jaejae0001000-debug.github.io/jeju-mwo-heolko/docs/survey.html</a></td></tr>
+  <tr><td>중간평가 자료</td><td><a href="중간평가.html">jaejae0001000-debug.github.io/jeju-mwo-heolko/docs/중간평가.html</a></td></tr>
+  <tr><td>전체 저장소</td><td><a href="https://github.com/jaejae0001000-debug/jeju-mwo-heolko">github.com/jaejae0001000-debug/jeju-mwo-heolko</a></td></tr>
+ </table></div>
+</section>
+
+<!-- 20 closing -->
+<section class="slide" data-sky="dusk" aria-label="마무리">
+ <div class="big">
+  <p class="kick">오늘 제주 뭐 헐코?</p>
+  <h1>오늘 제주,<br>날씨가 허락한 곳으로</h1>
+  <p class="lede">감사합니다. 피드백 부탁드립니다.</p>
+ </div>
+</section>
+
+</main>
+<div class="bar" id="bar" aria-hidden="true"></div>
+<div class="hint" aria-hidden="true">← → 키 또는 화면 좌우를 눌러 넘기기 · F 전체 화면</div>
+<nav class="nav" aria-label="슬라이드 이동"><button type="button" id="prev" aria-label="이전 슬라이드">‹</button><span id="cnt" aria-live="polite"></span><button type="button" id="next" aria-label="다음 슬라이드">›</button></nav>
+<script>
+const S=[...document.querySelectorAll('.slide')],stage=document.getElementById('stage');let i=0;
+const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`};
+const go=n=>{i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>{const on=j===i;s.classList.toggle('on',on);s.inert=!on;s.setAttribute('aria-hidden',!on)});
+ document.body.dataset.sky=S[i].dataset.sky||'sun';document.getElementById('cnt').textContent=`${i+1} / ${S.length}`;document.getElementById('bar').style.width=`${(i+1)/S.length*100}%`;
+ const f=S[i].querySelector('iframe[data-src]');if(f&&!f.src){f.src=f.dataset.src;f.addEventListener('load',()=>{const p=f.nextElementSibling;if(p)p.remove()},{once:true})}
+ if(location.hash!=='#'+(i+1))history.replaceState(null,'','#'+(i+1))};
+addEventListener('resize',fit);fit();
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('iframe'))return;
+ if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(i+1)}
+ else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(i-1)}
+ else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
+ else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}});
+document.getElementById('prev').addEventListener('click',()=>go(i-1));
+document.getElementById('next').addEventListener('click',()=>go(i+1));
+addEventListener('click',e=>{if(e.target.closest('a,button,iframe,.phone,.nav'))return;go(e.clientX>innerWidth/2?i+1:i-1)});
+let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)go(d<0?i+1:i-1);tx=null});
+addEventListener('hashchange',()=>{const n=(parseInt(location.hash.slice(1))||1)-1;if(n!==i)go(n)});
+go((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>
