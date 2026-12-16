@@ -51,7 +51,7 @@ form button{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:
 .demo{margin-top:14px;font-size:12.5px;opacity:.8;text-align:center}
 .seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:16px}
 .seg button{flex:1 1 auto;font:inherit;font-size:13.5px;font-weight:500;min-height:40px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:#fff;cursor:pointer}
-.seg button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111418;font-weight:600}
+.seg button[aria-pressed=true]{background:rgba(255,255,255,.22);color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
 button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .note{font-size:12.5px;opacity:.7;text-align:center}
 .agent{position:fixed;right:max(16px,calc(50vw - 260px));bottom:24px;z-index:2;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;padding:0;box-shadow:0 8px 28px rgba(0,0,0,.22);animation:fl 3.2s ease-in-out infinite}
@@ -101,11 +101,11 @@ body.chat main{opacity:0;visibility:hidden}
 .lmenu button:hover{background:rgba(255,255,255,.14)}
 .lmenu button[aria-pressed=true]{background:rgba(255,255,255,.22);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
 .lmenu button[aria-pressed=true] span{color:#fff;opacity:.85}
-@supports not selector(::-webkit-scrollbar){.lmenu{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.4) transparent}}
-.lmenu::-webkit-scrollbar{width:6px}
-.lmenu::-webkit-scrollbar-track{background:transparent}
-.lmenu::-webkit-scrollbar-thumb,.lmenu::-webkit-scrollbar-thumb:hover,.lmenu::-webkit-scrollbar-thumb:active{background:rgba(255,255,255,.4);border-radius:3px;box-shadow:none}
-.lmenu::-webkit-scrollbar-button,.lmenu::-webkit-scrollbar-corner{display:none;background:transparent}
+@supports not selector(::-webkit-scrollbar){.lmenu,.ap-log{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.4) transparent}}
+.lmenu::-webkit-scrollbar,.ap-log::-webkit-scrollbar{width:6px}
+.lmenu::-webkit-scrollbar-track,.ap-log::-webkit-scrollbar-track{background:transparent}
+.lmenu::-webkit-scrollbar-thumb,.lmenu::-webkit-scrollbar-thumb:hover,.lmenu::-webkit-scrollbar-thumb:active,.ap-log::-webkit-scrollbar-thumb,.ap-log::-webkit-scrollbar-thumb:hover,.ap-log::-webkit-scrollbar-thumb:active{background:rgba(255,255,255,.4);border-radius:3px;box-shadow:none}
+.lmenu::-webkit-scrollbar-button,.lmenu::-webkit-scrollbar-corner,.ap-log::-webkit-scrollbar-button,.ap-log::-webkit-scrollbar-corner{display:none;background:transparent}
 .lmenu button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 /* route strip + map sheet */
 .rec .no{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:7px;border-radius:50%;background:rgba(255,255,255,.92);color:#111418;font-size:12.5px;font-weight:800;vertical-align:2px}
