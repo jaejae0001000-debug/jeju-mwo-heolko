@@ -104,20 +104,6 @@ body.chat main{opacity:0;visibility:hidden}
 .lmenu button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 /* route strip + map sheet */
 .rec .no{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:7px;border-radius:50%;background:rgba(255,255,255,.92);color:#111418;font-size:12.5px;font-weight:800;vertical-align:2px}
-.route{display:block;width:100%;font:inherit;color:#fff;text-align:left;padding:12px 16px 14px;cursor:pointer;min-height:44px}
-.route[hidden]{display:none}
-.route:hover{background:rgba(255,255,255,.2)}
-.route .rh{display:flex;justify-content:space-between;align-items:center;font-size:13px}
-.route .rh b{font-size:14px;font-weight:700}
-.route .rh span{opacity:.82;margin-left:6px}
-.route .rgo{display:inline-flex;align-items:center;gap:3px;font-weight:600;opacity:.9;white-space:nowrap}
-.route .rgo svg{width:14px;height:14px}
-.chain{display:flex;align-items:center;margin-top:10px}
-.chain .dt{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:rgba(255,255,255,.92);color:#111418}
-.chain .me{background:transparent;border:2px solid rgba(255,255,255,.9)}
-.chain .me::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
-.chain .sg{flex:1;position:relative;height:2px;margin:0 4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 5px,transparent 5px 9px)}
-.chain .sg i{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:600;white-space:nowrap;opacity:.92}
 .msb{position:fixed;inset:0;z-index:5;background:rgba(5,12,25,.35);opacity:0;transition:opacity .25s;pointer-events:none}
 .msb.on{opacity:1;pointer-events:auto}
 .msheet{position:fixed;left:50%;bottom:0;z-index:6;width:min(100%,460px);max-height:88vh;display:flex;flex-direction:column;padding:8px 16px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:rgba(22,34,52,.62);border:1px solid rgba(255,255,255,.2);border-bottom:0;backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%);box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translate(-50%,105%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
@@ -154,6 +140,7 @@ body.chat main{opacity:0;visibility:hidden}
 .stops .leg{margin-left:19px;padding:2px 0 2px 21px;border-left:2px dashed rgba(255,255,255,.4);font-size:12.5px;font-weight:600;opacity:.85}
 .mnote{margin:10px 2px 0;font-size:12px;opacity:.68}
 @media(prefers-reduced-motion:reduce){.msheet,.msb{transition:none}#mapsvg .me .rp{animation:none;opacity:0}}
+.rf[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -183,8 +170,7 @@ body.chat main{opacity:0;visibility:hidden}
   <div><span>일몰</span><b id="c3">17:28</b></div>
   <div><span>제철</span><b id="c4">방어·감귤</b></div>
  </div>
- <h2 id="rh"><span class="rt">지금 가기 좋은 곳<span id="rs">날씨·물때·제철로 골랐어요</span></span><button class="rf" id="rf" type="button" aria-label="가까운 다른 곳 추천" title="가까운 다른 곳 추천"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V9H15"/></svg></button></h2>
- <button type="button" class="glass route" id="route" aria-haspopup="dialog" aria-controls="mapsheet" hidden></button>
+ <h2 id="rh"><span class="rt">지금 가기 좋은 곳<span id="rs">날씨·물때·제철로 골랐어요</span></span><button class="rf" id="route" type="button" style="margin-left:auto" aria-haspopup="dialog" aria-controls="mapsheet" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button><button class="rf" id="rf" type="button" aria-label="가까운 다른 곳 추천" title="가까운 다른 곳 추천"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V9H15"/></svg></button></h2>
  <div id="recs" class="col" style="width:100%"></div>
  <div class="glass clean"><b>오늘의 클린 미션</b><span id="cm"></span></div>
  <form class="glass" id="ask"><input id="q" type="text" placeholder="지금 어디, 누구랑, 몇 시간 남았어?" aria-label="상황 입력"><button type="submit">추천받기</button></form>
@@ -204,12 +190,12 @@ body.chat main{opacity:0;visibility:hidden}
 </div></main>
 <button type="button" class="glass agent" id="agent" aria-label="Agent에게 물어보기. 끌어서 옮길 수 있고, Alt와 방향키로도 옮길 수 있습니다"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg></button>
 <div class="msb" id="msb"></div>
-<div class="msheet" id="mapsheet" role="dialog" aria-modal="true" aria-label="오늘 동선 지도" aria-hidden="true" inert>
+<div class="msheet" id="mapsheet" role="dialog" aria-modal="true" aria-label="추천 동선 지도" aria-hidden="true" inert>
  <div class="grab" aria-hidden="true"></div>
- <div class="mh" id="mh"><div class="mt"><b>오늘 동선</b><span id="msum"></span></div>
+ <div class="mh" id="mh"><div class="mt"><b>추천 동선</b><span id="msum"></span></div>
   <div class="mode" role="group" aria-label="이동 수단"><button type="button" data-m="car" aria-pressed="true">차</button><button type="button" data-m="bus" aria-pressed="false">버스</button></div>
   <button type="button" class="ap-x" id="msx" aria-label="지도 닫기">×</button></div>
- <svg id="mapsvg" viewBox="0 0 360 210" role="img" aria-label="오늘 동선 지도"></svg>
+ <svg id="mapsvg" viewBox="0 0 360 210" role="img" aria-label="추천 동선 지도"></svg>
  <ol class="stops" id="stops"></ol>
  <p class="mnote">시연용 간이 지도예요. 이동 시간은 직선거리로 어림한 값이고, 실제 앱에서는 지도 API로 계산합니다.</p>
 </div>
@@ -446,10 +432,7 @@ function mapSvg(R){const pts=c=>c.map(p=>xy(p).map(v=>v.toFixed(1)).join(',')).j
 const chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const modeW=()=>mode==='bus'?'버스로':'차로';
 const sumTxt=R=>`${modeW()} 이동 약 ${mfmt(R.total)}${R.ferry?' + 배':''} · ${R.stops.length}곳`;
-function routeDraw(R){RT=R;const b=el('route');if(!R.stops.length){b.hidden=true;return}b.hidden=false;
- b.setAttribute('aria-label',`오늘 동선, ${sumTxt(R)}. ${R.stops.map((x,i)=>(i+1)+' '+x.n).join(', ')}. 눌러서 지도로 보기`);
- b.innerHTML=`<div class="rh"><div><b>오늘 동선</b><span>${esc(sumTxt(R))}</span></div><span class="rgo">지도 ${chev}</span></div><div class="chain" aria-hidden="true"><span class="dt me" title="지금 위치"></span>${R.stops.map((x,i)=>`<span class="sg"><i>${mfmt(x.m)}</i></span><span class="dt">${i+1}</span>`).join('')}</div>`;
- if(el('mapsheet').classList.contains('on'))sheetFill()}
+function routeDraw(R){RT=R;const b=el('route');b.hidden=!R.stops.length;if(!R.stops.length)return;const t='지도로 동선 보기 · '+sumTxt(R);b.setAttribute('aria-label',t);b.title=t;if(el('mapsheet').classList.contains('on'))sheetFill()}
 function sheetFill(){const R=RT;el('msum').textContent=sumTxt(R);const sv=el('mapsvg'),M=mapSvg(R);sv.innerHTML=M.s;sv.setAttribute('viewBox',M.vb);
  sv.setAttribute('aria-label',`제주 간이 지도. 지금 위치 ${LOC[loc].n}에서 ${R.stops.map((x,i)=>(i+1)+'번 '+x.n).join(', ')} 순서로 이동`);
  el('stops').innerHTML=R.stops.map((x,i)=>`<li><div class="leg">${modeW()} ${esc(mfmt(x.m))}</div></li><li><button type="button" class="sp" data-i="${i}"><span class="dt">${i+1}</span><span><b>${esc(x.n)}</b><small>${esc(x.town)}${x.time?' · '+esc(x.time):''}</small></span></button></li>`).join('');
