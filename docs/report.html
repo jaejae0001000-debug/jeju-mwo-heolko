@@ -91,6 +91,20 @@ details td.r,details th.r{text-align:right;font-variant-numeric:tabular-nums}
 .ins em{font-style:normal;font-size:11.5px;font-weight:800;padding:1px 7px;border-radius:99px;margin-right:6px;vertical-align:1px}
 .ig em{background:var(--grid);color:var(--text-secondary)}
 .ia em{background:var(--accent);color:#fff}
+.pbar{display:flex;gap:2px;margin-top:14px;height:30px}
+.pbar i{display:grid;place-items:center;color:#fff;font-style:normal;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden}
+.pbar i:first-child{border-radius:6px 0 0 6px}.pbar i:last-child{border-radius:0 6px 6px 0}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.pc{border:1px solid var(--line);border-radius:16px;padding:14px}
+.ph{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;letter-spacing:-.3px}
+.ph i{width:12px;height:12px;border-radius:4px;flex:none}
+.ph span{margin-left:auto;font-size:12.5px;color:var(--text-secondary);font-weight:700}
+.pc dl{display:grid;grid-template-columns:78px 1fr;gap:6px 8px;margin-top:10px;font-size:13.5px;word-break:keep-all}
+.pc dt{color:var(--text-secondary);font-weight:700;font-size:12.5px;padding-top:1px}
+.pc dd.na{color:var(--text-secondary);font-style:italic}
+.pa{margin-top:10px;font-size:13.5px;background:var(--bg);border-radius:10px;padding:8px 10px;word-break:keep-all}
+.pa em{font-style:normal;font-size:11.5px;font-weight:800;padding:1px 7px;border-radius:99px;margin-right:6px;background:var(--accent);color:#fff}
+@media (max-width:640px){.pgrid{grid-template-columns:1fr}}
 footer{max-width:860px;margin:18px auto 0;padding:0 16px;font-size:12.5px;color:var(--text-secondary)}
 @media (max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:23px}}
 </style>
@@ -127,6 +141,53 @@ footer{max-width:860px;margin:18px auto 0;padding:0 16px;font-size:12.5px;color:
           <div class="ig"><em>근거</em>앱 사용 의향 평균 <b>4.22점</b>, 4~5점 <b>80%</b> · 받고 싶은 모습 "앱 화면의 추천 카드" <b>52%</b> · 미션은 "보상이 좋으면" 42%, "관심 없음" 22%</div>
           <div class="ia"><em>반영</em>지금의 추천 카드 화면을 중심으로 두고, 미션은 원하는 사람만 켜는 선택 기능으로 만들어 받을 보상을 카드에 미리 보여 줍니다.</div></li>
       </ol>
+    </section>
+    <section class="card personas">
+      <span class="qn">GROUPS</span>
+      <h2>대표 응답자 그룹 4가지</h2>
+      <p class="meta">2번(누구와 다니나요) 답을 기준으로 묶고, 그룹마다 다른 문항의 답을 다시 집계했습니다 · 테스트 응답 50개 기준, 그룹당 10~15명이라 차이는 참고용입니다</p>
+      <div class="pbar" role="img" aria-label="그룹 비율: 가족 30%, 친구 26%, 커플 24%, 혼자 20%">
+        <i style="flex:15;background:var(--s1)">가족 30%</i><i style="flex:13;background:var(--s2)">친구 26%</i><i style="flex:12;background:var(--s3)">커플 24%</i><i style="flex:10;background:var(--s4)">혼자 20%</i>
+      </div>
+      <div class="pgrid">
+        <article class="pc"><div class="ph"><i style="background:var(--s1)"></i>날씨에 예민한 가족<span>15명 · 30%</span></div>
+          <dl>
+            <dt>동행</dt><dd>아이와 함께 11명, 부모님과 함께 4명 · 제주 2~3번 와 본 재방문이 11명(73%)</dd>
+            <dt>연령</dt><dd class="na">설문에서 묻지 않음</dd>
+            <dt>이동</dt><dd class="na">설문에서 묻지 않음 · 주관식에 "유모차 갈 수 있는지" 2건</dd>
+            <dt>가장 큰 불편</dt><dd>날씨가 바뀌면 처음부터 다시 찾기 <b>11명(73%)</b> · 날씨로 계획을 자주 바꿈 47%(전체 30%)</dd>
+            <dt>가장 원하는 것</dt><dd>유료·무료 표시 <b>9명(60%)</b> · 주관식: 아이 낮잠 시간 고려한 일정 6건, 유모차 2건, 큰 글씨 2건</dd>
+          </dl>
+          <p class="pa"><em>반영</em>비가 오면 아이와 갈 실내·무료 장소로 바로 바꿔 주고, 낮잠 시간과 유모차 가능 여부를 카드에 표시합니다.</p></article>
+        <article class="pc"><div class="ph"><i style="background:var(--s2)"></i>즉흥 액티비티 친구<span>13명 · 26%</span></div>
+          <dl>
+            <dt>동행</dt><dd>친구 · 첫 방문(1번)이 6명으로 가장 많음</dd>
+            <dt>연령</dt><dd class="na">설문에서 묻지 않음</dd>
+            <dt>이동</dt><dd class="na">설문에서 묻지 않음</dd>
+            <dt>가장 큰 불편</dt><dd>날씨가 바뀌면 처음부터 다시 찾기 <b>8명(62%)</b> · 운영 시간·요금 따로 확인 5명</dd>
+            <dt>가장 원하는 것</dt><dd>물때 반영 <b>7명(54%)</b> · 주관식: 액티비티 위주 추천 3건, 단톡방 공유 2건 · 카카오톡으로 받기 4명</dd>
+          </dl>
+          <p class="pa"><em>반영</em>물때 맞춘 바다 액티비티를 앞에 두고, 추천 카드를 카카오톡 단톡방에 바로 보내는 공유 버튼을 붙입니다.</p></article>
+        <article class="pc"><div class="ph"><i style="background:var(--s3)"></i>감성 사진 커플<span>12명 · 24%</span></div>
+          <dl>
+            <dt>동행</dt><dd>연인·배우자 · 1번 5명, 2~3번 5명</dd>
+            <dt>연령</dt><dd class="na">설문에서 묻지 않음</dd>
+            <dt>이동</dt><dd class="na">설문에서 묻지 않음</dd>
+            <dt>가장 큰 불편</dt><dd>정보가 여러 앱·블로그에 흩어짐 <b>8명(67%)</b> · 현지 느낌 나는 곳을 모름 6명</dd>
+            <dt>가장 원하는 것</dt><dd>물때 반영 <b>8명(67%)</b> · 주관식: 사진 찍기 좋은 곳 4건, 노을 시간, 비 오는 날 데이트 · 앱 사용 의향 4.5점(4개 그룹 중 최고)</dd>
+          </dl>
+          <p class="pa"><em>반영</em>사진 명소와 노을 시간을 한 카드에 모으고, 물때가 맞는 날엔 바닷길·해변 산책을 먼저 추천합니다.</p></article>
+        <article class="pc"><div class="ph"><i style="background:var(--s4)"></i>가볍게 다니는 혼행족<span>10명 · 20%</span></div>
+          <dl>
+            <dt>동행</dt><dd>혼자 · 블로그·유튜브 9명, 여행 앱 5명(다른 그룹보다 높음)</dd>
+            <dt>연령</dt><dd class="na">설문에서 묻지 않음</dd>
+            <dt>이동</dt><dd class="na">설문에서 묻지 않음 · 주관식에 "버스로 갈 수 있는지" 3건</dd>
+            <dt>가장 큰 불편</dt><dd>흩어진 정보 · 현지 느낌 모름 · 거리 판단 어려움이 <b>각 3명</b>으로 비슷함</dd>
+            <dt>가장 원하는 것</dt><dd>지금 위치에서 거리 <b>8명(80%)</b> · 유료·무료 7명 · 주관식: 버스 3건, 사람 적은 오름 2건, 혼밥 2건 · 미션 "꼭 해 보고 싶어요" 50%</dd>
+          </dl>
+          <p class="pa"><em>반영</em>버스 이동 시간을 함께 보여 주고, 사람 적은 오름·혼밥 장소와 스탬프 미션을 혼자 여행자에게 먼저 권합니다.</p></article>
+      </div>
+      <div class="analysis"><strong>정리</strong>가장 큰 그룹은 <b>가족(30%)</b>이고 날씨 변화에 가장 민감합니다. 가족에게는 "비 오면 실내·무료로 바꾸기"가, 친구·커플에게는 물때 맞춘 바다 추천과 공유가, 혼자 여행자에게는 버스 기준 거리가 가장 필요합니다. 연령과 이동 수단은 지금 설문에 문항이 없어 알 수 없으므로, 실제 조사 전에 "나이대"와 "주로 쓰는 이동 수단(렌터카·버스·택시·도보)" 두 문항을 추가하는 것을 권합니다.</div>
     </section>
     <div id="cards"></div>
   </main>
