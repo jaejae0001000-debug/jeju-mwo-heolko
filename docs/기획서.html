@@ -80,8 +80,8 @@ p{margin:0 0 12px;max-width:68ch}
 .lmenu button{font:inherit;font-size:14px;font-weight:600;text-align:left;padding:9px 11px;border:0;border-radius:12px;background:transparent;color:#fff;cursor:pointer;line-height:1.3;text-shadow:inherit}
 .lmenu button span{display:block;font-size:12px;font-weight:500;opacity:.78;margin-top:1px}
 .lmenu button:hover{background:rgba(255,255,255,.14)}
-.lmenu button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111418;text-shadow:none}
-.lmenu button[aria-pressed=true] span{color:#5b6570;opacity:1}
+.lmenu button[aria-pressed=true]{background:rgba(255,255,255,.22);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.lmenu button[aria-pressed=true] span{color:#fff;opacity:.85}
 .lmenu button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .card .loc{position:static}
 .card .lmenu{top:58px;left:14px;right:14px;bottom:14px;width:auto;overflow:auto;align-content:start;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
@@ -200,24 +200,6 @@ footer{padding:32px max(5vw,20px);font-size:14px;color:var(--soft)}
 .lmenu .geo svg{width:18px;height:18px;grid-row:1/3}
 .lmenu .geo span{grid-column:2}
 .lmenu .geo[aria-busy=true] svg{animation:rfs 1.2s linear infinite}
-/* location picker as a bottom sheet that follows today's sky (same look as the route map) */
-.lmb{position:fixed;inset:0;z-index:58;background:rgba(5,12,25,.4)}
-.lmb[hidden]{display:none}
-.lmenu{position:fixed;top:auto;left:50%;bottom:0;z-index:59;width:min(100%,460px);max-height:82vh;display:flex;flex-direction:column;gap:0;padding:8px 14px calc(14px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;color:#fff;background:rgba(22,34,52,.85);border:1px solid rgba(255,255,255,.2);border-bottom:0;backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%);box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateX(-50%);animation:lmup .3s cubic-bezier(.2,.8,.2,1);text-shadow:none}
-.lmenu.drag{animation:none}
-@keyframes lmup{from{transform:translate(-50%,100%)}}
-.lmenu .lh{display:flex;align-items:center;gap:10px;padding:0 2px 10px;touch-action:none;cursor:grab}
-.lmenu .lh b{flex:1;font-size:17px;font-weight:700}
-.lmenu .lh .msx{width:36px;height:36px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;text-align:center;cursor:pointer}
-.lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;overflow-y:auto;min-height:0;padding:4px 0 18px;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
-.lgrid::-webkit-scrollbar{display:none}
-.lmenu button{position:relative;padding:10px 12px;border-radius:14px}
-.lmenu .geo{margin-bottom:8px;border-bottom:0;border-radius:14px;background:rgba(255,255,255,.1)}
-.lmenu button[aria-pressed=true]{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.65);text-shadow:none}
-.lmenu button[aria-pressed=true] span{color:inherit;opacity:.85}
-.lmenu button[data-l][aria-pressed=true]::after{content:'';position:absolute;right:12px;top:50%;width:6px;height:11px;margin-top:-7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.mode button[aria-pressed=true]{background:rgba(255,255,255,.22);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
-@media(prefers-reduced-motion:reduce){.lmenu{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -741,7 +723,7 @@ const skyTint=()=>{const s=W[k].sky,hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2)
  hsl=([r,g,b])=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d)return[0,0,l];const s=d/(1-Math.abs(2*l-1));const h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return[h*60,s,l]},
  rgb=([h,s,l])=>{const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(h/60%2-1)),m=l-c/2,i=Math.floor(h/60)%6;const t=[[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][i];return t.map(v=>v+m)},
  fit=hex=>{let c=hx(hex);const q=hsl(c);q[1]=Math.min(q[1],.42);c=rgb(q);while(L(c)>.15&&q[2]>.05){q[2]-=.01;c=rgb(q)}return`rgba(${c.map(v=>Math.round(v*255)).join(',')},.92)`};
- const bg=`linear-gradient(180deg,${fit(s[0])},${fit(s[1])} 55%,${fit(s[2])}) border-box`;el('mapsheet').style.background=bg;el('lmenu').style.background=bg};
+ el('mapsheet').style.background=`linear-gradient(180deg,${fit(s[0])},${fit(s[1])} 55%,${fit(s[2])}) border-box`};
 function sheetFill(){skyTint();const R=RT;el('msum').textContent=sumTxt(R);const sv=el('mapsvg'),M=mapSvg(R);sv.innerHTML=M.s;sv.setAttribute('viewBox',M.vb);
  sv.setAttribute('aria-label',`제주 간이 지도. 지금 위치 ${LOC[loc].n}에서 ${R.stops.map((x,i)=>(i+1)+'번 '+x.n).join(', ')} 순서로 이동`);
  el('stops').innerHTML=R.stops.map((x,i)=>`<li><div class="leg">${modeW()} ${esc(mfmt(x.m))}${legTag(x.h)?` <span class="lt">· ${legTag(x.h)}</span>`:``}</div></li><li><button type="button" class="sp" data-i="${i}"><span class="dt">${i+1}</span><span><b>${esc(x.n)}</b><small>${esc(x.town)}${x.time?' · '+esc(x.time):''}</small></span></button></li>`).join('');
@@ -785,17 +767,7 @@ let loc='aewol';
 const curRecs=()=>ordNN(recsNow()).map(i=>[i[0],i[1].split(' · ').pop(),i[4],i[3].includes('유료')?'유료':i[3].includes('무료')?'무료':'']);
 const curSub=()=>loc==='aewol'?R[k][2]:(SUBX[k]||R[k][2]);
 const lb=document.getElementById('locb'),lm=document.getElementById('lmenu');
-const menu=on=>{if(on)skyTint();lm.hidden=!on;LMB.hidden=!on;lb.setAttribute('aria-expanded',on);if(on)(lm.querySelector('[aria-pressed=true]')||lm.querySelector('button')).focus({preventScroll:true})};
-/* move the picker out of the glass card (backdrop-filter would trap position:fixed) and give it a sheet header */
-const LMB=document.createElement('div');LMB.className='lmb';LMB.hidden=true;document.body.append(LMB,lm);
-{const g=document.createElement('div');g.className='lgrid';lm.querySelectorAll('button[data-l]').forEach(b=>g.appendChild(b));
- lm.insertAdjacentHTML('afterbegin','<div class="grab" aria-hidden="true"></div><div class="lh" id="lh"><b>위치 선택</b><button type="button" class="msx" id="lmx" aria-label="위치 선택 닫기">×</button></div>');lm.appendChild(g);lm.setAttribute('aria-label','위치 선택');
- el('lmx').addEventListener('click',()=>{menu(false);lb.focus({preventScroll:true})});
- let y0=null,dy=0;const lh=el('lh');
- lh.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY;dy=0;lm.classList.add('drag');lh.setPointerCapture(e.pointerId)});
- lh.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);lm.style.transform=`translate(-50%,${dy}px)`});
- const up=()=>{if(y0==null)return;y0=null;lm.classList.remove('drag');lm.style.transform='';if(dy>90){menu(false);lb.focus({preventScroll:true})}};
- lh.addEventListener('pointerup',up);lh.addEventListener('pointercancel',up)}
+const menu=on=>{lm.hidden=!on;lb.setAttribute('aria-expanded',on);lb.closest('.card').classList.toggle('picking',on);if(on)(lm.querySelector('[aria-pressed=true]')||lm.querySelector('button')).focus({preventScroll:true})};
 let GEO=null;
 const setLoc=(id,render=true,geo=null)=>{GEO=geo;loc=id;document.getElementById('locn').textContent=geo?'현재 위치 · '+LOC[id].n.replace(/^(제주시|서귀포시) /,'')+' 근처':LOC[id].n;el('geob').setAttribute('aria-pressed',!!geo);lm.querySelectorAll('button[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===id));if(render)set(k)};
 lb.addEventListener('click',e=>{e.stopPropagation();menu(lm.hidden)});
