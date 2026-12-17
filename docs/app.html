@@ -363,11 +363,9 @@ footer{padding:32px max(5vw,20px);font-size:14px;color:var(--soft)}
 .tr{display:flex;align-items:center;gap:8px}
 .rf.mb{width:30px;height:30px;border-radius:50%}
 .rf.mb svg{width:16px;height:16px}
-/* app-only page: just the moving home screen, centered */
+/* app page: same first screen as the 기획서, without the document below */
 html,body{margin:0;background:#3d8fe0}
 .hero{min-height:100svh}
-.hero .wrap{grid-template-columns:minmax(0,460px);justify-content:center;padding:clamp(16px,4vh,40px) 14px}
-.hero .wrap>div:first-child{display:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
