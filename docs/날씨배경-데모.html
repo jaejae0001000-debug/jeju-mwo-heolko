@@ -346,6 +346,7 @@ body.chat main{opacity:0;visibility:hidden}
  <div class="msg" id="msg" role="status"></div>
  <div class="demo">시연용 · 날씨를 바꾸면 배경과 추천이 함께 바뀝니다</div>
  <div class="glass seg" role="group" aria-label="시연용 날씨 선택">
+  <button type="button" id="w-live" data-w="live" aria-pressed="false">실시간</button>
   <button type="button" id="w-sun" data-w="sun" aria-pressed="true">맑음</button>
   <button type="button" id="w-cloud" data-w="cloud" aria-pressed="false">구름</button>
   <button type="button" id="w-rain" data-w="rain" aria-pressed="false">비</button>
@@ -355,7 +356,7 @@ body.chat main{opacity:0;visibility:hidden}
   <button type="button" id="w-night" data-w="night" aria-pressed="false">밤</button>
   <button type="button" id="w-auto" data-w="auto" aria-pressed="false">자동</button>
  </div>
- <div class="note">추천은 지금 시각에 맞춰 바뀌고, 일몰은 오늘 날짜로 계산합니다. 물때·운영 시간·배 시간은 시연용 예시입니다.</div>
+ <div class="note">날씨·바람·강수확률·물때(해수면 예측)는 Open-Meteo 실시간 값이고, 일몰은 오늘 날짜로 계산합니다. Agent 답은 Claude가 이 데이터로 만들고, 운영 시간·요금·배 시간은 예시입니다.</div>
 </div></main>
 <button type="button" class="glass agent" id="agent" aria-label="Agent에게 물어보기. 끌어서 옮길 수 있고, Alt와 방향키로도 옮길 수 있습니다"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg></button>
 <div class="msb" id="msb"></div>
@@ -740,7 +741,7 @@ const curSub=()=>loc==='aewol'?W[k].sub:(SUBX[k]||W[k].sub);
 const lb=document.getElementById('locb'),lm=document.getElementById('lmenu');
 const menu=on=>{lm.hidden=!on;lb.setAttribute('aria-expanded',on);if(on)(lm.querySelector('[aria-pressed=true]')||lm.querySelector('button')).focus()};
 let GEO=null;
-const setLoc=(id,render=true,geo=null)=>{GEO=geo;loc=id;document.getElementById('locn').textContent=geo?'현재 위치 · '+LOC[id].n.replace(/^(제주시|서귀포시) /,'')+' 근처':LOC[id].n;el('geob').setAttribute('aria-pressed',!!geo);lm.querySelectorAll('button[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===id));if(render)set(k)};
+const setLoc=(id,render=true,geo=null)=>{GEO=geo;loc=id;document.getElementById('locn').textContent=geo?'현재 위치 · '+LOC[id].n.replace(/^(제주시|서귀포시) /,'')+' 근처':LOC[id].n;el('geob').setAttribute('aria-pressed',!!geo);lm.querySelectorAll('button[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===id));if(render)set(liveOn&&LV.w?liveK(id)||k:k)};
 lb.addEventListener('click',e=>{e.stopPropagation();menu(lm.hidden)});
 lm.querySelectorAll('button[data-l]').forEach(b=>b.addEventListener('click',()=>{setLoc(b.dataset.l);menu(false);lb.focus()}));
 /* current location: asked only when tapped, used only on this screen for distance, never stored or sent */
@@ -757,14 +758,67 @@ lm.querySelectorAll('button[data-l]').forEach(b=>b.addEventListener('click',()=>
 lm.addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);lb.focus()}});
 document.addEventListener('click',e=>{if(!lm.hidden&&!lm.contains(e.target))menu(false)});
 setLoc('aewol',false);
+/* live data: Open-Meteo (free, no key). weather for every area in one call; tide times from the sea-level forecast */
+const LV={w:null,t:null,wv:null,at:0},LIDS=Object.keys(LOC);
+let liveOn=true;
+const TIDEP=[[33.54,126.53],[33.40,126.15],[33.21,126.56],[33.47,126.97],[33.96,126.32]];
+const wDesc=c=>c<=1?'맑음':c<=3?'구름':c<=48?'안개':(c<=67||(c>=80&&c<=82))?'비':(c<=77||c===85||c===86)?'눈':'뇌우';
+const liveK=id=>{const w=LV.w&&LV.w[id];if(!w)return null;const c=w.code;
+ if((c>=71&&c<=77)||c===85||c===86)return'snow';if((c>=51&&c<=67)||(c>=80&&c<=82)||c>=95)return'rain';
+ if(w.ws>=14||w.gu>=20)return'wind';const s=autoSky();if(s!=='sun')return s;return c<=1?'sun':'cloud'};
+const tideIdx=id=>{const p=TOWN[LOCT[id]]||TOWN['제주시'];let bi=0;TIDEP.forEach((q,i)=>{if(km(p,q)<km(p,TIDEP[bi]))bi=i});return bi};
+const tideTxt=id=>{if(!LV.t)return null;const y=LV.t[tideIdx(id)];if(!y)return null;const d=new Date(),h0=d.getHours()+d.getMinutes()/60;
+ for(let i=1;i<y.length-1;i++){const a=y[i-1],b=y[i],c=y[i+1];if(a==null||b==null||c==null)continue;const hi=b>a&&b>=c,lo=b<a&&b<=c;if(!hi&&!lo)continue;
+  const den=a-2*b+c,t=i+(den?(a-c)/(2*den):0);if(t<h0)continue;return{t,hi,txt:(t>=24?'내일 ':'')+fmt(t%24)+' '+(hi?'만조':'간조')}}return null};
+const liveLoad=async()=>{try{const ll=LIDS.map(id=>TOWN[LOCT[id]]);
+ const u='https://api.open-meteo.com/v1/forecast?latitude='+ll.map(p=>p[0]).join(',')+'&longitude='+ll.map(p=>p[1]).join(',')+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,precipitation&hourly=precipitation_probability&timezone=Asia%2FSeoul&forecast_days=1&wind_speed_unit=ms';
+ const m='https://marine-api.open-meteo.com/v1/marine?latitude='+TIDEP.map(p=>p[0]).join(',')+'&longitude='+TIDEP.map(p=>p[1]).join(',')+'&hourly=sea_level_height_msl,wave_height&timezone=Asia%2FSeoul&forecast_days=2';
+ const[a,b]=await Promise.all([fetch(u).then(r=>r.ok?r.json():Promise.reject(r.status)),fetch(m).then(r=>r.ok?r.json():null).catch(()=>null)]);
+ const A=Array.isArray(a)?a:[a],H=new Date().getHours(),w={};
+ A.forEach((x,i)=>{const c=x.current,pp=((x.hourly&&x.hourly.precipitation_probability)||[]).slice(H,H+6).filter(v=>v!=null);
+  w[LIDS[i]]={t:Math.round(c.temperature_2m),fl:Math.round(c.apparent_temperature),code:c.weather_code,ws:c.wind_speed_10m,gu:c.wind_gusts_10m,pr:c.precipitation,pp:pp.length?Math.max(...pp):0}});
+ LV.w=w;if(b){const B=Array.isArray(b)?b:[b];LV.t=B.map(x=>x.hourly&&x.hourly.sea_level_height_msl);LV.wv=B.map(x=>{const v=x.hourly&&x.hourly.wave_height;return v?v[H]:null})}
+ LV.at=Date.now();if(liveOn)set(liveK(loc)||k,true)}
+ catch(e){if(liveOn){liveOn=false;set(k,true)}el('msg').textContent='실시간 날씨를 불러오지 못해 예시 화면을 보여 드려요'}};
+const liveFill=()=>{const w=LV.w&&LV.w[loc],l2=el('c2').previousElementSibling,dm=document.querySelector('.demo');
+ if(!liveOn||!w){l2.textContent='물때·예시';dm.textContent=LV.w?'미리보기 · 실시간을 누르면 지금 날씨로 돌아가요':'시연용 · 날씨를 바꾸면 배경과 추천이 함께 바뀝니다';return}
+ const d=wDesc(w.code);el('wchip').textContent=w.t+'° '+d;el('c1').textContent=d+' '+w.t+'°';
+ const td=tideTxt(loc);l2.textContent='물때';if(td)el('c2').textContent=td.txt;
+ const sub=w.pp>=60?'6시간 안에 비 올 확률 '+w.pp+'%라 실내·숲 위주로 골랐어요':w.ws>=9?'바람이 초속 '+Math.round(w.ws)+'m로 강한 편이에요':null;if(sub)el('rs').textContent=sub;
+ const t=new Date(LV.at);dm.textContent='실시간 · '+hm(t.getHours()+t.getMinutes()/60)+' 기준 날씨·물때 (Open-Meteo) · 다른 날씨는 미리보기'};
+/* real AI: Claude via the artifact runtime (no API key in the page). Off where the runtime isn't there (GitHub Pages) -> rule answers on live data */
+let AI=null;try{if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{AI=s||null}).catch(()=>{})}catch(_){}
+const HIST=[];
+const SYS=`너는 "오늘 제주 뭐 헐코?" 앱의 제주 여행 Agent다. 여행객이 지금 날씨·물때·제철에 맞는 자연 경험을 고르도록 돕는다.
+규칙:
+- 아래 실시간 데이터만 근거로 판단한다. 데이터에 없는 운영 시간·요금·배 시간·통제 여부는 지어내지 말고 "출발 전 확인이 필요해요"라고 말한다.
+- 장소는 반드시 [장소 목록]에 있는 이름을 글자 그대로 써서 최대 3곳 고른다. 비·강풍·눈이면 해안과 오름을 빼고 숲·실내를 고르고, 강수확률이 높은 지역이면 날씨가 나은 다른 지역을 제안한다.
+- 사용자가 특정 지역을 말했거나 다른 지역으로 옮기는 게 낫다면 그 지역 id를 loc에 넣고, 아니면 null.
+- answer는 한국어 존댓말 2~3문장. 왜 그렇게 골랐는지 날씨·바람·강수확률·물때 숫자를 하나 이상 넣는다.
+- 장소 추천이 필요 없는 질문이면 picks는 빈 배열로 둔다. 제주 여행과 상관없는 요청은 정중히 앱의 역할을 안내한다.
+JSON만 출력한다: {"answer":"...","loc":"지역 id 또는 null","picks":[{"name":"장소 이름","why":"이 장소를 고른 이유 한 문장"}]}`;
+const ctxData=()=>{const L=LOC[loc],w=LV.w||{},td=tideTxt(loc);
+ const ar=LIDS.map(id=>{const x=w[id];return x?`${id}(${LOC[id].n}): ${wDesc(x.code)} ${x.t}°(체감 ${x.fl}°), 바람 ${x.ws.toFixed(1)}m/s 돌풍 ${x.gu.toFixed(1)}m/s, 앞으로 6시간 강수확률 최대 ${x.pp}%`:`${id}(${LOC[id].n}): 실시간 데이터 없음`}).join('\n');
+ const pl=PL.filter(isOpen).map(i=>`${i[0]} | ${i[1]} | 권역 ${i[6]} | 어울리는 날씨 ${i[5]} | ${i[3].join('/')} | ${i[4]?'미션: '+i[4]:'자유 관람'} | 추천 시간 ${lab(i)[1].split(' · ').pop()}`).join('\n');
+ const wv=LV.wv&&LV.wv[tideIdx(loc)];
+ return `지금: ${new Date().toLocaleDateString('ko-KR')} ${hm(now)}, 12월 제철: 방어·감귤·동백
+사용자 위치: ${loc}(${L.n}), 가까운 권역 순서 ${L.o.join('>')}${GEO?' (실제 현재 위치)':''}
+일몰: ${hm(SS)} / 물때(${L.n} 근처 해수면 예측): ${td?td.txt:'정보 없음'}${wv!=null?' / 파고 '+wv.toFixed(1)+'m':''}
+[지역별 실시간 날씨 · Open-Meteo]
+${ar}
+권역 코드: N제주시 W서부 SW남서 S남부 SE남동 E동부 M중산간 U우도 CH추자 X어디서나 / 날씨 코드: S맑음 C구름 R비 N눈 W강풍 D노을 T밤
+[장소 목록 · 이름 | 지역 | 권역 | 어울리는 날씨 | 태그 | 미션 | 추천 시간]
+${pl}`};
 const SAFE={wind:'강풍주의보 · 한라산 입산 통제 가능, 해안 산책로는 뺐어요',snow:'대설 · 1100도로 통제 가능, 출발 전 도로부터 확인해요'};
 const safeDraw=n=>{const s=el('safe'),t=SAFE[n];s.hidden=!t;if(t)el('safet').textContent=t};
 const set=(n,keep)=>{if(!keep)seen.clear();k=n;const v=W[n];el('wchip').textContent=v.chip;['c1','c2','c3','c4'].forEach((id,i)=>el(id).textContent=v.c[i]);if(n==='rain'&&loc!=='aewol')el('c1').textContent='비 9°';el('c3').textContent=now>SS?hm(SS)+' 지남':hm(SS);el('rs').textContent=curSub();safeDraw(n);el('cm').textContent=v.cm;el('msg').textContent='';
 recs(curRecs());
 document.body.style.background=v.sky[1];seed();if(rm)draw(0);
-document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===n||(b.dataset.w==='auto'&&!!auto)))};
+liveFill();const LO=liveOn&&!!LV.w;
+document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w==='live'?LO:(!LO&&b.dataset.w===n)||(b.dataset.w==='auto'&&!!auto)))};
 const order=['sun','cloud','rain','snow','wind','dusk','night'];
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{
+if(b.dataset.w==='live'){if(auto){clearInterval(auto);auto=null}liveOn=true;if(!LV.w||Date.now()-LV.at>6e5)liveLoad();set(liveK(loc)||k);return}liveOn=false;
 if(b.dataset.w==='auto'){if(auto){clearInterval(auto);auto=null}else auto=setInterval(()=>set(order[(order.indexOf(k)+1)%order.length]),5000);set(k)}
 else{if(auto){clearInterval(auto);auto=null}jump(b.dataset.w)}}));
 const hm=h=>{const m=Math.round(h*60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
@@ -772,7 +826,7 @@ const showNow=()=>{};
 const jump=w=>set(w);
 const more=()=>{const shown=curRecs().map(a=>a[0]);shown.forEach(n=>seen.add(n));if(recsNow().length<3){seen=new Set(shown);if(recsNow().length<3)seen.clear()}set(k,true)};
 el('rf').addEventListener('click',()=>{more();const b=el('rf');b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin')});
-setInterval(()=>{const d=new Date(),t=Math.min(22,Math.max(6,q4(d.getHours()+d.getMinutes()/60)));if(t===now)return;const s0=autoSky();now=t;const s=autoSky();set(s!==s0&&['sun','dusk','night'].includes(k)?s:k)},60000);
+setInterval(()=>{const d=new Date(),t=Math.min(22,Math.max(6,q4(d.getHours()+d.getMinutes()/60)));if(t===now)return;const s0=autoSky();now=t;const s=autoSky();if(liveOn&&LV.w){if(Date.now()-LV.at>6e5)liveLoad();else set(liveK(loc)||k,true);return}set(s!==s0&&['sun','dusk','night'].includes(k)?s:k)},60000);
 
 let apOpen=()=>{},apAsk=()=>{};
 {const ap=el('ap'),lg=el('aplog'),qi=el('apq'),ag=el('agent');let busy=false;
@@ -787,14 +841,31 @@ if(/비|우산|소나기/.test(s))return loc==='aewol'?{w:'rain',st:['날씨: �
 if(/바다|해변|해안|바닷/.test(s))return{w:'sun',st:['날씨: '+L.a+' 맑음, 바람 약함','물때: 오늘 간조 시각과 파도 확인','제철: 방어·감귤'],a:'오늘 '+L.n+' 쪽은 바람이 약하고 파도가 낮아 바다 보기 좋아요. 가까운 바다 코스를 추천 카드에 넣어 둘게요.'};
 if(/아이|가족|아기|부모/.test(s))return{w:k==='rain'||k==='wind'?k:'cloud',st:['날씨: 풍속 확인, 바람 약한 곳만','동행: 아이와 함께, 30분 안에 오르는 곳','제철: 감귤 따기 체험 시즌'],a:'아이와 함께라 오르기 쉽고 바람이 덜한 곳으로 골랐어요.',rs:'아이와 함께 가기 좋아요',r:[['감귤 따기 체험','서귀포 · 지금~14시','하우스 농장이라 바람이 불어도 아이와 편하게 즐길 수 있어요.',['제철'],'아이와 귤 5개 따기'],['아부오름','동부 · 14:30~15:30','10분이면 오르는 낮은 오름이라 아이와 오르기 좋아요.',['날씨'],'정상에서 가족 인증샷'],['제철 방어 저녁','17시~','12월에 가장 기름진 제철 방어.',['제철'],'오늘 미션 스탬프 확인']]};
 return{w:k,st:['날씨: 지역별 날씨 비교','물때: 오늘 간조·만조 시각','제철: 12월 제철 캘린더'],a:L.n+' 기준으로 보면 "'+curSub()+'". 추천 3곳을 화면에 띄워 둘게요.'}};
+const goBtn=d=>{const b=document.createElement('button');b.type='button';b.className='ap-go';b.textContent='추천 카드 보기';b.addEventListener('click',()=>{close();el('rh').scrollIntoView({block:'start',behavior:rm?'auto':'smooth'})});d.appendChild(b);lg.scrollTop=lg.scrollHeight};
+const liveSt=()=>{const w=LV.w&&LV.w[loc],td=tideTxt(loc);return[w?`날씨: ${LOC[loc].n} ${wDesc(w.code)} ${w.t}°, 바람 ${Math.round(w.ws)}m/s, 6시간 강수확률 ${w.pp}%`:'날씨: 실시간 데이터 없음','물때: '+(td?td.txt+' (해수면 예측)':'정보 없음'),'일몰: '+hm(SS)]};
+const askAI=async s=>{const box=say('a','실시간 데이터를 확인하고 있어요'),ul=document.createElement('ul');ul.className='ap-st';
+ [...liveSt().slice(0,2),'Claude가 지금 갈 수 있는 '+PL.filter(isOpen).length+'곳 중에서 고르는 중'].forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.appendChild(ul);lg.scrollTop=lg.scrollHeight;
+ await wait(250);ul.children[0].classList.add('ok');await wait(250);ul.children[1].classList.add('ok');
+ let r;try{r=await AI.json([...HIST,{role:'user',content:SYS+'\n\n'+ctxData()+'\n\n[사용자 질문]\n'+s}])}
+ catch(e){const c=e&&e.code;ul.children[2].textContent=c==='rate_limited'?'요청이 많아요 · 잠시 뒤에 다시 물어봐 주세요':c==='not_granted'?'AI 사용이 허용되지 않아 기본 추천으로 답할게요':'AI 답을 받지 못해 기본 추천으로 답할게요';if(c==='not_granted')AI=null;return c==='rate_limited'}
+ ul.children[2].classList.add('ok');
+ const ans=r&&typeof r.answer==='string'&&r.answer.trim()?r.answer.trim():'답을 정리하지 못했어요. 다시 물어봐 주세요.';
+ HIST.push({role:'user',content:s},{role:'assistant',content:ans});while(HIST.length>8)HIST.shift();
+ if(r&&typeof r.loc==='string'&&LOC[r.loc]&&r.loc!==loc)setLoc(r.loc,false);
+ if(auto){clearInterval(auto);auto=null}
+ const picks=(r&&Array.isArray(r.picks)?r.picks:[]).map(p=>{const i=p&&PL.find(x=>x[0]===p.name);if(!i)return null;const o=lab(i);if(p.why)o[2]=String(p.why);return o}).filter(Boolean).slice(0,3);
+ set(liveOn&&LV.w?liveK(loc)||k:k,true);if(picks.length){recs(picks);el('rs').textContent='Agent가 실시간 날씨로 골랐어요'}
+ const a=say('a',ans);if(picks.length)goBtn(a);return true};
 const ask=async s=>{s=s.trim();if(!s||busy)return;if(/내 기록|기록 보|배지|도장|칭호/.test(s)){qi.value='';say('u',s);say('a','나의 제주 기록을 열게요.');setTimeout(()=>{close();recOpen()},rm?0:600);return}busy=true;qi.value='';say('u',s);
 const f=findLoc(s);if(f)setLoc(f,false);
-const it=intent(s);
+if(AI&&await askAI(s)){busy=false;return}
+const it=intent(s);const LW=liveOn&&LV.w&&LV.w[loc];
+if(LW){it.w=liveK(loc)||k;it.st=liveSt();if(!it.r)it.a=LOC[loc].n+'은 지금 '+wDesc(LW.code)+' '+LW.t+'°, 바람 초속 '+Math.round(LW.ws)+'m, 앞으로 6시간 강수확률 '+LW.pp+'%예요. 이 날씨에 맞는 곳을 추천 카드에 띄워 둘게요.'}
 const box=say('a','데이터를 골라 확인하고 있어요'),ul=document.createElement('ul');ul.className='ap-st';
 it.st.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.appendChild(ul);lg.scrollTop=lg.scrollHeight;
 for(const li of ul.children){await wait(650);li.classList.add('ok')}
 await wait(300);if(auto){clearInterval(auto);auto=null}set(it.w);if(it.r){recs(it.r);el('rs').textContent=it.rs}
-const ans=say('a',it.a+' (시연용 예시 답변)'),go=document.createElement('button');go.type='button';go.className='ap-go';go.textContent='추천 카드 보기';go.addEventListener('click',()=>{close();el('rh').scrollIntoView({block:'start',behavior:rm?'auto':'smooth'})});ans.appendChild(go);lg.scrollTop=lg.scrollHeight;busy=false};
+const ans=say('a',it.a+(LW?' (AI 없이 규칙으로 고른 답 · 실시간 날씨 반영)':' (시연용 예시 답변)')),go=document.createElement('button');go.type='button';go.className='ap-go';go.textContent='추천 카드 보기';go.addEventListener('click',()=>{close();el('rh').scrollIntoView({block:'start',behavior:rm?'auto':'smooth'})});ans.appendChild(go);lg.scrollTop=lg.scrollHeight;busy=false};
 document.querySelectorAll('#apc button').forEach(b=>b.addEventListener('click',()=>ask(b.textContent)));
 {const c=el('apc');let sx=0,sl=0,drag=false,moved=false;
  const edge=()=>{const m=c.scrollWidth-c.clientWidth;c.classList.toggle('fl',c.scrollLeft>2);c.classList.toggle('fr',c.scrollLeft<m-2)};
@@ -821,7 +892,7 @@ a.addEventListener('keydown',e=>{const m={ArrowLeft:[-20,0],ArrowRight:[20,0],Ar
 try{const p=JSON.parse(localStorage.getItem('agentPos'));if(p)requestAnimationFrame(()=>place(p[0]*innerWidth,p[1]*innerHeight))}catch(_){}
 addEventListener('resize',()=>{if(a.style.left){const r=a.getBoundingClientRect();place(r.left,r.top)}});}
 const ro=new ResizeObserver(size);ro.observe(document.body);
-size();showNow();set(autoSky());if(!rm)requestAnimationFrame(draw);
+size();showNow();set(autoSky());liveLoad();if(!rm)requestAnimationFrame(draw);
 }
 </script>
 </body>
