@@ -10,6 +10,7 @@
 |---|---|
 | `docs/기획서.md` | 기획서 본문 (1~12번 항목) |
 | `docs/기획서.html` | 기획서 웹페이지. 맨 위에 앱 첫 화면 데모가 들어 있습니다 |
+| `docs/app.html` | 기획서 맨 위 앱 화면(미니 데모)만 따로 실행하는 페이지. 인터넷 주소: https://jaejae0001000-debug.github.io/jeju-mwo-heolko/docs/app.html |
 | `docs/날씨배경-데모.html` | 앱 첫 화면 데모. 날씨별 배경, 지역 선택, 시간에 맞춘 추천, Agent 대화창 |
 | `docs/발표자료/` | 데모데이 발표 자료 14장 (슬라이드별 html, 발표 멘트 포함, 설문 슬라이드 포함). 원본은 Claude 발표 자료 페이지 |
 | `docs/중간평가.html` | 중간평가 발표 자료 20장 (HTML). ← → 키로 넘기고, 앱 데모를 슬라이드 안에서 바로 써 볼 수 있습니다. 인터넷 주소: https://jaejae0001000-debug.github.io/jeju-mwo-heolko/docs/중간평가.html |
