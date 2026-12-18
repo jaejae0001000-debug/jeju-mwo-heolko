@@ -818,7 +818,7 @@ const RELAY='https://jeju-agent-698992752742.asia-northeast3.run.app';
 const aiName=()=>AI?'Claude':'Gemini';
 const aiCall=async(msgs,data)=>{if(AI)return AI.json(msgs);
  const r=await fetch(RELAY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[...HIST,{role:'user',content:data}]})});
- if(r.status===429)throw{code:'rate_limited'};if(!r.ok)throw{code:'upstream'};const j=await r.json();
+ if(r.status===429)throw{code:'rate_limited'};if(!r.ok){let e='upstream';try{e=(await r.json()).error||e}catch(_){}throw{code:e}}const j=await r.json();
  const t=String(j.text||'').replace(/^```(?:json)?\s*|\s*```$/g,'');try{return JSON.parse(t)}catch(_){const m=t.match(/\{[\s\S]*\}/);if(m)return JSON.parse(m[0]);throw{code:'bad_json'}}};
 const HIST=[];
 const SYS=`너는 "오늘 제주 뭐 헐코?" 앱의 제주 여행 Agent다. 여행객이 지금 날씨·물때·제철에 맞는 자연 경험을 고르도록 돕는다.
@@ -891,7 +891,7 @@ const askAI=async s=>{const box=say('a','실시간 데이터를 확인하고 있
  [...(dq?dayStep(loc,dq):liveSt()).slice(0,2),dq?aiName()+'가 '+DAYN[dq]+' 예보로 '+PL.length+'곳 중에서 일정을 짜는 중':aiName()+'가 지금 갈 수 있는 '+PL.filter(isOpen).length+'곳 중에서 고르는 중'].forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.appendChild(ul);lg.scrollTop=lg.scrollHeight;
  await wait(250);ul.children[0].classList.add('ok');await wait(250);ul.children[1].classList.add('ok');
  const DATA=ctxData(dq)+'\n\n[사용자 질문]\n'+s;let r;try{r=await aiCall([...HIST,{role:'user',content:SYS+'\n\n'+DATA}],DATA)}
- catch(e){const c=e&&e.code;ul.children[2].textContent=c==='rate_limited'?'요청이 많아요 · 잠시 뒤에 다시 물어봐 주세요':c==='not_granted'?'AI 사용이 허용되지 않아 기본 추천으로 답할게요':'AI 답을 받지 못해 기본 추천으로 답할게요';if(c==='not_granted')AI=null;return c==='rate_limited'}
+ catch(e){const c=e&&e.code;ul.children[2].textContent=c==='rate_limited'?'요청이 많아요 · 잠시 뒤에 다시 물어봐 주세요':c==='not_granted'?'AI 사용이 허용되지 않아 기본 추천으로 답할게요':c==='billing'?'AI 사용 한도에 걸려 기본 추천으로 답할게요':c==='bad_json'?'AI 답 형식이 맞지 않아 기본 추천으로 답할게요':'AI 답을 받지 못해 기본 추천으로 답할게요';if(c==='not_granted')AI=null;return c==='rate_limited'}
  ul.children[2].classList.add('ok');
  const ans=r&&typeof r.answer==='string'&&r.answer.trim()?r.answer.trim():'답을 정리하지 못했어요. 다시 물어봐 주세요.';
  HIST.push({role:'user',content:s},{role:'assistant',content:ans});while(HIST.length>8)HIST.shift();

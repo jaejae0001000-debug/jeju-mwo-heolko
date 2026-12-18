@@ -17,6 +17,14 @@ const SYS = `너는 "오늘 제주 뭐 헐코?" 앱의 제주 여행 Agent다. �
 - 장소 추천이 필요 없는 질문이면 picks는 빈 배열로 둔다. 제주 여행과 상관없는 요청은 정중히 앱의 역할을 안내한다.
 JSON만 출력한다: {"answer":"...","loc":"지역 id 또는 null","day":0,"picks":[{"name":"장소 이름","why":"이 장소를 고른 이유 한 문장","time":"추천 시간대"}]}`;
 
+const SCHEMA = {
+  type: 'OBJECT', required: ['answer', 'picks'],
+  properties: {
+    answer: { type: 'STRING' }, loc: { type: 'STRING', nullable: true }, day: { type: 'INTEGER' },
+    picks: { type: 'ARRAY', items: { type: 'OBJECT', required: ['name', 'why'], properties: { name: { type: 'STRING' }, why: { type: 'STRING' }, time: { type: 'STRING' } } } }
+  }
+};
+
 const md = async p => {
   const r = await fetch('http://metadata.google.internal/computeMetadata/v1/' + p, { headers: { 'Metadata-Flavor': 'Google' } });
   if (!r.ok) throw new Error('metadata ' + r.status);
@@ -61,12 +69,17 @@ functions.http('agent', async (req, res) => {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYS }] },
         contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.content).slice(0, 40000) }] })),
-        generationConfig: { temperature: 0.4, maxOutputTokens: 3000, responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'low' } }
+        generationConfig: { temperature: 0.4, maxOutputTokens: 8192, responseMimeType: 'application/json', responseSchema: SCHEMA, thinkingConfig: { thinkingLevel: 'low' } }
       })
     });
     const j = await r.json();
-    if (!r.ok) { console.error('vertex', r.status, JSON.stringify(j).slice(0, 2000)); res.status(502).json({ error: 'upstream', status: r.status }); return; }
-    const text = (((j.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';
-    res.json({ text, model: MODEL });
+    if (!r.ok) {
+      console.error('vertex', r.status, JSON.stringify(j).slice(0, 2000));
+      res.status(r.status === 429 ? 429 : 502).json({ error: r.status === 429 ? 'rate_limited' : r.status === 403 ? 'billing' : 'upstream', status: r.status }); return;
+    }
+    const c0 = (j.candidates || [])[0] || {};
+    const text = (c0.content || {}).parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
+    if (c0.finishReason && c0.finishReason !== 'STOP') console.warn('finish', c0.finishReason, text.length);
+    res.json({ text, model: MODEL, finish: c0.finishReason || '' });
   } catch (e) { console.error(e); res.status(500).json({ error: 'server' }); }
 });
