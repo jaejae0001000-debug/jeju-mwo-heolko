@@ -21,6 +21,10 @@ if gcloud secrets describe gemini-key >/dev/null 2>&1; then
   gcloud secrets add-iam-policy-binding gemini-key --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor --quiet >/dev/null && echo "ok: AI Studio key (secret gemini-key) will be used"
   SECRETS="GEMINI_API_KEY=gemini-key:latest"
 else echo "no secret gemini-key: using Vertex AI (needs a paid billing account)"; fi
+if gcloud secrets describe tour-key >/dev/null 2>&1; then
+  gcloud secrets add-iam-policy-binding tour-key --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor --quiet >/dev/null && echo "ok: 한국관광공사 TourAPI key (secret tour-key) will be used"
+  SECRETS="${SECRETS:+$SECRETS,}TOUR_API_KEY=tour-key:latest"
+else echo "no secret tour-key: event questions fall back to Google Maps"; fi
 [ -n "${SECRETS:-}" ] && SECRET_FLAG=(--set-secrets "$SECRETS")
 sleep 20 # let the new roles reach the build
 

@@ -838,7 +838,7 @@ const aiCall=async(msgs,data)=>{if(AI)return AI.json(msgs);
  const r=await fetch(RELAY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[...HIST,{role:'user',content:data}]})});
  if(r.status===429)throw{code:'rate_limited'};if(!r.ok){let e='upstream';try{e=(await r.json()).error||e}catch(_){}throw{code:e}}const j=await r.json();
  const t=String(j.text||'').replace(/^```(?:json)?\s*|\s*```$/g,'');let o;try{o=JSON.parse(t)}catch(_){const m=t.match(/\{[\s\S]*\}/);if(!m)throw{code:'bad_json'};o=JSON.parse(m[0])}
- if(o&&j.searched){o._via=j.searched;o._src=Array.isArray(j.sources)?j.sources.filter(x=>x&&/^https:\/\//.test(x.url)).slice(0,4):[];o._places=Array.isArray(j.places)?j.places.slice(0,5):[]}return o};
+ if(o&&j.searched){o._via=j.searched;o._src=Array.isArray(j.sources)?j.sources.filter(x=>x&&/^https:\/\//.test(x.url)).slice(0,4):[];o._places=Array.isArray(j.places)?j.places.slice(0,5):[];o._events=Array.isArray(j.events)?j.events.slice(0,8):[]}return o};
 const HIST=[];let MEMO='';
 const SYS=`너는 "오늘 제주 뭐 헐코?" 앱의 제주 여행 Agent다. 여행객이 지금 날씨·물때·제철에 맞는 자연 경험을 고르도록 돕는다.
 규칙:
@@ -940,7 +940,7 @@ const askAI=async s=>{const box=say('a','실시간 데이터를 확인하고 있
  const dd=r&&[0,1,2].includes(r.day)?r.day:dq;
  const picks=(r&&Array.isArray(r.picks)?r.picks:[]).map(p=>{const i=p&&PL.find(x=>x[0]===p.name);if(!i)return null;const o=dd?[i[0],i[1]+' · '+DAYN[dd]+(p.time?' '+String(p.time):''),i[2],i[3],i[4]]:lab(i);if(p.why)o[2]=String(p.why);return o}).filter(Boolean).slice(0,3);
  set(liveOn&&LV.w?liveK(loc)||k:k,true);if(picks.length){recs(picks);el('rs').textContent=dd?DAYN[dd]+' 플랜 · Agent가 예보로 짰어요':'Agent가 실시간 날씨로 골랐어요'}
- if(r&&r._via){const li=document.createElement('li');li.className='ok';li.textContent=(r._via==='maps'?'구글 지도 장소 검색':'구글 검색')+'으로 찾아봤어요';ul.appendChild(li)}
+ if(r&&r._via){const li=document.createElement('li');li.className='ok';li.textContent=(r._via==='maps'?'구글 지도 장소 검색':r._via==='tour'?'한국관광공사 행사 정보':'구글 검색')+'으로 찾아봤어요';ul.appendChild(li)}
  const a=say('a',ans);if(picks.length)goBtn(a);
  note('a',ans+(r&&r._places&&r._places.length?'\n(구글 지도 검색 결과는 저장하지 않아요. 다시 물어보면 새로 찾아 드려요.)':''));
  /* Google Maps results: shown as returned (not rewritten, not saved), with the required "Google Maps" attribution */
@@ -949,6 +949,10 @@ const askAI=async s=>{const box=say('a','실시간 데이터를 확인하고 있
    const ad=document.createElement('span');ad.textContent=String(p.addr||'')+(p.open&&p.open!=='OPERATIONAL'?' · 영업 상태 확인 필요':'');li.appendChild(ad);
    if(/^https:\/\//.test(p.url||'')){const l=document.createElement('a');l.href=p.url;l.target='_blank';l.rel='noopener';l.textContent='지도에서 보기';li.appendChild(l)}pl.appendChild(li)});
   const at=document.createElement('div');at.className='ap-attr';at.setAttribute('translate','no');at.textContent='Google Maps';a.append(pl,at);lg.scrollTop=lg.scrollHeight}
+ /* 한국관광공사 행사 정보: name, period, place as given, with the source credit */
+ if(r&&r._events&&r._events.length){const el2=document.createElement('ol');el2.className='ap-pl';
+  r._events.slice(0,5).forEach(x=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=String(x.name||'');const sp=document.createElement('span');sp.textContent=String(x.when||'')+(x.addr?' · '+String(x.addr):'');li.append(b,sp);el2.appendChild(li)});
+  const at=document.createElement('div');at.className='ap-attr';at.textContent='출처: 한국관광공사 행사 정보';a.append(el2,at);lg.scrollTop=lg.scrollHeight}
  if(r&&r._src&&r._src.length){const sd=document.createElement('div');sd.className='ap-src';sd.append('출처 ');r._src.forEach(x=>{const l=document.createElement('a');l.href=x.url;l.target='_blank';l.rel='noopener';l.textContent=String(x.title||'링크').slice(0,40);sd.appendChild(l)});a.appendChild(sd);lg.scrollTop=lg.scrollHeight}
  return true};
 const ask=async s=>{s=s.trim();if(!s||busy)return;if(/내 기록|기록 보|배지|도장|칭호/.test(s)){qi.value='';say('u',s);say('a','나의 제주 기록을 열게요.');setTimeout(()=>{close();recOpen()},rm?0:600);return}busy=true;qi.value='';say('u',s);note('u',s);

@@ -24,15 +24,16 @@ const SYS = `너는 "오늘 제주 뭐 헐코?" 앱의 제주 여행 Agent다. �
 - 제주 여행과 관련된 일반 대화(음식·문화·사투리·역사·준비물·교통 팁·여행 고민 등)는 장소 추천 없이 널리 알려진 사실만으로 짧게 답한다(2~3문장). 정확히 아는 것만 말하고, 뜻·유래·숫자가 조금이라도 불확실하면 지어내거나 섞지 말고 "정확한 건 확인이 필요해요"라고 말하거나 아는 범위만 말한다. 사투리는 확실히 아는 표현 1~2개만 뜻과 함께 알려 준다(예: "혼저 옵서예" = 어서 오세요, "하영" = 많이). 영업시간·요금·운행 시간·통제 여부는 단정하지 않는다.
 - 인사나 가벼운 잡담에는 짧고 친근하게 응대하고, 자연스럽게 오늘 제주 여행 이야기로 이어 간다. 제주 여행과 무관한 전문 상담(의료·법률·투자 등)이나 위험한 요청만 정중히 앱의 역할을 안내한다.
 - [기억해 둔 사용자 정보]가 있으면 참고해서 이미 아는 조건은 다시 묻지 않는다. memo에는 사용자가 대화에서 직접 말한 조건만(누구와, 일정과 남은 시간, 숙소나 머무는 지역, 관심사, 피하고 싶은 것) 짐작이나 네가 추천한 내용을 섞지 말고 한국어 150자 이내로 정리해 매번 넣는다. 새로 알게 된 게 없으면 기존 내용을 그대로 넣는다. 검색 결과의 가게 이름·주소는 memo에 넣지 않는다.
-- [장소 목록]과 실시간 데이터로 답할 수 없지만 검색하면 답할 수 있는 제주 관련 질문이면 lookup을 채운다. 카페·식당·편의점·주차장·약국처럼 특정 장소나 가게를 찾는 질문은 kind "place", 행사·축제·운영 소식·교통처럼 일반 정보는 kind "web"(장소는 구글 지도, 일반 정보는 구글 검색으로 찾는다). query는 검색어로 바로 쓸 수 있게 지역명을 넣어 짧게 쓴다(예: "제주대학교 카페"). 이때 answer는 "찾아볼게요" 한 문장, picks는 비운다.
+- [장소 목록]과 실시간 데이터로 답할 수 없지만 검색하면 답할 수 있는 제주 관련 질문이면 lookup을 채운다. 카페·식당·편의점·주차장·약국·미술관·박물관처럼 특정 장소나 가게를 찾는 질문은 kind "place", 축제·행사·전시·공연·체험 프로그램처럼 기간이 있는 일을 묻는 질문은 kind "event", 운영 소식·교통처럼 그 밖의 일반 정보는 kind "web"(장소는 구글 지도, 행사는 한국관광공사 행사 정보, 일반 정보는 구글 검색으로 찾는다). query는 검색어로 바로 쓸 수 있게 지역명을 넣어 짧게 쓴다(예: "제주대학교 카페"). 이때 answer는 "찾아볼게요" 한 문장, picks는 비운다.
 - [검색 결과]가 주어지면 그 결과에 있는 내용만으로 답하고 lookup은 비운다. 장소는 이름과 위치를 2~3곳까지 알려 주고, 결과에 없는 영업시간·메뉴·가격은 지어내지 말고 "출발 전 확인이 필요해요"라고 말한다. 결과가 없으면 찾지 못했다고 솔직히 말한다.
-JSON만 출력한다: {"answer":"...","loc":"지역 id 또는 null","day":0,"picks":[{"name":"장소 이름","why":"이 장소를 고른 이유 한 문장","time":"추천 시간대"}],"lookup":{"kind":"place 또는 web","query":"검색어"},"memo":"사용자 조건 요약"}`;
+- 행사 [검색 결과]는 질문에 맞는 것을 2~4개 골라 이름·기간·장소를 결과 그대로 알려 준다. 질문에 딱 맞는 행사가 없으면 그렇다고 말하고 가까운 것을 소개한다. 시간·요금·세부 프로그램은 지어내지 말고 "방문 전 공식 안내 확인이 필요해요"라고 말한다.
+JSON만 출력한다: {"answer":"...","loc":"지역 id 또는 null","day":0,"picks":[{"name":"장소 이름","why":"이 장소를 고른 이유 한 문장","time":"추천 시간대"}],"lookup":{"kind":"place, event 또는 web","query":"검색어"},"memo":"사용자 조건 요약"}`;
 
 const SCHEMA = {
   type: 'OBJECT', required: ['answer', 'picks'],
   properties: {
     answer: { type: 'STRING' }, memo: { type: 'STRING' }, loc: { type: 'STRING', nullable: true }, day: { type: 'INTEGER' },
-    lookup: { type: 'OBJECT', nullable: true, properties: { kind: { type: 'STRING', enum: ['place', 'web'] }, query: { type: 'STRING' } } },
+    lookup: { type: 'OBJECT', nullable: true, properties: { kind: { type: 'STRING', enum: ['place', 'event', 'web'] }, query: { type: 'STRING' } } },
     picks: { type: 'ARRAY', items: { type: 'OBJECT', required: ['name', 'why'], properties: { name: { type: 'STRING' }, why: { type: 'STRING' }, time: { type: 'STRING' } } } }
   }
 };
@@ -74,6 +75,36 @@ const places = async q => {
     return (j.places || []).map(p => ({ id: p.id, name: (p.displayName || {}).text || '', addr: p.formattedAddress || '', url: p.googleMapsUri || '', open: p.businessStatus || '' })).filter(p => p.name);
   } catch (e) { console.error('places', e); return null; }
 };
+// 한국관광공사 TourAPI 행사정보 (secret tour-key from data.go.kr, never in the repo). Jeju events running now or within ~60 days.
+// Public data with attribution "한국관광공사"; cached 1 hour.
+const TOUR = (process.env.TOUR_API_KEY || '').trim();
+let evCache = null, evAt = 0;
+const ymd = d => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
+const tour = async () => {
+  if (!TOUR) return null;
+  if (evCache && Date.now() - evAt < 3600e3) return evCache;
+  const now = new Date(), today = ymd(now), until = ymd(new Date(now.getTime() + 60 * 864e5)), from = ymd(new Date(now.getTime() - 120 * 864e5));
+  const key = /%/.test(TOUR) ? TOUR : encodeURIComponent(TOUR);
+  const tries = [['KorService2', 'searchFestival2', '&areaCode=39'], ['KorService2', 'searchFestival2', '&lDongRegnCd=50'], ['KorService1', 'searchFestival1', '&areaCode=39']];
+  for (const [svc, op, area] of tries) {
+    try {
+      const url = `https://apis.data.go.kr/B551011/${svc}/${op}?serviceKey=${key}&MobileOS=ETC&MobileApp=JejuMwoHeolko&_type=json&numOfRows=200&pageNo=1&arrange=A&eventStartDate=${from}${area}`;
+      const r = await fetch(url), t = await r.text();
+      let j = null; try { j = JSON.parse(t); } catch (_) {}
+      const items = j && j.response && j.response.body && j.response.body.items ? [].concat(j.response.body.items.item || []) : null;
+      if (!r.ok || !items) { console.warn('tour skip', svc, area, r.status, t.slice(0, 200)); continue; }
+      const ev = items.map(x => ({ name: String(x.title || ''), start: String(x.eventstartdate || ''), end: String(x.eventenddate || ''), addr: String(x.addr1 || '') }))
+        .filter(x => x.name && /제주/.test(x.addr) && x.end >= today && x.start <= until)
+        .sort((a, b) => ((b.start <= today) - (a.start <= today)) || a.start.localeCompare(b.start))
+        .slice(0, 30);
+      evCache = ev; evAt = Date.now();
+      return ev;
+    } catch (e) { console.error('tour', svc, e); }
+  }
+  return null;
+};
+const d8 = s => s.length === 8 ? `${+s.slice(4, 6)}/${+s.slice(6)}` : s;
+
 // Gemini with Google Search grounding: short factual text + source links
 const web = async q => {
   const body = { contents: [{ role: 'user', parts: [{ text: '제주 여행객 질문에 답하려고 한다. 구글 검색으로 확인한 사실만 한국어로 5문장 이내로 정리해라. 확인되지 않은 내용은 쓰지 마라.\n질문: ' + q }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.2, maxOutputTokens: 2048 } };
@@ -139,20 +170,41 @@ functions.http('agent', async (req, res) => {
       const lk = o && o.lookup && typeof o.lookup.query === 'string' && o.lookup.query.trim() ? o.lookup : null;
       if (lk) {
         const q = lk.query.trim().slice(0, 60);
-        if (lk.kind === 'place') {
-          const P = await places(q);
-          if (P) { // shown as-is in the app; the answer text is fixed, not written from the results
-            const answer = P.length ? `구글 지도에서 "${q}"(으)로 찾은 곳이에요. 영업시간과 운영 여부는 출발 전 확인이 필요해요.` : `구글 지도에서 "${q}"(으)로 찾은 곳이 없어요. 검색어를 바꿔 다시 물어봐 주세요.`;
-            res.json({ text: JSON.stringify({ answer, picks: [], day: 0, loc: null, memo: typeof o.memo === 'string' ? o.memo : undefined }), model: a.used, via: KEY ? 'aistudio' : 'vertex', finish: a.finish, searched: 'maps', places: P.slice(0, 5), sources: [] });
+        const memo = typeof o.memo === 'string' ? o.memo : undefined;
+        // Google Maps: shown as-is in the app; the answer text is fixed, not written from the results (Maps terms)
+        const mapsReply = async (mq, lead) => {
+          const P = await places(mq);
+          if (!P) return false;
+          const answer = P.length ? `${lead || ''}구글 지도에서 "${mq}"(으)로 찾은 곳이에요. 영업시간과 운영 여부는 출발 전 확인이 필요해요.` : `${lead || ''}구글 지도에서 "${mq}"(으)로 찾은 곳이 없어요. 검색어를 바꿔 다시 물어봐 주세요.`;
+          res.json({ text: JSON.stringify({ answer, picks: [], day: 0, loc: null, memo }), model: a.used, via: KEY ? 'aistudio' : 'vertex', finish: a.finish, searched: 'maps', places: P.slice(0, 5), sources: [] });
+          return true;
+        };
+        if (lk.kind === 'place' && await mapsReply(q)) return;
+        let found = '', events = null;
+        if (lk.kind === 'event') {
+          const E = await tour();
+          if (E && E.length) {
+            searched = 'tour'; events = E;
+            found = E.map(x => `- ${x.name} | ${d8(x.start)}~${d8(x.end)} | ${x.addr}`).join('\n');
+          } else if (await mapsReply(/전시|미술|박물|갤러리/.test(q) ? q.replace(/특별|열리는|하는/g, '').trim() || '제주 전시' : q, E ? '지금 등록된 제주 행사 정보에서 찾지 못해서, ' : '')) return;
+        } else {
+          const W = await web(q);
+          if (W && W.text) { searched = 'google'; found = W.text; sources = W.src; }
+          else if (await mapsReply(q, '구글 검색은 지금 쓸 수 없어서 ')) return;
+        }
+        if (events) {
+          body.contents.push({ role: 'model', parts: [{ text: a.text }] }, { role: 'user', parts: [{ text: `[검색 결과] (한국관광공사 행사 정보, 제주, 오늘 기준 진행 중이거나 60일 안에 시작, 검색어: ${q})\n${found}\n\n위 행사 목록만으로 처음 질문에 답해라.` }] });
+          a = await ask();
+          if (!a.fail) {
+            res.json({ text: a.text, model: a.used, via: KEY ? 'aistudio' : 'vertex', finish: a.finish, searched, sources: [], events: events.slice(0, 8).map(x => ({ name: x.name, when: `${d8(x.start)}~${d8(x.end)}`, addr: x.addr })) });
             return;
           }
         }
-        let found = '';
-        const W = await web(q);
-        if (W && W.text) { searched = 'google'; found = W.text; sources = W.src; }
+        if (!events) {
         const how = searched ? '구글 검색' : '검색 결과 없음';
         body.contents.push({ role: 'model', parts: [{ text: a.text }] }, { role: 'user', parts: [{ text: `[검색 결과] (${how}, 검색어: ${q})\n${found || '검색을 하지 못했음 (검색 기능 한도 또는 설정 문제). 검색하지 못했다고 솔직히 말하고, 지도 앱에서 직접 찾아보라고 안내해라.'}\n\n위 검색 결과만으로 처음 질문에 답해라.` }] });
         a = await ask();
+        }
       }
     }
     if (a.fail) { res.status(a.fail === 429 ? 429 : 502).json({ error: a.fail === 429 ? 'rate_limited' : a.fail === 403 ? 'billing' : 'upstream', status: a.fail }); return; }
