@@ -6,7 +6,6 @@ const functions = require('@google-cloud/functions-framework');
 
 const KEY = (process.env.GEMINI_API_KEY || '').trim();
 const MODEL = process.env.MODEL || '';
-const KAKAO = (process.env.KAKAO_REST_KEY || '').trim();
 const CANDIDATES = KEY ? ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'] : ['gemini-3-flash-preview'];
 let good = null; // first model name that answered, reused after that
 const models = () => [...new Set([good, MODEL, ...CANDIDATES].filter(Boolean))];
@@ -22,7 +21,7 @@ const SYS = `너는 "오늘 제주 뭐 헐코?" 앱의 제주 여행 Agent다. �
 - answer는 한국어 존댓말 2~3문장. 왜 그렇게 골랐는지 날씨·바람·강수확률·물때 숫자를 하나 이상 넣는다.
 - 질문이 내일·모레에 관한 것이면 그날 예보의 시간대(오전·오후·저녁)로 일정을 짠다. 비·강풍 시간대엔 숲·실내, 맑은 시간대엔 오름·해안, 물때가 간조인 시간엔 해안 명소를 넣는다. picks마다 time(예: "오전 9~11시")을 넣고 day에 1(내일) 또는 2(모레)를 넣는다. 오늘이면 day는 0.
 - 장소 추천이 필요 없는 질문이면 picks는 빈 배열로 둔다. 제주 여행과 상관없는 요청은 정중히 앱의 역할을 안내한다.
-- [장소 목록]과 실시간 데이터로 답할 수 없지만 검색하면 답할 수 있는 제주 관련 질문이면 lookup을 채운다. 카페·식당·편의점·주차장·약국처럼 특정 장소나 가게를 찾는 질문은 kind "place", 행사·축제·운영 소식·교통처럼 일반 정보는 kind "web". query는 검색어로 바로 쓸 수 있게 지역명을 넣어 짧게 쓴다(예: "제주대학교 카페"). 이때 answer는 "찾아볼게요" 한 문장, picks는 비운다.
+- [장소 목록]과 실시간 데이터로 답할 수 없지만 검색하면 답할 수 있는 제주 관련 질문이면 lookup을 채운다. 카페·식당·편의점·주차장·약국처럼 특정 장소나 가게를 찾는 질문은 kind "place", 행사·축제·운영 소식·교통처럼 일반 정보는 kind "web"(둘 다 구글 검색으로 찾는다). query는 검색어로 바로 쓸 수 있게 지역명을 넣어 짧게 쓴다(예: "제주대학교 카페"). 이때 answer는 "찾아볼게요" 한 문장, picks는 비운다.
 - [검색 결과]가 주어지면 그 결과에 있는 내용만으로 답하고 lookup은 비운다. 장소는 이름과 위치를 2~3곳까지 알려 주고, 결과에 없는 영업시간·메뉴·가격은 지어내지 말고 "출발 전 확인이 필요해요"라고 말한다. 결과가 없으면 찾지 못했다고 솔직히 말한다.
 JSON만 출력한다: {"answer":"...","loc":"지역 id 또는 null","day":0,"picks":[{"name":"장소 이름","why":"이 장소를 고른 이유 한 문장","time":"추천 시간대"}],"lookup":{"kind":"place 또는 web","query":"검색어"}}`;
 
@@ -55,15 +54,6 @@ const gen = async (m, body, raw) => {
   const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ ...body, generationConfig: g }) });
   let j = {}; try { j = await r.json(); } catch (_) {}
   return { r, j };
-};
-// Kakao Local keyword search: real places (name, address, phone, map link)
-const kakao = async q => {
-  if (!KAKAO) return null;
-  const u = 'https://dapi.kakao.com/v2/local/search/keyword.json?size=5&query=' + encodeURIComponent(/제주|서귀포/.test(q) ? q : '제주 ' + q);
-  const r = await fetch(u, { headers: { Authorization: 'KakaoAK ' + KAKAO } });
-  if (!r.ok) { console.error('kakao', r.status, (await r.text()).slice(0, 300)); return null; }
-  const d = (await r.json()).documents || [];
-  return d.map(p => ({ name: p.place_name, cat: (p.category_name || '').split(' > ').slice(-1)[0], addr: p.road_address_name || p.address_name, phone: p.phone || '', url: p.place_url }));
 };
 // Gemini with Google Search grounding: short factual text + source links
 const web = async q => {
@@ -131,20 +121,10 @@ functions.http('agent', async (req, res) => {
       if (lk) {
         const q = lk.query.trim().slice(0, 60);
         let found = '';
-        if (lk.kind === 'place') {
-          const P = await kakao(q);
-          if (P && P.length) {
-            searched = 'kakao';
-            found = P.map((p, i) => `${i + 1}. ${p.name} (${p.cat}) · ${p.addr}${p.phone ? ' · ' + p.phone : ''}`).join('\n');
-            sources = P.slice(0, 3).map(p => ({ title: p.name + ' · 카카오맵', url: p.url }));
-          }
-        }
-        if (!found) {
-          const W = await web(q);
-          if (W && W.text) { searched = 'google'; found = W.text; sources = W.src; }
-        }
-        const how = searched === 'kakao' ? '카카오맵 장소 검색' : searched === 'google' ? '구글 검색' : '검색 결과 없음';
-        body.contents.push({ role: 'model', parts: [{ text: a.text }] }, { role: 'user', parts: [{ text: `[검색 결과] (${how}, 검색어: ${q})\n${found || '검색을 하지 못했음 (검색 기능 한도 또는 설정 문제). 검색하지 못했다고 솔직히 말하고, 카카오맵이나 네이버 지도에서 직접 찾아보라고 안내해라.'}\n\n위 검색 결과만으로 처음 질문에 답해라.` }] });
+        const W = await web(q);
+        if (W && W.text) { searched = 'google'; found = W.text; sources = W.src; }
+        const how = searched ? '구글 검색' : '검색 결과 없음';
+        body.contents.push({ role: 'model', parts: [{ text: a.text }] }, { role: 'user', parts: [{ text: `[검색 결과] (${how}, 검색어: ${q})\n${found || '검색을 하지 못했음 (검색 기능 한도 또는 설정 문제). 검색하지 못했다고 솔직히 말하고, 지도 앱에서 직접 찾아보라고 안내해라.'}\n\n위 검색 결과만으로 처음 질문에 답해라.` }] });
         a = await ask();
       }
     }
