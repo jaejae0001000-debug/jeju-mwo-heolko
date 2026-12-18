@@ -7,7 +7,7 @@ const functions = require('@google-cloud/functions-framework');
 const KEY = (process.env.GEMINI_API_KEY || '').trim();
 const MODEL = process.env.MODEL || '';
 const KAKAO = (process.env.KAKAO_REST_KEY || '').trim();
-const CANDIDATES = KEY ? ['gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'] : ['gemini-3-flash-preview'];
+const CANDIDATES = KEY ? ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'] : ['gemini-3-flash-preview'];
 let good = null; // first model name that answered, reused after that
 const models = () => [...new Set([good, MODEL, ...CANDIDATES].filter(Boolean))];
 const ALLOW = (process.env.ALLOW_ORIGINS || 'https://jaejae0001000-debug.github.io').split(',');
@@ -114,7 +114,7 @@ functions.http('agent', async (req, res) => {
       let r, j, used;
       for (const m of models()) {
         ({ r, j } = await gen(m, body)); used = m;
-        if (![400, 404, 500, 503].includes(r.status)) break; // next model only when this one is missing or busy
+        if (![400, 404, 429, 500, 503].includes(r.status)) break; // next model when this one is missing, busy or out of free quota
       }
       if (!r.ok) { console.error(KEY ? 'aistudio' : 'vertex', used, r.status, JSON.stringify(j).slice(0, 2000)); return { fail: r.status }; }
       good = used;
