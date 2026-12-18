@@ -24,6 +24,15 @@
 
 ## 데모 보기
 
-`docs/날씨배경-데모.html` 또는 `docs/기획서.html`을 내려받아 브라우저로 열면 됩니다.
+| 화면 | 주소 |
+| --- | --- |
+| 앱 (실시간 날씨·물때 + AI Agent) | https://jeju-mwo-heolko.vercel.app/ |
+| 기획서 | https://jeju-mwo-heolko.vercel.app/plan |
+| 중간평가 발표 자료 | https://jeju-mwo-heolko.vercel.app/midterm |
+| 설문 리포트 (AI를 사용한 가상의 응답 50건) | https://jeju-mwo-heolko.vercel.app/report |
 
-데모의 추천 장소, 물때, 운영 시간, 배 시간은 시연용 예시 값입니다. Agent 답변도 실제 AI가 아니라 미리 정해 둔 예시입니다.
+Vercel이 GitHub `main` 브랜치에 푸시할 때마다 `docs` 폴더를 자동으로 다시 배포합니다. 같은 파일은 GitHub Pages(https://jaejae0001000-debug.github.io/jeju-mwo-heolko/docs/날씨배경-데모.html)에서도 열립니다.
+
+- 날씨·물때는 Open-Meteo 실시간 데이터, Agent 답변은 Gemini(중계 서버 `server/`)입니다. 장소 검색은 구글 지도, 행사는 한국관광공사 정보를 씁니다.
+- 운영 시간·요금·배 시간은 예시이거나 "확인 필요"로 안내합니다.
+- 대화와 미션 기록은 회원가입 없이 이 기기의 브라우저에만 저장됩니다.
