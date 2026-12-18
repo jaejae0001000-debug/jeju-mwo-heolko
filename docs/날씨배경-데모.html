@@ -485,11 +485,13 @@ const mstamp=s=>({oreum:'mt',sea:'wave',forest:'tree',clean:'leaf'})[mkind(s)]||
 const mnear=p=>{let b='city',d=1e9;for(const a of MAREA){const t=TOWN[LOCT[a]],e=(t[0]-p[0])**2+((t[1]-p[1])*.84)**2;if(e<d){d=e;b=a}}return b};
 const mtitle=n=>{let i=0;MT.forEach((t,j)=>{if(n>=t[0])i=j});const c=MT[i],nx=MT[i+1];return{t:c[1],next:nx&&nx[1],left:nx?nx[0]-n:0,pct:nx?(n-c[0])/(nx[0]-c[0])*100:100}};
 /* demo starts with two earlier missions so the map is not empty */
-const DONE=[{n:'금능해변',a:'hallim',b:'sea',w:'sun',st:'wave'},{n:'노꼬메오름',a:'aewol',b:'oreum',w:'cloud',st:'mt'}];
+const DONE=(()=>{try{const s=JSON.parse(localStorage.getItem('jejuMissions')||'null');if(Array.isArray(s)&&s.length)return s}catch(_){}return [{n:'금능해변',a:'hallim',b:'sea',w:'sun',st:'wave'},{n:'노꼬메오름',a:'aewol',b:'oreum',w:'cloud',st:'mt'}]})();
+const saveDone=()=>{try{localStorage.setItem('jejuMissions',JSON.stringify(DONE))}catch(_){}};
 const cardHTML=(r,i,R)=>{const d=DONE.find(x=>x.n===r[0]),no=R.no[r[0]],rr=MRAR[k]||1,tm=String(r[1]).split(' · ').pop(),fee=r[3].includes('유료')?'유료':r[3].includes('무료')?'무료':'',st=MST[r[0]];
  return `<div class="glass rec${d?' done':''}" data-n="${esc(r[0])}"><div class="hd"><span class="nm">${no?`<span class="no" aria-label="동선 ${no}번">${no}</span>`:''}${esc(r[0])}</span><span class="tm">${esc(r[1])}</span><button type="button" class="xb" aria-expanded="false" aria-controls="mr${i}" aria-label="${esc(r[0])} 자세히 보기">${mic('down')}</button></div><div class="why">${esc(r[2])}</div>${r[3].length?`<div class="tags">${r[3].map(t=>`<i>${esc(t)}</i>`).join('')}</div>`:''}${r[4]?`<div class="ms"><b>미션</b> ${esc(r[4])}${d?`<span class="rw ok">${mic('check')}완료 · ${esc(MB[d.b].n)} 배지</span>`:`<span class="rw">깨면 · <em class="r${rr}">${MRN[rr]} 배지</em> + 지도 안개 걷기</span>`}</div>`:`<div class="ms ms0">자유 관람 · 미션 없음</div>`}<div class="more" id="mr${i}" inert><div>${st?`<p class="mi">${mic('book')}<span>${esc(st)}</span></p>`:''}<p class="mi">${mic('clock')}<span>${esc(tm)} 추천${fee?' · '+fee:''} · 운영 시간·요금은 예시</span></p><div class="acts"><button type="button" data-a="go">${mic('route')}길찾기</button>${r[4]?(d?`<button type="button" disabled>${mic('check')}완료함</button>`:`<button type="button" class="go" data-a="done">${mic('check')}미션 완료</button>`):''}</div></div></div>${d?'<span class="stp" aria-hidden="true">완료</span>':''}</div>`};
 const mtog=(c,on=!c.classList.contains('open'))=>{el('recs').querySelectorAll('.rec.open').forEach(x=>{if(x!==c){x.classList.remove('open');x.querySelector('.xb').setAttribute('aria-expanded','false');x.querySelector('.more').inert=true}});c.classList.toggle('open',on);c.querySelector('.xb').setAttribute('aria-expanded',on);c.querySelector('.more').inert=!on};
 const mcount=pop=>{const b=el('mbtn');el('mcnt').textContent=DONE.length;b.setAttribute('aria-label',`나의 제주 기록 · 미션 ${DONE.length}개 완료`);if(pop&&!rm){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}};
+mcount(false);
 const MPC={sun:['tg','tg','tg','lf'],cloud:['cl','cl','tg'],rain:['dr'],snow:['sn'],wind:['lf','lf2'],dusk:['pt','pt','tg'],night:['st']};
 const mburst=(x,y)=>{if(rm)return;const L=el('fx'),P=MPC[k]||MPC.sun;for(let j=0;j<26;j++){const i=document.createElement('i');i.className='p-'+P[j%P.length];i.style.left=x+'px';i.style.top=y+'px';L.appendChild(i);
  const a=rnd(-170,-10)*Math.PI/180,s=rnd(70,200),dx=Math.cos(a)*s,dy=Math.sin(a)*s,ro=rnd(-400,400);
@@ -531,7 +533,7 @@ ${T.t!==T0.t?`<div class="lvup">${mic('up')}칭호가 올랐어요 · ${T.t}</di
  el('rwd').setAttribute('aria-labelledby','rwdt');if(!rm)setTimeout(()=>{const c=el('bcard');if(c)c.classList.add('flip')},380)};
 const mdone=c=>{const n=c.dataset.n;if(DONE.some(d=>d.n===n))return;const r=LAST.find(x=>x[0]===n);if(!r)return;
  const town=String(r[1]).split(' · ')[0],p=posOf(n,town)||TOWN[LOCT[loc]]||TOWN['제주시'],a=MAREA.find(x=>LOCT[x]===town)||mnear(p),s=n+' '+r[4],b=mbadge(s,k),newA=!DONE.some(d=>d.a===a),newB=!DONE.some(d=>d.b===b);
- DONE.push({n,a,b,w:k,st:mstamp(s)});recs(LAST);mcount(true);
+ DONE.push({n,a,b,w:k,st:mstamp(s)});saveDone();recs(LAST);mcount(true);
  const nc=[...el('recs').querySelectorAll('.rec')].find(x=>x.dataset.n===n);if(!nc)return;const st=nc.querySelector('.stp'),ret=nc.querySelector('.xb');
  if(!rm){st.classList.add('bang');nc.classList.add('shake');setTimeout(()=>{const q=st.getBoundingClientRect();mburst(q.left+q.width/2,q.top+q.height/2)},140)}
  setTimeout(()=>rwdOpen({n,a,b,newA,newB,ret}),rm?0:900)};
