@@ -7,12 +7,12 @@ R=asia-northeast3
 echo "== project: $P"
 
 echo "== 1/5 enable APIs"
-gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com aiplatform.googleapis.com billingbudgets.googleapis.com --quiet || exit 1
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com aiplatform.googleapis.com billingbudgets.googleapis.com places.googleapis.com --quiet || exit 1
 
 echo "== 2/5 let the server's account call Gemini (Vertex AI user)"
 PN=$(gcloud projects describe "$P" --format='value(projectNumber)')
 SA="${PN}-compute@developer.gserviceaccount.com"
-for ROLE in roles/aiplatform.user roles/run.builder roles/logging.logWriter; do
+for ROLE in roles/aiplatform.user roles/run.builder roles/logging.logWriter roles/serviceusage.serviceUsageConsumer; do
   gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$SA" --role=$ROLE --condition=None --quiet >/dev/null && echo "ok: $ROLE"
 done
 SECRET_FLAG=()
