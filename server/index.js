@@ -144,7 +144,7 @@ functions.http('agent', async (req, res) => {
           if (W && W.text) { searched = 'google'; found = W.text; sources = W.src; }
         }
         const how = searched === 'kakao' ? '카카오맵 장소 검색' : searched === 'google' ? '구글 검색' : '검색 결과 없음';
-        body.contents.push({ role: 'model', parts: [{ text: a.text }] }, { role: 'user', parts: [{ text: `[검색 결과] (${how}, 검색어: ${q})\n${found || '결과 없음'}\n\n위 검색 결과만으로 처음 질문에 답해라.` }] });
+        body.contents.push({ role: 'model', parts: [{ text: a.text }] }, { role: 'user', parts: [{ text: `[검색 결과] (${how}, 검색어: ${q})\n${found || '검색을 하지 못했음 (검색 기능 한도 또는 설정 문제). 검색하지 못했다고 솔직히 말하고, 카카오맵이나 네이버 지도에서 직접 찾아보라고 안내해라.'}\n\n위 검색 결과만으로 처음 질문에 답해라.` }] });
         a = await ask();
       }
     }
