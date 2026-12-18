@@ -12,7 +12,10 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregi
 echo "== 2/5 let the server's account call Gemini (Vertex AI user)"
 PN=$(gcloud projects describe "$P" --format='value(projectNumber)')
 SA="${PN}-compute@developer.gserviceaccount.com"
-gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$SA" --role=roles/aiplatform.user --condition=None --quiet >/dev/null && echo "ok: $SA"
+for ROLE in roles/aiplatform.user roles/run.builder roles/logging.logWriter; do
+  gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$SA" --role=$ROLE --condition=None --quiet >/dev/null && echo "ok: $ROLE"
+done
+sleep 20 # let the new roles reach the build
 
 echo "== 3/5 deploy"
 gcloud run deploy jeju-agent --source . --function agent --base-image nodejs22 \
