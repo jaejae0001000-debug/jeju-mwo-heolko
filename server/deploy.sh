@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Deploy the 오늘 제주 Agent relay to Cloud Run (run in Cloud Shell from the repo's server folder or anywhere).
+set -u
+cd "$(dirname "$0")"
+P=$(gcloud config get-value project 2>/dev/null)
+R=asia-northeast3
+echo "== project: $P"
+
+echo "== 1/5 enable APIs"
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com aiplatform.googleapis.com billingbudgets.googleapis.com --quiet || exit 1
+
+echo "== 2/5 let the server's account call Gemini (Vertex AI user)"
+PN=$(gcloud projects describe "$P" --format='value(projectNumber)')
+SA="${PN}-compute@developer.gserviceaccount.com"
+gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$SA" --role=roles/aiplatform.user --condition=None --quiet >/dev/null && echo "ok: $SA"
+
+echo "== 3/5 deploy"
+gcloud run deploy jeju-agent --source . --function agent --base-image nodejs22 \
+  --region "$R" --allow-unauthenticated --max-instances 2 --memory 256Mi --quiet || exit 1
+URL=$(gcloud run services describe jeju-agent --region "$R" --format='value(status.url)')
+
+echo "== 4/5 budget alert (30,000 KRW, mail at 50% / 90% / 100%)"
+BA=$(gcloud billing projects describe "$P" --format='value(billingAccountName)' | sed 's#billingAccounts/##')
+if [ -n "$BA" ] && ! gcloud billing budgets list --billing-account="$BA" --format='value(displayName)' 2>/dev/null | grep -q '^jeju-agent$'; then
+  gcloud billing budgets create --billing-account="$BA" --display-name=jeju-agent --budget-amount=30000KRW \
+    --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 --threshold-rule=percent=1.0 --quiet >/dev/null && echo "ok: budget" || echo "budget: skipped (set it in Billing > Budgets)"
+else echo "budget: already there or no billing account"; fi
+
+echo "== 5/5 test"
+curl -s -X POST "$URL" -H 'Origin: https://jaejae0001000-debug.github.io' -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"[장소 목록]\n사려니숲길 | 조천 | 숲\n[사용자 질문]\n비 오는데 갈 곳?"}]}' | head -c 600; echo
+echo "RELAY_URL=$URL"
