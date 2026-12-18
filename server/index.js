@@ -25,7 +25,7 @@ const md = async p => {
 let tok = null, tokExp = 0, proj = null;
 const token = async () => {
   if (tok && Date.now() < tokExp) return tok;
-  const j = JSON.parse(await md('instance/service-account/default/token'));
+  const j = JSON.parse(await md('instance/service-accounts/default/token'));
   tok = j.access_token; tokExp = Date.now() + (j.expires_in - 60) * 1000;
   return tok;
 };
