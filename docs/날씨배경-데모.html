@@ -782,6 +782,7 @@ const partTxt=p=>p.code==null?p.n+' 정보 없음':`${p.n}(${p.h0}~${p.h1}시) $
 /* rule plan for tomorrow / the day after (used when the AI isn't there) */
 const dayStep=(id,d)=>{const D=dayData(id,d);if(!D)return['예보: '+DAYN[d]+' 정보 없음'];const pk=D.parts.filter(p=>p.code!=null);
  return[`예보: ${DAYN[d]} ${LOC[id].n} ${wDesc(D.code)} ${D.tmin}~${D.tmax}°, 강수확률 최대 ${D.pp}%`,'시간대: '+pk.map(p=>p.n+' '+wDesc(p.code)+(p.pp>=30?' '+p.pp+'%':'')).join(' · '),'물때: '+(tideDay(id,d).join(', ')||'정보 없음')]};
+const bat=w=>{const c=String(w).trim().slice(-1).charCodeAt(0)-44032;return c>=0&&c<11172?c%28:0};const jo=(w,a,b)=>w+(bat(w)?a:b),joRo=w=>{const t=bat(w);return w+(t&&t!==8?"으로":"로")};
 const planDay=(id,d)=>{const L=LOC[id],D=dayData(id,d);if(!D)return null;
  const pk=D.parts.filter(p=>p.code!=null).map(p=>({p,k:codeK(p.code,p.ws,p.gu)})),dk=codeK(D.code,D.ws,D.gu),out=[],used=new Set();
  const pick=(k,n,tag)=>{const c=WC[k];let got=0;for(const r of L.o)for(const i of PL){if(got>=n)return;if(i[6]!==r||used.has(i[0])||!i[5].includes(c))continue;
@@ -789,7 +790,7 @@ const planDay=(id,d)=>{const L=LOC[id],D=dayData(id,d);if(!D)return null;
  const am=pk.find(x=>x.p.n==='오전'),pm=pk.find(x=>x.p.n==='오후'),mix=am&&pm&&am.k!==pm.k;
  if(mix){pick(am.k,1,'오전');pick(pm.k,2,'오후')}else pick(dk,3);if(out.length<3)pick('cloud',3-out.length);
  const flow=pk.map(x=>x.p.n+' '+wDesc(x.p.code)+(x.p.pp>=30?'('+x.p.pp+'%)':'')).join(' → '),td=tideDay(id,d);
- const a=`${DAYN[d]} ${L.n}은 ${D.tmin}~${D.tmax}°, ${flow}예요. `+(mix?`오전엔 ${out[0]?out[0][0]:'바깥 코스'}, 날씨가 바뀌는 오후엔 ${out.slice(1).map(o=>o[0]).join('·')||'실내'}로 짰어요.`:`그래서 ${out.map(o=>o[0]).join(' → ')} 순서로 짰어요.`)+(td.length?` 물때는 ${td.join(', ')}이에요.`:'');
+ const a=`${DAYN[d]} ${jo(L.n,"은","는")} ${D.tmin}~${D.tmax}°, ${flow}예요. `+(mix?`오전엔 ${out[0]?out[0][0]:'바깥 코스'}, 날씨가 바뀌는 오후엔 ${joRo(out.slice(1).map(o=>o[0]).join("·")||"실내")} 짰어요.`:`그래서 ${out.map(o=>o[0]).join(' → ')} 순서로 짰어요.`)+(td.length?` 물때는 ${jo(td.join(", "),"이에요","예요")}.`:'');
  return{k:dk,list:out,a,st:dayStep(id,d),rs:DAYN[d]+' 플랜 · '+flow}};
 const liveLoad=async()=>{try{const ll=LIDS.map(id=>TOWN[LOCT[id]]);
  const u='https://api.open-meteo.com/v1/forecast?latitude='+ll.map(p=>p[0]).join(',')+'&longitude='+ll.map(p=>p[1]).join(',')+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,precipitation&hourly=precipitation_probability,weather_code,temperature_2m,wind_speed_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,sunset&timezone=Asia%2FSeoul&forecast_days=3&wind_speed_unit=ms';
@@ -896,7 +897,7 @@ const ask=async s=>{s=s.trim();if(!s||busy)return;if(/내 기록|기록 보|배�
 const f=findLoc(s);if(f)setLoc(f,false);
 if(AI&&await askAI(s)){busy=false;return}
 const it=intent(s);const LW=liveOn&&LV.w&&LV.w[loc];
-if(LW){it.w=liveK(loc)||k;it.st=liveSt();if(!it.r)it.a=LOC[loc].n+'은 지금 '+wDesc(LW.code)+' '+LW.t+'°, 바람 초속 '+Math.round(LW.ws)+'m, 앞으로 6시간 강수확률 '+LW.pp+'%예요. 이 날씨에 맞는 곳을 추천 카드에 띄워 둘게요.'}
+if(LW){it.w=liveK(loc)||k;it.st=liveSt();if(!it.r)it.a=jo(LOC[loc].n,'은','는')+' 지금 '+wDesc(LW.code)+' '+LW.t+'°, 바람 초속 '+Math.round(LW.ws)+'m, 앞으로 6시간 강수확률 '+LW.pp+'%예요. 이 날씨에 맞는 곳을 추천 카드에 띄워 둘게요.'}
 const DQ=dayOf(s),PD=DQ&&liveOn?planDay(loc,DQ):null;if(PD){it.st=PD.st;it.a=PD.a;it.r=PD.list;it.rs=PD.rs}
 const box=say('a','데이터를 골라 확인하고 있어요'),ul=document.createElement('ul');ul.className='ap-st';
 it.st.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.appendChild(ul);lg.scrollTop=lg.scrollHeight;
