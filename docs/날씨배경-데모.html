@@ -356,7 +356,7 @@ body.chat main{opacity:0;visibility:hidden}
   <button type="button" id="w-night" data-w="night" aria-pressed="false">밤</button>
   <button type="button" id="w-auto" data-w="auto" aria-pressed="false">자동</button>
  </div>
- <div class="note">날씨·바람·강수확률·물때(해수면 예측)는 Open-Meteo 실시간 값이고, 일몰은 오늘 날짜로 계산합니다. Agent 답은 Claude가 이 데이터로 만들고, 운영 시간·요금·배 시간은 예시입니다.</div>
+ <div class="note">날씨·바람·강수확률·물때(해수면 예측)는 Open-Meteo 실시간 값이고, 일몰은 오늘 날짜로 계산합니다. Agent 답은 AI(Gemini, Claude 앱 안에서는 Claude)가 이 데이터로 만들고, 운영 시간·요금·배 시간은 예시입니다.</div>
 </div></main>
 <button type="button" class="glass agent" id="agent" aria-label="Agent에게 물어보기. 끌어서 옮길 수 있고, Alt와 방향키로도 옮길 수 있습니다"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg></button>
 <div class="msb" id="msb"></div>
@@ -813,11 +813,19 @@ const liveFill=()=>{const w=LV.w&&LV.w[loc],l2=el('c2').previousElementSibling,d
  const t=new Date(LV.at);dm.textContent='실시간 · '+hm(t.getHours()+t.getMinutes()/60)+' 기준 날씨·물때 (Open-Meteo) · 다른 날씨는 미리보기'};
 /* real AI: Claude via the artifact runtime (no API key in the page). Off where the runtime isn't there (GitHub Pages) -> rule answers on live data */
 let AI=null;try{if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{AI=s||null}).catch(()=>{})}catch(_){}
+/* relay: Gemini via our Cloud Run server (no key in the page). Used where the Claude runtime isn't there, like GitHub Pages */
+const RELAY='https://jeju-agent-698992752742.asia-northeast3.run.app';
+const aiName=()=>AI?'Claude':'Gemini';
+const aiCall=async(msgs,data)=>{if(AI)return AI.json(msgs);
+ const r=await fetch(RELAY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[...HIST,{role:'user',content:data}]})});
+ if(r.status===429)throw{code:'rate_limited'};if(!r.ok)throw{code:'upstream'};const j=await r.json();
+ const t=String(j.text||'').replace(/^```(?:json)?\s*|\s*```$/g,'');try{return JSON.parse(t)}catch(_){const m=t.match(/\{[\s\S]*\}/);if(m)return JSON.parse(m[0]);throw{code:'bad_json'}}};
 const HIST=[];
 const SYS=`너는 "오늘 제주 뭐 헐코?" 앱의 제주 여행 Agent다. 여행객이 지금 날씨·물때·제철에 맞는 자연 경험을 고르도록 돕는다.
 규칙:
 - 아래 실시간 데이터만 근거로 판단한다. 데이터에 없는 운영 시간·요금·배 시간·통제 여부는 지어내지 말고 "출발 전 확인이 필요해요"라고 말한다.
 - 장소는 반드시 [장소 목록]에 있는 이름을 글자 그대로 써서 최대 3곳 고른다. 비·강풍·눈이면 해안과 오름을 빼고 숲·실내를 고르고, 강수확률이 높은 지역이면 날씨가 나은 다른 지역을 제안한다.
+- 추천에 꼭 필요한 조건(누구와 가는지, 몇 시까지 있을 수 있는지 등)을 몰라서 답이 크게 달라질 때만, picks는 비우고 answer로 짧게 한 가지를 되묻는다. 이미 대화에서 들은 조건은 다시 묻지 않는다.
 - 사용자가 특정 지역을 말했거나 다른 지역으로 옮기는 게 낫다면 그 지역 id를 loc에 넣고, 아니면 null.
 - answer는 한국어 존댓말 2~3문장. 왜 그렇게 골랐는지 날씨·바람·강수확률·물때 숫자를 하나 이상 넣는다.
 - 질문이 내일·모레에 관한 것이면 그날 예보의 시간대(오전·오후·저녁)로 일정을 짠다. 비·강풍 시간대엔 숲·실내, 맑은 시간대엔 오름·해안, 물때가 간조인 시간엔 해안 명소를 넣는다. picks마다 time(예: "오전 9~11시")을 넣고 day에 1(내일) 또는 2(모레)를 넣는다. 오늘이면 day는 0.
@@ -880,9 +888,9 @@ const goBtn=d=>{const b=document.createElement('button');b.type='button';b.class
 const liveSt=()=>{const w=LV.w&&LV.w[loc],td=tideTxt(loc);return[w?`날씨: ${LOC[loc].n} ${wDesc(w.code)} ${w.t}°, 바람 ${Math.round(w.ws)}m/s, 6시간 강수확률 ${w.pp}%`:'날씨: 실시간 데이터 없음','물때: '+(td?td.txt+' (해수면 예측)':'정보 없음'),'일몰: '+hm(SS)]};
 const askAI=async s=>{const box=say('a','실시간 데이터를 확인하고 있어요'),ul=document.createElement('ul');ul.className='ap-st';
  const dq=dayOf(s);
- [...(dq?dayStep(loc,dq):liveSt()).slice(0,2),dq?'Claude가 '+DAYN[dq]+' 예보로 '+PL.length+'곳 중에서 일정을 짜는 중':'Claude가 지금 갈 수 있는 '+PL.filter(isOpen).length+'곳 중에서 고르는 중'].forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.appendChild(ul);lg.scrollTop=lg.scrollHeight;
+ [...(dq?dayStep(loc,dq):liveSt()).slice(0,2),dq?aiName()+'가 '+DAYN[dq]+' 예보로 '+PL.length+'곳 중에서 일정을 짜는 중':aiName()+'가 지금 갈 수 있는 '+PL.filter(isOpen).length+'곳 중에서 고르는 중'].forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.appendChild(ul);lg.scrollTop=lg.scrollHeight;
  await wait(250);ul.children[0].classList.add('ok');await wait(250);ul.children[1].classList.add('ok');
- let r;try{r=await AI.json([...HIST,{role:'user',content:SYS+'\n\n'+ctxData(dq)+'\n\n[사용자 질문]\n'+s}])}
+ const DATA=ctxData(dq)+'\n\n[사용자 질문]\n'+s;let r;try{r=await aiCall([...HIST,{role:'user',content:SYS+'\n\n'+DATA}],DATA)}
  catch(e){const c=e&&e.code;ul.children[2].textContent=c==='rate_limited'?'요청이 많아요 · 잠시 뒤에 다시 물어봐 주세요':c==='not_granted'?'AI 사용이 허용되지 않아 기본 추천으로 답할게요':'AI 답을 받지 못해 기본 추천으로 답할게요';if(c==='not_granted')AI=null;return c==='rate_limited'}
  ul.children[2].classList.add('ok');
  const ans=r&&typeof r.answer==='string'&&r.answer.trim()?r.answer.trim():'답을 정리하지 못했어요. 다시 물어봐 주세요.';
@@ -895,7 +903,7 @@ const askAI=async s=>{const box=say('a','실시간 데이터를 확인하고 있
  const a=say('a',ans);if(picks.length)goBtn(a);return true};
 const ask=async s=>{s=s.trim();if(!s||busy)return;if(/내 기록|기록 보|배지|도장|칭호/.test(s)){qi.value='';say('u',s);say('a','나의 제주 기록을 열게요.');setTimeout(()=>{close();recOpen()},rm?0:600);return}busy=true;qi.value='';say('u',s);
 const f=findLoc(s);if(f)setLoc(f,false);
-if(AI&&await askAI(s)){busy=false;return}
+if((AI||RELAY)&&await askAI(s)){busy=false;return}
 const it=intent(s);const LW=liveOn&&LV.w&&LV.w[loc];
 if(LW){it.w=liveK(loc)||k;it.st=liveSt();if(!it.r)it.a=jo(LOC[loc].n,'은','는')+' 지금 '+wDesc(LW.code)+' '+LW.t+'°, 바람 초속 '+Math.round(LW.ws)+'m, 앞으로 6시간 강수확률 '+LW.pp+'%예요. 이 날씨에 맞는 곳을 추천 카드에 띄워 둘게요.'}
 const DQ=dayOf(s),PD=DQ&&liveOn?planDay(loc,DQ):null;if(PD){it.st=PD.st;it.a=PD.a;it.r=PD.list;it.rs=PD.rs}
