@@ -11,7 +11,7 @@ const MODEL = process.env.MODEL || '';
 const CANDIDATES = KEY ? ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'] : ['gemini-3-flash-preview'];
 let good = null; // first model name that answered, reused after that
 const models = () => [...new Set([good, MODEL, ...CANDIDATES].filter(Boolean))];
-const ALLOW = (process.env.ALLOW_ORIGINS || 'https://jaejae0001000-debug.github.io').split(',');
+const ALLOW = (process.env.ALLOW_ORIGINS || 'https://jaejae0001000-debug.github.io,https://jeju-mwo-heolko.vercel.app').split(',');
 const PER_MIN = +(process.env.PER_MIN || 10); // requests per minute per visitor (per instance)
 
 const SYS = `너는 "오늘 제주 뭐 헐코?" 앱의 제주 여행 Agent다. 여행객이 지금 날씨·물때·제철에 맞는 자연 경험을 고르도록 돕는다.

@@ -390,7 +390,7 @@ body.chat main{opacity:0;visibility:hidden}
 <div class="fx" id="fx" aria-hidden="true"></div>
 <div class="ap" id="ap" role="dialog" aria-label="Agent에게 물어보기" aria-hidden="true" inert>
  <div class="ap-h"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>오늘 제주 Agent<button type="button" class="ap-x ap-r" id="apr" aria-label="대화 새로 시작" title="대화 새로 시작"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button><button type="button" class="ap-x" id="apx" aria-label="닫기">×</button></div>
- <div class="ap-note" id="apnote" hidden>미리보기라 실시간 날씨·장소 검색이 꺼져 있어요. <a href="https://jaejae0001000-debug.github.io/jeju-mwo-heolko/docs/%EB%82%A0%EC%94%A8%EB%B0%B0%EA%B2%BD-%EB%8D%B0%EB%AA%A8.html" target="_blank" rel="noopener">전체 기능으로 열기</a></div>
+ <div class="ap-note" id="apnote" hidden>미리보기라 실시간 날씨·장소 검색이 꺼져 있어요. <a href="https://jeju-mwo-heolko.vercel.app/" target="_blank" rel="noopener">전체 기능으로 열기</a></div>
  <div class="ap-log" id="aplog" aria-live="polite"></div>
  <div class="ap-c" id="apc"><button type="button">내일 플랜 짜 줘</button><button type="button">오후에 비 온대</button><button type="button">바다 보고 싶어</button><button type="button">아이랑 갈 만한 곳</button><button type="button">지금 뭐 하지?</button></div>
  <form id="apf"><input id="apq" type="text" placeholder="지금 어디, 누구랑, 몇 시간 남았어?" aria-label="Agent에게 질문" autocomplete="off"><button type="submit">보내기</button></form>
@@ -830,7 +830,7 @@ const liveFill=()=>{const w=LV.w&&LV.w[loc],l2=el('c2').previousElementSibling,d
 /* real AI: Claude via the artifact runtime (no API key in the page). Off where the runtime isn't there (GitHub Pages) -> rule answers on live data */
 let AI=null;try{if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{AI=s||null}).catch(()=>{})}catch(_){}
 /* outside the GitHub Pages copy (e.g. the Claude artifact) the page can't reach live data or the relay: point to the full version */
-if(!/\.github\.io$/.test(location.hostname)){const n=document.getElementById('apnote');if(n)n.hidden=false}
+if(!/\.github\.io$|^jeju-mwo-heolko\.vercel\.app$/.test(location.hostname)){const n=document.getElementById('apnote');if(n)n.hidden=false}
 /* relay: Gemini via our Cloud Run server (no key in the page). Used where the Claude runtime isn't there, like GitHub Pages */
 const RELAY='https://jeju-agent-698992752742.asia-northeast3.run.app';
 const aiName=()=>AI?'Claude':'Gemini';
