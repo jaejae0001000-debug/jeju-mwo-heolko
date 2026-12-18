@@ -376,7 +376,7 @@ body.chat main{opacity:0;visibility:hidden}
 <div class="ap" id="ap" role="dialog" aria-label="Agent에게 물어보기" aria-hidden="true" inert>
  <div class="ap-h"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>오늘 제주 Agent<button type="button" class="ap-x" id="apx" aria-label="닫기">×</button></div>
  <div class="ap-log" id="aplog" aria-live="polite"></div>
- <div class="ap-c" id="apc"><button type="button">오후에 비 온대</button><button type="button">바다 보고 싶어</button><button type="button">아이랑 갈 만한 곳</button><button type="button">지금 뭐 하지?</button></div>
+ <div class="ap-c" id="apc"><button type="button">내일 플랜 짜 줘</button><button type="button">오후에 비 온대</button><button type="button">바다 보고 싶어</button><button type="button">아이랑 갈 만한 곳</button><button type="button">지금 뭐 하지?</button></div>
  <form id="apf"><input id="apq" type="text" placeholder="지금 어디, 누구랑, 몇 시간 남았어?" aria-label="Agent에게 질문" autocomplete="off"><button type="submit">보내기</button></form>
 </div>
 <script>
@@ -770,13 +770,37 @@ const tideIdx=id=>{const p=TOWN[LOCT[id]]||TOWN['제주시'];let bi=0;TIDEP.forE
 const tideTxt=id=>{if(!LV.t)return null;const y=LV.t[tideIdx(id)];if(!y)return null;const d=new Date(),h0=d.getHours()+d.getMinutes()/60;
  for(let i=1;i<y.length-1;i++){const a=y[i-1],b=y[i],c=y[i+1];if(a==null||b==null||c==null)continue;const hi=b>a&&b>=c,lo=b<a&&b<=c;if(!hi&&!lo)continue;
   const den=a-2*b+c,t=i+(den?(a-c)/(2*den):0);if(t<h0)continue;return{t,hi,txt:(t>=24?'내일 ':'')+fmt(t%24)+' '+(hi?'만조':'간조')}}return null};
+/* 3-day forecast helpers: day 0 today, 1 tomorrow, 2 the day after */
+const PARTS=[['오전',8,12],['오후',12,17],['저녁',17,21]],DAYN=['오늘','내일','모레'];
+const codeK=(c,ws,gu)=>c==null?'cloud':((c>=71&&c<=77)||c===85||c===86)?'snow':((c>=51&&c<=67)||(c>=80&&c<=82)||c>=95)?'rain':(ws>=14||gu>=20)?'wind':c<=1?'sun':'cloud';
+const dayOf=s=>/모레|내일\s*모레/.test(s)?2:/내일|tomorrow/i.test(s)?1:0;
+const dayData=(id,d)=>{const w=LV.w&&LV.w[id];return w&&w.days&&w.days[d]};
+const tideDay=(id,d)=>{if(!LV.t)return[];const y=LV.t[tideIdx(id)];if(!y)return[];const out=[];
+ for(let i=Math.max(1,d*24);i<Math.min(y.length-1,d*24+24);i++){const a=y[i-1],b=y[i],c=y[i+1];if(a==null||b==null||c==null)continue;const hi=b>a&&b>=c,lo=b<a&&b<=c;if(!hi&&!lo)continue;
+  const den=a-2*b+c,t=i+(den?(a-c)/(2*den):0);if(t>=d*24&&t<d*24+24)out.push(fmt(t-d*24)+' '+(hi?'만조':'간조'))}return out};
+const partTxt=p=>p.code==null?p.n+' 정보 없음':`${p.n}(${p.h0}~${p.h1}시) ${wDesc(p.code)} ${p.t}°, 강수확률 ${p.pp}%, 바람 최대 ${Math.round(p.ws)}m/s`;
+/* rule plan for tomorrow / the day after (used when the AI isn't there) */
+const dayStep=(id,d)=>{const D=dayData(id,d);if(!D)return['예보: '+DAYN[d]+' 정보 없음'];const pk=D.parts.filter(p=>p.code!=null);
+ return[`예보: ${DAYN[d]} ${LOC[id].n} ${wDesc(D.code)} ${D.tmin}~${D.tmax}°, 강수확률 최대 ${D.pp}%`,'시간대: '+pk.map(p=>p.n+' '+wDesc(p.code)+(p.pp>=30?' '+p.pp+'%':'')).join(' · '),'물때: '+(tideDay(id,d).join(', ')||'정보 없음')]};
+const planDay=(id,d)=>{const L=LOC[id],D=dayData(id,d);if(!D)return null;
+ const pk=D.parts.filter(p=>p.code!=null).map(p=>({p,k:codeK(p.code,p.ws,p.gu)})),dk=codeK(D.code,D.ws,D.gu),out=[],used=new Set();
+ const pick=(k,n,tag)=>{const c=WC[k];let got=0;for(const r of L.o)for(const i of PL){if(got>=n)return;if(i[6]!==r||used.has(i[0])||!i[5].includes(c))continue;
+  used.add(i[0]);out.push([i[0],i[1]+' · '+DAYN[d]+' '+(tag||fmt(tv(i[7][0]))+'~'+fmt(tv(i[7][1]))),i[2],i[3],i[4]]);got++}};
+ const am=pk.find(x=>x.p.n==='오전'),pm=pk.find(x=>x.p.n==='오후'),mix=am&&pm&&am.k!==pm.k;
+ if(mix){pick(am.k,1,'오전');pick(pm.k,2,'오후')}else pick(dk,3);if(out.length<3)pick('cloud',3-out.length);
+ const flow=pk.map(x=>x.p.n+' '+wDesc(x.p.code)+(x.p.pp>=30?'('+x.p.pp+'%)':'')).join(' → '),td=tideDay(id,d);
+ const a=`${DAYN[d]} ${L.n}은 ${D.tmin}~${D.tmax}°, ${flow}예요. `+(mix?`오전엔 ${out[0]?out[0][0]:'바깥 코스'}, 날씨가 바뀌는 오후엔 ${out.slice(1).map(o=>o[0]).join('·')||'실내'}로 짰어요.`:`그래서 ${out.map(o=>o[0]).join(' → ')} 순서로 짰어요.`)+(td.length?` 물때는 ${td.join(', ')}이에요.`:'');
+ return{k:dk,list:out,a,st:dayStep(id,d),rs:DAYN[d]+' 플랜 · '+flow}};
 const liveLoad=async()=>{try{const ll=LIDS.map(id=>TOWN[LOCT[id]]);
- const u='https://api.open-meteo.com/v1/forecast?latitude='+ll.map(p=>p[0]).join(',')+'&longitude='+ll.map(p=>p[1]).join(',')+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,precipitation&hourly=precipitation_probability&timezone=Asia%2FSeoul&forecast_days=1&wind_speed_unit=ms';
- const m='https://marine-api.open-meteo.com/v1/marine?latitude='+TIDEP.map(p=>p[0]).join(',')+'&longitude='+TIDEP.map(p=>p[1]).join(',')+'&hourly=sea_level_height_msl,wave_height&timezone=Asia%2FSeoul&forecast_days=2';
+ const u='https://api.open-meteo.com/v1/forecast?latitude='+ll.map(p=>p[0]).join(',')+'&longitude='+ll.map(p=>p[1]).join(',')+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,precipitation&hourly=precipitation_probability,weather_code,temperature_2m,wind_speed_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,sunset&timezone=Asia%2FSeoul&forecast_days=3&wind_speed_unit=ms';
+ const m='https://marine-api.open-meteo.com/v1/marine?latitude='+TIDEP.map(p=>p[0]).join(',')+'&longitude='+TIDEP.map(p=>p[1]).join(',')+'&hourly=sea_level_height_msl,wave_height&timezone=Asia%2FSeoul&forecast_days=4';
  const[a,b]=await Promise.all([fetch(u).then(r=>r.ok?r.json():Promise.reject(r.status)),fetch(m).then(r=>r.ok?r.json():null).catch(()=>null)]);
  const A=Array.isArray(a)?a:[a],H=new Date().getHours(),w={};
- A.forEach((x,i)=>{const c=x.current,pp=((x.hourly&&x.hourly.precipitation_probability)||[]).slice(H,H+6).filter(v=>v!=null);
-  w[LIDS[i]]={t:Math.round(c.temperature_2m),fl:Math.round(c.apparent_temperature),code:c.weather_code,ws:c.wind_speed_10m,gu:c.wind_gusts_10m,pr:c.precipitation,pp:pp.length?Math.max(...pp):0}});
+ A.forEach((x,i)=>{const c=x.current,h=x.hourly||{},dy=x.daily||{},pp=(h.precipitation_probability||[]).slice(H,H+6).filter(v=>v!=null);
+  w[LIDS[i]]={t:Math.round(c.temperature_2m),fl:Math.round(c.apparent_temperature),code:c.weather_code,ws:c.wind_speed_10m,gu:c.wind_gusts_10m,pr:c.precipitation,pp:pp.length?Math.max(...pp):0,
+   days:[0,1,2].map(d=>({code:(dy.weather_code||[])[d],tmax:Math.round((dy.temperature_2m_max||[])[d]),tmin:Math.round((dy.temperature_2m_min||[])[d]),pp:(dy.precipitation_probability_max||[])[d]||0,ws:(dy.wind_speed_10m_max||[])[d]||0,gu:(dy.wind_gusts_10m_max||[])[d]||0,ss:String((dy.sunset||[])[d]||'').slice(11,16),
+    parts:PARTS.map(([pn,h0,h1])=>{const r=[];for(let j=d*24+h0;j<d*24+h1;j++)r.push(j);const g=key=>r.map(j=>(h[key]||[])[j]).filter(v=>v!=null);const cs=g('weather_code'),ts=g('temperature_2m'),ps=g('precipitation_probability'),ws=g('wind_speed_10m'),gs=g('wind_gusts_10m');
+     return{n:pn,h0,h1,code:cs.length?Math.max(...cs):null,t:ts.length?Math.round(ts.reduce((s,v)=>s+v,0)/ts.length):null,pp:ps.length?Math.max(...ps):0,ws:ws.length?Math.max(...ws):0,gu:gs.length?Math.max(...gs):0}})}))}});
  LV.w=w;if(b){const B=Array.isArray(b)?b:[b];LV.t=B.map(x=>x.hourly&&x.hourly.sea_level_height_msl);LV.wv=B.map(x=>{const v=x.hourly&&x.hourly.wave_height;return v?v[H]:null})}
  LV.at=Date.now();if(liveOn)set(liveK(loc)||k,true)}
  catch(e){if(liveOn){liveOn=false;set(k,true)}el('msg').textContent='실시간 날씨를 불러오지 못해 예시 화면을 보여 드려요'}};
@@ -795,19 +819,29 @@ const SYS=`너는 "오늘 제주 뭐 헐코?" 앱의 제주 여행 Agent다. 여
 - 장소는 반드시 [장소 목록]에 있는 이름을 글자 그대로 써서 최대 3곳 고른다. 비·강풍·눈이면 해안과 오름을 빼고 숲·실내를 고르고, 강수확률이 높은 지역이면 날씨가 나은 다른 지역을 제안한다.
 - 사용자가 특정 지역을 말했거나 다른 지역으로 옮기는 게 낫다면 그 지역 id를 loc에 넣고, 아니면 null.
 - answer는 한국어 존댓말 2~3문장. 왜 그렇게 골랐는지 날씨·바람·강수확률·물때 숫자를 하나 이상 넣는다.
+- 질문이 내일·모레에 관한 것이면 그날 예보의 시간대(오전·오후·저녁)로 일정을 짠다. 비·강풍 시간대엔 숲·실내, 맑은 시간대엔 오름·해안, 물때가 간조인 시간엔 해안 명소를 넣는다. picks마다 time(예: "오전 9~11시")을 넣고 day에 1(내일) 또는 2(모레)를 넣는다. 오늘이면 day는 0.
 - 장소 추천이 필요 없는 질문이면 picks는 빈 배열로 둔다. 제주 여행과 상관없는 요청은 정중히 앱의 역할을 안내한다.
-JSON만 출력한다: {"answer":"...","loc":"지역 id 또는 null","picks":[{"name":"장소 이름","why":"이 장소를 고른 이유 한 문장"}]}`;
-const ctxData=()=>{const L=LOC[loc],w=LV.w||{},td=tideTxt(loc);
+JSON만 출력한다: {"answer":"...","loc":"지역 id 또는 null","day":0,"picks":[{"name":"장소 이름","why":"이 장소를 고른 이유 한 문장","time":"추천 시간대"}]}`;
+const fcData=dd=>{const L=LOC[loc];if(!dd)return`[내일·모레 요약 · ${L.n}] `+[1,2].map(d=>{const D=dayData(loc,d);return D?`${DAYN[d]} ${wDesc(D.code)} ${D.tmin}~${D.tmax}° 강수확률 ${D.pp}%`:''}).filter(Boolean).join(' / ');
+ const D=dayData(loc,dd);if(!D)return`[${DAYN[dd]} 예보] 없음`;
+ return`[${DAYN[dd]} 예보 · ${L.n}]
+하루: ${wDesc(D.code)} ${D.tmin}~${D.tmax}°, 강수확률 최대 ${D.pp}%, 바람 최대 ${Math.round(D.ws)}m/s 돌풍 ${Math.round(D.gu)}m/s, 일몰 ${D.ss}
+${D.parts.map(partTxt).join('\n')}
+물때: ${tideDay(loc,dd).join(', ')||'정보 없음'}
+[${DAYN[dd]} 지역별 예보]
+${LIDS.map(id=>{const x=dayData(id,dd);return x?`${id}(${LOC[id].n}): ${wDesc(x.code)} ${x.tmin}~${x.tmax}°, 강수확률 ${x.pp}%, 바람 ${Math.round(x.ws)}m/s`:''}).filter(Boolean).join('\n')}`};
+const ctxData=(dd=0)=>{const L=LOC[loc],w=LV.w||{},td=tideTxt(loc);
  const ar=LIDS.map(id=>{const x=w[id];return x?`${id}(${LOC[id].n}): ${wDesc(x.code)} ${x.t}°(체감 ${x.fl}°), 바람 ${x.ws.toFixed(1)}m/s 돌풍 ${x.gu.toFixed(1)}m/s, 앞으로 6시간 강수확률 최대 ${x.pp}%`:`${id}(${LOC[id].n}): 실시간 데이터 없음`}).join('\n');
- const pl=PL.filter(isOpen).map(i=>`${i[0]} | ${i[1]} | 권역 ${i[6]} | 어울리는 날씨 ${i[5]} | ${i[3].join('/')} | ${i[4]?'미션: '+i[4]:'자유 관람'} | 추천 시간 ${lab(i)[1].split(' · ').pop()}`).join('\n');
+ const pl=(dd?PL:PL.filter(isOpen)).map(i=>`${i[0]} | ${i[1]} | 권역 ${i[6]} | 어울리는 날씨 ${i[5]} | ${i[3].join('/')} | ${i[4]?'미션: '+i[4]:'자유 관람'} | ${dd?'가능 시간 '+fmt(tv(i[7][0]))+'~'+fmt(tv(i[7][1])):'추천 시간 '+lab(i)[1].split(' · ').pop()}`).join('\n');
  const wv=LV.wv&&LV.wv[tideIdx(loc)];
  return `지금: ${new Date().toLocaleDateString('ko-KR')} ${hm(now)}, 12월 제철: 방어·감귤·동백
 사용자 위치: ${loc}(${L.n}), 가까운 권역 순서 ${L.o.join('>')}${GEO?' (실제 현재 위치)':''}
 일몰: ${hm(SS)} / 물때(${L.n} 근처 해수면 예측): ${td?td.txt:'정보 없음'}${wv!=null?' / 파고 '+wv.toFixed(1)+'m':''}
 [지역별 실시간 날씨 · Open-Meteo]
 ${ar}
+${fcData(dd)}
 권역 코드: N제주시 W서부 SW남서 S남부 SE남동 E동부 M중산간 U우도 CH추자 X어디서나 / 날씨 코드: S맑음 C구름 R비 N눈 W강풍 D노을 T밤
-[장소 목록 · 이름 | 지역 | 권역 | 어울리는 날씨 | 태그 | 미션 | 추천 시간]
+[장소 목록 · 이름 | 지역 | 권역 | 어울리는 날씨 | 태그 | 미션 | ${dd?'가능 시간':'추천 시간'}]
 ${pl}`};
 const SAFE={wind:'강풍주의보 · 한라산 입산 통제 가능, 해안 산책로는 뺐어요',snow:'대설 · 1100도로 통제 가능, 출발 전 도로부터 확인해요'};
 const safeDraw=n=>{const s=el('safe'),t=SAFE[n];s.hidden=!t;if(t)el('safet').textContent=t};
@@ -844,23 +878,26 @@ return{w:k,st:['날씨: 지역별 날씨 비교','물때: 오늘 간조·만조 
 const goBtn=d=>{const b=document.createElement('button');b.type='button';b.className='ap-go';b.textContent='추천 카드 보기';b.addEventListener('click',()=>{close();el('rh').scrollIntoView({block:'start',behavior:rm?'auto':'smooth'})});d.appendChild(b);lg.scrollTop=lg.scrollHeight};
 const liveSt=()=>{const w=LV.w&&LV.w[loc],td=tideTxt(loc);return[w?`날씨: ${LOC[loc].n} ${wDesc(w.code)} ${w.t}°, 바람 ${Math.round(w.ws)}m/s, 6시간 강수확률 ${w.pp}%`:'날씨: 실시간 데이터 없음','물때: '+(td?td.txt+' (해수면 예측)':'정보 없음'),'일몰: '+hm(SS)]};
 const askAI=async s=>{const box=say('a','실시간 데이터를 확인하고 있어요'),ul=document.createElement('ul');ul.className='ap-st';
- [...liveSt().slice(0,2),'Claude가 지금 갈 수 있는 '+PL.filter(isOpen).length+'곳 중에서 고르는 중'].forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.appendChild(ul);lg.scrollTop=lg.scrollHeight;
+ const dq=dayOf(s);
+ [...(dq?dayStep(loc,dq):liveSt()).slice(0,2),dq?'Claude가 '+DAYN[dq]+' 예보로 '+PL.length+'곳 중에서 일정을 짜는 중':'Claude가 지금 갈 수 있는 '+PL.filter(isOpen).length+'곳 중에서 고르는 중'].forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.appendChild(ul);lg.scrollTop=lg.scrollHeight;
  await wait(250);ul.children[0].classList.add('ok');await wait(250);ul.children[1].classList.add('ok');
- let r;try{r=await AI.json([...HIST,{role:'user',content:SYS+'\n\n'+ctxData()+'\n\n[사용자 질문]\n'+s}])}
+ let r;try{r=await AI.json([...HIST,{role:'user',content:SYS+'\n\n'+ctxData(dq)+'\n\n[사용자 질문]\n'+s}])}
  catch(e){const c=e&&e.code;ul.children[2].textContent=c==='rate_limited'?'요청이 많아요 · 잠시 뒤에 다시 물어봐 주세요':c==='not_granted'?'AI 사용이 허용되지 않아 기본 추천으로 답할게요':'AI 답을 받지 못해 기본 추천으로 답할게요';if(c==='not_granted')AI=null;return c==='rate_limited'}
  ul.children[2].classList.add('ok');
  const ans=r&&typeof r.answer==='string'&&r.answer.trim()?r.answer.trim():'답을 정리하지 못했어요. 다시 물어봐 주세요.';
  HIST.push({role:'user',content:s},{role:'assistant',content:ans});while(HIST.length>8)HIST.shift();
  if(r&&typeof r.loc==='string'&&LOC[r.loc]&&r.loc!==loc)setLoc(r.loc,false);
  if(auto){clearInterval(auto);auto=null}
- const picks=(r&&Array.isArray(r.picks)?r.picks:[]).map(p=>{const i=p&&PL.find(x=>x[0]===p.name);if(!i)return null;const o=lab(i);if(p.why)o[2]=String(p.why);return o}).filter(Boolean).slice(0,3);
- set(liveOn&&LV.w?liveK(loc)||k:k,true);if(picks.length){recs(picks);el('rs').textContent='Agent가 실시간 날씨로 골랐어요'}
+ const dd=r&&[0,1,2].includes(r.day)?r.day:dq;
+ const picks=(r&&Array.isArray(r.picks)?r.picks:[]).map(p=>{const i=p&&PL.find(x=>x[0]===p.name);if(!i)return null;const o=dd?[i[0],i[1]+' · '+DAYN[dd]+(p.time?' '+String(p.time):''),i[2],i[3],i[4]]:lab(i);if(p.why)o[2]=String(p.why);return o}).filter(Boolean).slice(0,3);
+ set(liveOn&&LV.w?liveK(loc)||k:k,true);if(picks.length){recs(picks);el('rs').textContent=dd?DAYN[dd]+' 플랜 · Agent가 예보로 짰어요':'Agent가 실시간 날씨로 골랐어요'}
  const a=say('a',ans);if(picks.length)goBtn(a);return true};
 const ask=async s=>{s=s.trim();if(!s||busy)return;if(/내 기록|기록 보|배지|도장|칭호/.test(s)){qi.value='';say('u',s);say('a','나의 제주 기록을 열게요.');setTimeout(()=>{close();recOpen()},rm?0:600);return}busy=true;qi.value='';say('u',s);
 const f=findLoc(s);if(f)setLoc(f,false);
 if(AI&&await askAI(s)){busy=false;return}
 const it=intent(s);const LW=liveOn&&LV.w&&LV.w[loc];
 if(LW){it.w=liveK(loc)||k;it.st=liveSt();if(!it.r)it.a=LOC[loc].n+'은 지금 '+wDesc(LW.code)+' '+LW.t+'°, 바람 초속 '+Math.round(LW.ws)+'m, 앞으로 6시간 강수확률 '+LW.pp+'%예요. 이 날씨에 맞는 곳을 추천 카드에 띄워 둘게요.'}
+const DQ=dayOf(s),PD=DQ&&liveOn?planDay(loc,DQ):null;if(PD){it.st=PD.st;it.a=PD.a;it.r=PD.list;it.rs=PD.rs}
 const box=say('a','데이터를 골라 확인하고 있어요'),ul=document.createElement('ul');ul.className='ap-st';
 it.st.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.appendChild(ul);lg.scrollTop=lg.scrollHeight;
 for(const li of ul.children){await wait(650);li.classList.add('ok')}
