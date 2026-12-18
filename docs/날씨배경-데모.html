@@ -886,12 +886,16 @@ if(/아이|가족|아기|부모/.test(s))return{w:k==='rain'||k==='wind'?k:'clou
 return{w:k,st:['날씨: 지역별 날씨 비교','물때: 오늘 간조·만조 시각','제철: 12월 제철 캘린더'],a:L.n+' 기준으로 보면 "'+curSub()+'". 추천 3곳을 화면에 띄워 둘게요.'}};
 const goBtn=d=>{const b=document.createElement('button');b.type='button';b.className='ap-go';b.textContent='추천 카드 보기';b.addEventListener('click',()=>{close();el('rh').scrollIntoView({block:'start',behavior:rm?'auto':'smooth'})});d.appendChild(b);lg.scrollTop=lg.scrollHeight};
 const liveSt=()=>{const w=LV.w&&LV.w[loc],td=tideTxt(loc);return[w?`날씨: ${LOC[loc].n} ${wDesc(w.code)} ${w.t}°, 바람 ${Math.round(w.ws)}m/s, 6시간 강수확률 ${w.pp}%`:'날씨: 실시간 데이터 없음','물때: '+(td?td.txt+' (해수면 예측)':'정보 없음'),'일몰: '+hm(SS)]};
+let AIF='';
+/* rule answers only for what the rules can actually handle: trip ideas by weather, tide, season, place, company, time */
+const onTopic=s=>!!findLoc(s)||dayOf(s)>0||/추천|어디|갈\s*(곳|데|만)|가\s*볼|가볼|뭐\s*하|뭐\s*할|할\s*거|코스|일정|플랜|동선|여행|놀|구경|산책|걷|날씨|비\s|비가|비 와|비와|비 온|우산|바람|강풍|눈\s|눈이|물때|간조|만조|바다|해변|해안|바닷|오름|숲|산\b|한라산|폭포|노을|일몰|일출|야경|별|제철|방어|감귤|귤|동백|실내|아이|애기|아기|가족|부모|커플|연인|친구|혼자|미션|사진|드라이브|지금|오늘|몇\s*시|시간/.test(s);
 const askAI=async s=>{const box=say('a','실시간 데이터를 확인하고 있어요'),ul=document.createElement('ul');ul.className='ap-st';
  const dq=dayOf(s);
  [...(dq?dayStep(loc,dq):liveSt()).slice(0,2),dq?aiName()+'가 '+DAYN[dq]+' 예보로 '+PL.length+'곳 중에서 일정을 짜는 중':aiName()+'가 지금 갈 수 있는 '+PL.filter(isOpen).length+'곳 중에서 고르는 중'].forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.appendChild(ul);lg.scrollTop=lg.scrollHeight;
  await wait(250);ul.children[0].classList.add('ok');await wait(250);ul.children[1].classList.add('ok');
  const DATA=ctxData(dq)+'\n\n[사용자 질문]\n'+s;let r;try{r=await aiCall([...HIST,{role:'user',content:SYS+'\n\n'+DATA}],DATA)}
- catch(e){const c=e&&e.code;ul.children[2].textContent=c==='rate_limited'?'요청이 많아요 · 잠시 뒤에 다시 물어봐 주세요':c==='not_granted'?'AI 사용이 허용되지 않아 기본 추천으로 답할게요':c==='billing'?'AI 사용 한도에 걸려 기본 추천으로 답할게요':c==='bad_json'?'AI 답 형식이 맞지 않아 기본 추천으로 답할게요':'AI 답을 받지 못해 기본 추천으로 답할게요';if(c==='not_granted')AI=null;return c==='rate_limited'}
+ catch(e){const c=e&&e.code;if(c==='rate_limited'){ul.children[2].textContent='요청이 많아요 · 잠시 뒤에 다시 물어봐 주세요';return true}
+  if(c==='not_granted')AI=null;box.remove();AIF=c==='billing'?'AI 사용 한도에 걸려 규칙으로 고른 답이에요':c==='not_granted'?'AI 사용이 허용되지 않아 규칙으로 고른 답이에요':'AI 답을 받지 못해 규칙으로 고른 답이에요';return false}
  ul.children[2].classList.add('ok');
  const ans=r&&typeof r.answer==='string'&&r.answer.trim()?r.answer.trim():'답을 정리하지 못했어요. 다시 물어봐 주세요.';
  HIST.push({role:'user',content:s},{role:'assistant',content:ans});while(HIST.length>8)HIST.shift();
@@ -903,7 +907,8 @@ const askAI=async s=>{const box=say('a','실시간 데이터를 확인하고 있
  const a=say('a',ans);if(picks.length)goBtn(a);return true};
 const ask=async s=>{s=s.trim();if(!s||busy)return;if(/내 기록|기록 보|배지|도장|칭호/.test(s)){qi.value='';say('u',s);say('a','나의 제주 기록을 열게요.');setTimeout(()=>{close();recOpen()},rm?0:600);return}busy=true;qi.value='';say('u',s);
 const f=findLoc(s);if(f)setLoc(f,false);
-if((AI||RELAY)&&await askAI(s)){busy=false;return}
+AIF='';if((AI||RELAY)&&await askAI(s)){busy=false;return}
+if(!onTopic(s)){await wait(400);say('a','그 질문은 아직 답할 수 없어요. 저는 지금 날씨·물때·제철을 보고 제주 자연 명소와 하루 일정을 골라 드려요. "바다 보고 싶어", "내일 플랜 짜 줘"처럼 물어봐 주세요.'+(AIF?' ('+AIF.replace('규칙으로 고른 답이에요','정해진 범위 안에서만 답해요')+')':''));busy=false;return}
 const it=intent(s);const LW=liveOn&&LV.w&&LV.w[loc];
 if(LW){it.w=liveK(loc)||k;it.st=liveSt();if(!it.r)it.a=jo(LOC[loc].n,'은','는')+' 지금 '+wDesc(LW.code)+' '+LW.t+'°, 바람 초속 '+Math.round(LW.ws)+'m, 앞으로 6시간 강수확률 '+LW.pp+'%예요. 이 날씨에 맞는 곳을 추천 카드에 띄워 둘게요.'}
 const DQ=dayOf(s),PD=DQ&&liveOn?planDay(loc,DQ):null;if(PD){it.st=PD.st;it.a=PD.a;it.r=PD.list;it.rs=PD.rs}
@@ -911,7 +916,7 @@ const box=say('a','데이터를 골라 확인하고 있어요'),ul=document.crea
 it.st.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.appendChild(ul);lg.scrollTop=lg.scrollHeight;
 for(const li of ul.children){await wait(650);li.classList.add('ok')}
 await wait(300);if(auto){clearInterval(auto);auto=null}set(it.w);if(it.r){recs(it.r);el('rs').textContent=it.rs}
-const ans=say('a',it.a+(LW?' (AI 없이 규칙으로 고른 답 · 실시간 날씨 반영)':' (시연용 예시 답변)')),go=document.createElement('button');go.type='button';go.className='ap-go';go.textContent='추천 카드 보기';go.addEventListener('click',()=>{close();el('rh').scrollIntoView({block:'start',behavior:rm?'auto':'smooth'})});ans.appendChild(go);lg.scrollTop=lg.scrollHeight;busy=false};
+const ans=say('a',it.a+(LW?' ('+(AIF||'AI 없이 규칙으로 고른 답')+' · 실시간 날씨 반영)':' (시연용 예시 답변)')),go=document.createElement('button');go.type='button';go.className='ap-go';go.textContent='추천 카드 보기';go.addEventListener('click',()=>{close();el('rh').scrollIntoView({block:'start',behavior:rm?'auto':'smooth'})});ans.appendChild(go);lg.scrollTop=lg.scrollHeight;busy=false};
 document.querySelectorAll('#apc button').forEach(b=>b.addEventListener('click',()=>ask(b.textContent)));
 {const c=el('apc');let sx=0,sl=0,drag=false,moved=false;
  const edge=()=>{const m=c.scrollWidth-c.clientWidth;c.classList.toggle('fl',c.scrollLeft>2);c.classList.toggle('fr',c.scrollLeft<m-2)};
