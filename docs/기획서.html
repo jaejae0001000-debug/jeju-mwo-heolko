@@ -948,7 +948,7 @@ lm.querySelectorAll('button[data-l]').forEach(b=>b.addEventListener('click',()=>
   navigator.geolocation.getCurrentPosition(p=>{gb.removeAttribute('aria-busy');const c=[p.coords.latitude,p.coords.longitude];
    if(!inJeju(c)){say('지금 제주 밖이에요 · 아래에서 지역을 골라 주세요');return}
    setLoc(near(c),true,c);say('위치는 거리 계산에만 쓰고 저장하지 않아요');menu(false);lb.focus({preventScroll:true})},
-  e=>{gb.removeAttribute('aria-busy');const ua=navigator.userAgent;say(/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua)?'앱 안의 브라우저는 위치를 못 쓸 수 있어요 · Safari나 Chrome으로 열어 주세요':e.code!==1?'위치를 찾지 못했어요 · 휴대폰 위치 서비스가 켜져 있는지 확인하거나 아래에서 지역을 골라 주세요':/iPhone|iPad|iPod/.test(ua)?'위치 허용이 꺼져 있어요 · 설정 › 개인정보 보호 및 보안 › 위치 서비스 › Safari 웹 사이트를 \'앱을 사용하는 동안\'으로 바꾸고 다시 눌러 주세요':/Android/.test(ua)?'위치 허용이 꺼져 있어요 · 주소창 왼쪽 아이콘 › 권한 › 위치를 허용하고 휴대폰 위치도 켠 뒤 다시 눌러 주세요':'위치 허용이 꺼져 있어요 · 주소창 왼쪽 아이콘에서 위치를 허용한 뒤 다시 눌러 주세요')},
+  e=>{gb.removeAttribute('aria-busy');const ua=navigator.userAgent;say(/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua)?'앱 안의 브라우저는 위치를 못 쓸 수 있어요 · Safari나 Chrome으로 열어 주세요':e.code!==1?'위치를 찾지 못했어요 · 휴대폰 위치 서비스가 켜져 있는지 확인하거나 아래에서 지역을 골라 주세요':/CriOS/.test(ua)?'위치 허용이 꺼져 있어요 · 아이폰 설정 › Chrome › 위치를 \'앱을 사용하는 동안\'으로 바꾸고, Chrome 주소창 왼쪽 아이콘에서도 위치를 허용해 주세요':/iPhone|iPad|iPod/.test(ua)?'위치 허용이 꺼져 있어요 · 설정 › 개인정보 보호 및 보안 › 위치 서비스 › Safari 웹 사이트를 \'앱을 사용하는 동안\'으로 바꾸고 다시 눌러 주세요':/Android/.test(ua)?'위치 허용이 꺼져 있어요 · 주소창 왼쪽 아이콘 › 권한 › 위치를 허용하고 휴대폰 위치도 켠 뒤 다시 눌러 주세요':'위치 허용이 꺼져 있어요 · 주소창 왼쪽 아이콘에서 위치를 허용한 뒤 다시 눌러 주세요')},
   {enableHighAccuracy:false,timeout:8000,maximumAge:300000})})}
 lm.addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);lb.focus({preventScroll:true})}});
 document.addEventListener('click',e=>{if(!lm.hidden&&!lm.contains(e.target))menu(false)});
