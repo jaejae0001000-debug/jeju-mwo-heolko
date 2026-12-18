@@ -2,7 +2,7 @@
 // No API key anywhere: the Cloud Run service account's own token is used (metadata server).
 const functions = require('@google-cloud/functions-framework');
 
-const MODEL = process.env.MODEL || 'gemini-2.5-flash';
+const MODEL = process.env.MODEL || 'gemini-3-flash-preview';
 const ALLOW = (process.env.ALLOW_ORIGINS || 'https://jaejae0001000-debug.github.io').split(',');
 const PER_MIN = +(process.env.PER_MIN || 10); // requests per minute per visitor (per instance)
 
@@ -61,7 +61,7 @@ functions.http('agent', async (req, res) => {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYS }] },
         contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.content).slice(0, 40000) }] })),
-        generationConfig: { temperature: 0.4, maxOutputTokens: 1500, responseMimeType: 'application/json', thinkingConfig: { thinkingBudget: 0 } }
+        generationConfig: { temperature: 0.4, maxOutputTokens: 3000, responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'low' } }
       })
     });
     const j = await r.json();

@@ -4,7 +4,7 @@
 
 - **API 키 없음:** Cloud Run 서비스 계정 권한으로 Gemini를 부릅니다. 저장소에 비밀 값이 없습니다.
 - **허용 주소:** `ALLOW_ORIGINS`에 있는 주소(기본: GitHub Pages)와 localhost에서 온 요청만 받습니다.
-- **제한:** 방문자당 1분에 10번, 답 길이 최대 1,500토큰, 서버 인스턴스 최대 2개.
+- **제한:** 방문자당 1분에 10번, 답 길이 최대 3,000토큰, 서버 인스턴스 최대 2개.
 - **규칙 고정:** Agent 지시문(지어내지 않기, 목록 안에서만 고르기, 필요할 때만 되묻기)은 서버에 있어 사용자가 바꿀 수 없습니다.
 
 ## 배포 (Cloud Shell)
@@ -24,4 +24,4 @@ gcloud projects add-iam-policy-binding $(gcloud config get-value project) \
 ## 나중에 배포할 때
 
 - 기상청·국립해양조사원 API 키는 Secret Manager에 넣고 이 서버에서 조회합니다.
-- 모델은 환경 변수 `MODEL`로 바꿉니다.
+- 모델은 환경 변수 `MODEL`로 바꿉니다(기본 gemini-3-flash-preview). `models.sh`로 이 프로젝트에서 쓸 수 있는 모델을 확인합니다.
