@@ -1,0 +1,9 @@
+{
+  "name": "jeju-agent-relay",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "functions-framework --target=agent" },
+  "dependencies": { "@google-cloud/functions-framework": "^3.4.0" }
+}
