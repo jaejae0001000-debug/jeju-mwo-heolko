@@ -68,9 +68,10 @@ const kakao = async q => {
 // Gemini with Google Search grounding: short factual text + source links
 const web = async q => {
   const body = { contents: [{ role: 'user', parts: [{ text: '제주 여행객 질문에 답하려고 한다. 구글 검색으로 확인한 사실만 한국어로 5문장 이내로 정리해라. 확인되지 않은 내용은 쓰지 마라.\n질문: ' + q }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.2, maxOutputTokens: 2048 } };
-  for (const m of models()) {
+  // search quota differs per model on the free tier, so try each one before giving up
+  for (const m of [...new Set(['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest', ...models()])]) {
     const { r, j } = await gen(m, body, true);
-    if ([400, 404, 500, 503].includes(r.status)) { console.warn('web skip', m, r.status); continue; }
+    if ([400, 404, 429, 500, 503].includes(r.status)) { console.warn('web skip', m, r.status, JSON.stringify(j).slice(0, 200)); continue; }
     if (!r.ok) { console.error('web', m, r.status, JSON.stringify(j).slice(0, 500)); return null; }
     const c0 = (j.candidates || [])[0] || {};
     const text = (c0.content || {}).parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
