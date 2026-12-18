@@ -99,7 +99,7 @@ const tour = async () => {
         .slice(0, 30);
       evCache = ev; evAt = Date.now();
       return ev;
-    } catch (e) { console.error('tour', svc, e); }
+    } catch (e) { console.error('tour', svc, area, e.message, e.cause && (e.cause.code || e.cause.message)); }
   }
   return null;
 };
