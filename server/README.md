@@ -25,3 +25,12 @@ gcloud projects add-iam-policy-binding $(gcloud config get-value project) \
 
 - 기상청·국립해양조사원 API 키는 Secret Manager에 넣고 이 서버에서 조회합니다.
 - 모델은 환경 변수 `MODEL`로 바꿉니다(기본 gemini-3-flash-preview). `models.sh`로 이 프로젝트에서 쓸 수 있는 모델을 확인합니다.
+
+## AI Studio 무료 키로 쓰기 (결제 계정 없이)
+
+1. https://aistudio.google.com/apikey 에서 키를 만듭니다. 결제가 연결되지 않은 **새 프로젝트**에 만들면 무료 사용량으로만 동작합니다.
+2. Cloud Shell에서 아래 명령을 입력하고, 키를 붙여 넣은 뒤 Enter, Ctrl+D를 누릅니다. 키는 화면과 저장소에 남지 않고 Secret Manager에만 저장됩니다.
+   ```bash
+   gcloud secrets create gemini-key --data-file=-
+   ```
+3. `bash jeju-mwo-heolko/server/deploy.sh`를 다시 실행하면 서버가 키를 읽어 AI Studio로 Gemini를 부릅니다. 키를 바꿀 때는 `gcloud secrets versions add gemini-key --data-file=-` 후 다시 배포합니다.

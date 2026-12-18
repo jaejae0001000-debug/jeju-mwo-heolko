@@ -15,11 +15,17 @@ SA="${PN}-compute@developer.gserviceaccount.com"
 for ROLE in roles/aiplatform.user roles/run.builder roles/logging.logWriter; do
   gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$SA" --role=$ROLE --condition=None --quiet >/dev/null && echo "ok: $ROLE"
 done
+SECRET_FLAG=()
+gcloud services enable secretmanager.googleapis.com --quiet
+if gcloud secrets describe gemini-key >/dev/null 2>&1; then
+  gcloud secrets add-iam-policy-binding gemini-key --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor --quiet >/dev/null && echo "ok: AI Studio key (secret gemini-key) will be used"
+  SECRET_FLAG=(--set-secrets GEMINI_API_KEY=gemini-key:latest)
+else echo "no secret gemini-key: using Vertex AI (needs a paid billing account)"; fi
 sleep 20 # let the new roles reach the build
 
 echo "== 3/5 deploy"
 gcloud run deploy jeju-agent --source . --function agent --base-image nodejs22 \
-  --region "$R" --allow-unauthenticated --max-instances 2 --memory 256Mi --quiet || exit 1
+  --region "$R" --allow-unauthenticated --max-instances 2 --memory 256Mi "${SECRET_FLAG[@]}" --quiet || exit 1
 URL=$(gcloud run services describe jeju-agent --region "$R" --format='value(status.url)')
 
 echo "== 4/5 budget alert (30,000 KRW, mail at 50% / 90% / 100%)"

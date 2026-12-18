@@ -1,8 +1,14 @@
-// 오늘 제주 Agent relay: the app sends live data + question, this server asks Gemini on Vertex AI.
-// No API key anywhere: the Cloud Run service account's own token is used (metadata server).
+// 오늘 제주 Agent relay: the app sends live data + question, this server asks Gemini.
+// Two ways, picked by whether a key is present:
+//  - GEMINI_API_KEY set (from Secret Manager, never in the repo): Google AI Studio Gemini API (free tier works)
+//  - no key: Vertex AI with the Cloud Run service account's own token (needs a paid billing account)
 const functions = require('@google-cloud/functions-framework');
 
-const MODEL = process.env.MODEL || 'gemini-3-flash-preview';
+const KEY = (process.env.GEMINI_API_KEY || '').trim();
+const MODEL = process.env.MODEL || '';
+const CANDIDATES = KEY ? ['gemini-flash-latest', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-flash-lite-latest'] : ['gemini-3-flash-preview'];
+let good = null; // first model name that answered, reused after that
+const models = () => [...new Set([good, MODEL, ...CANDIDATES].filter(Boolean))];
 const ALLOW = (process.env.ALLOW_ORIGINS || 'https://jaejae0001000-debug.github.io').split(',');
 const PER_MIN = +(process.env.PER_MIN || 10); // requests per minute per visitor (per instance)
 
@@ -37,6 +43,14 @@ const token = async () => {
   tok = j.access_token; tokExp = Date.now() + (j.expires_in - 60) * 1000;
   return tok;
 };
+const gen = async (m, body) => {
+  let url, headers = { 'Content-Type': 'application/json' };
+  if (KEY) { url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`; headers['x-goog-api-key'] = KEY; }
+  else { proj = proj || await md('project/project-id'); url = `https://aiplatform.googleapis.com/v1/projects/${proj}/locations/global/publishers/google/models/${m}:generateContent`; headers.Authorization = 'Bearer ' + await token(); }
+  const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+  let j = {}; try { j = await r.json(); } catch (_) {}
+  return { r, j };
+};
 const hits = new Map();
 const limited = ip => {
   const now = Date.now(), h = (hits.get(ip) || []).filter(t => now - t < 60000);
@@ -62,24 +76,24 @@ functions.http('agent', async (req, res) => {
   const msgs = Array.isArray(req.body && req.body.messages) ? req.body.messages.slice(-9) : [];
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user' || JSON.stringify(msgs).length > 80000) { res.status(400).json({ error: 'bad_request' }); return; }
   try {
-    proj = proj || await md('project/project-id');
-    const r = await fetch(`https://aiplatform.googleapis.com/v1/projects/${proj}/locations/global/publishers/google/models/${MODEL}:generateContent`, {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYS }] },
-        contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.content).slice(0, 40000) }] })),
-        generationConfig: { temperature: 0.4, maxOutputTokens: 8192, responseMimeType: 'application/json', responseSchema: SCHEMA, thinkingConfig: { thinkingLevel: 'low' } }
-      })
-    });
-    const j = await r.json();
+    const body = {
+      systemInstruction: { parts: [{ text: SYS }] },
+      contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.content).slice(0, 40000) }] })),
+      generationConfig: { temperature: 0.4, maxOutputTokens: 8192, responseMimeType: 'application/json', responseSchema: SCHEMA }
+    };
+    let r, j, used;
+    for (const m of models()) {
+      ({ r, j } = await gen(m, body)); used = m;
+      if (r.status !== 404) break; // try the next model name only when this one doesn't exist
+    }
     if (!r.ok) {
-      console.error('vertex', r.status, JSON.stringify(j).slice(0, 2000));
+      console.error(KEY ? 'aistudio' : 'vertex', used, r.status, JSON.stringify(j).slice(0, 2000));
       res.status(r.status === 429 ? 429 : 502).json({ error: r.status === 429 ? 'rate_limited' : r.status === 403 ? 'billing' : 'upstream', status: r.status }); return;
     }
+    good = used;
     const c0 = (j.candidates || [])[0] || {};
     const text = (c0.content || {}).parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
     if (c0.finishReason && c0.finishReason !== 'STOP') console.warn('finish', c0.finishReason, text.length);
-    res.json({ text, model: MODEL, finish: c0.finishReason || '' });
+    res.json({ text, model: used, via: KEY ? 'aistudio' : 'vertex', finish: c0.finishReason || '' });
   } catch (e) { console.error(e); res.status(500).json({ error: 'server' }); }
 });
