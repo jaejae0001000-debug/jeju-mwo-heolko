@@ -190,6 +190,22 @@ body.chat main{opacity:0;visibility:hidden}
 .mb{position:relative;flex:none;width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;font:inherit}
 .mb svg{width:18px;height:18px}
 .mb b{position:absolute;top:-5px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:rgba(255,255,255,.26);border:1px solid rgba(255,255,255,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:11px;font-weight:800;line-height:1;display:grid;place-items:center;text-shadow:0 1px 4px rgba(0,0,0,.25)}
+.ps{flex:none;width:34px;height:34px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;filter:drop-shadow(0 0 6px rgba(255,240,170,.9));animation:psb 3.2s ease-in-out infinite}
+.ps svg{width:22px;height:22px;shape-rendering:crispEdges;animation:pst 2.4s steps(2) infinite}
+.ps:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:50%}
+@keyframes psb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pst{0%,100%{opacity:1}50%{opacity:.72}}
+@media (prefers-reduced-motion:reduce){.ps,.ps svg{animation:none}}
+.spx-s{margin:-4px 2px 12px;font-size:13px;opacity:.8;line-height:1.5}
+.spx-c{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:18px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+.spx-c+.spx-c{margin-top:10px}
+.spx-d{align-self:flex-start;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.2);font-size:11.5px;font-weight:700}
+.spx-c b{font-size:17px;font-weight:800;margin-top:4px}
+.spx-p{font-size:12.5px;opacity:.8}
+.spx-c p{margin:6px 0 0;font-size:13.5px;line-height:1.55}
+.spx-c .spx-w{opacity:.85}
+.spx-a{display:flex;gap:8px;margin-top:10px}
+.spx-a a{flex:1;min-height:40px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;font-size:13.5px;font-weight:600}
 .mb:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .mb.pop{animation:mbp .55s cubic-bezier(.2,1.6,.4,1)}
 @keyframes mbp{40%{transform:scale(1.3)}}
@@ -355,7 +371,7 @@ body.chat main{opacity:0;visibility:hidden}
 <button type="button" data-l="namwon">서귀포시 남원읍<span>남동부</span></button>
 <button type="button" data-l="pyoseon">서귀포시 표선면<span>남동부</span></button>
 <button type="button" data-l="east">서귀포시 성산읍<span>동부</span></button>
-</div><span class="tr"><button type="button" class="glass mb" id="mbtn" aria-haspopup="dialog" aria-controls="mrec" aria-label="나의 제주 기록 · 미션 2개 완료"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg><b id="mcnt">2</b></button><span class="glass chip" id="wchip">12° 맑음</span></span></div>
+</div><span class="tr"><button type="button" class="ps" id="pstar" aria-haspopup="dialog" aria-controls="spx" aria-label="지금만 볼 수 있는 특별 전시" hidden><svg viewBox="0 0 7 7" aria-hidden="true"><path fill="#ffe58a" d="M3 0h1v2H3zM2 2h3v1H2zM0 3h7v1H0zM2 4h3v1H2zM3 5h1v2H3z"/><path fill="#fff" d="M3 3h1v1H3z"/></svg></button><button type="button" class="glass mb" id="mbtn" aria-haspopup="dialog" aria-controls="mrec" aria-label="나의 제주 기록 · 미션 2개 완료"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg><b id="mcnt">2</b></button><span class="glass chip" id="wchip">12° 맑음</span></span></div>
  <div class="glass cond">
   <div><span>날씨</span><b id="c1">맑음</b></div>
   <div><span>물때·예시</span><b id="c2">15시 간조</b></div>
@@ -396,6 +412,7 @@ body.chat main{opacity:0;visibility:hidden}
 <div class="cmb" id="cmb"></div>
 <div class="cpop" id="rwd" role="dialog" aria-modal="true" aria-label="미션 완료" aria-hidden="true" inert></div>
 <div class="cpop" id="mrec" role="dialog" aria-modal="true" aria-label="나의 제주 기록" aria-hidden="true" inert></div>
+<div class="cpop" id="spx" role="dialog" aria-modal="true" aria-label="지금만 볼 수 있는 특별 전시" aria-hidden="true" inert></div>
 <div class="fx" id="fx" aria-hidden="true"></div>
 <div class="ap" id="ap" role="dialog" aria-label="Agent에게 물어보기" aria-hidden="true" inert>
  <div class="ap-h"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>오늘 제주 Agent<button type="button" class="ap-x ap-r" id="apr" aria-label="대화 새로 시작" title="대화 새로 시작"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button><button type="button" class="ap-x" id="apx" aria-label="닫기">×</button></div>
@@ -507,9 +524,9 @@ const mburst=(x,y)=>{if(rm)return;const L=el('fx'),P=MPC[k]||MPC.sun;for(let j=0
  const an=i.animate([{transform:'translate(-50%,-50%) scale(.5)',opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) rotate(${ro/2}deg)`,opacity:1,offset:.45},{transform:`translate(calc(-50% + ${dx*1.3}px),calc(-50% + ${dy+180}px)) rotate(${ro}deg)`,opacity:0}],{duration:rnd(950,1400),easing:'cubic-bezier(.2,.6,.35,1)'});an.onfinish=()=>i.remove()}};
 let mret=null,mfresh=null;
 const mhide=id=>{const p=el(id);p.classList.remove('on');p.inert=true;p.setAttribute('aria-hidden','true')};
-const mopen=(id,html,ret)=>{skyTint();const p=el(id);['rwd','mrec'].forEach(x=>{if(x!==id)mhide(x)});p.innerHTML=html;p.style.background=el('mapsheet').style.background;p.scrollTop=0;p.classList.add('on');p.inert=false;p.removeAttribute('aria-hidden');el('cmb').classList.add('on');document.querySelector('main').inert=true;el('agent').style.visibility='hidden';if(ret)mret=ret;setTimeout(()=>(p.querySelector('[data-f]')||p.querySelector('button')).focus({preventScroll:true}),rm?0:220);
+const mopen=(id,html,ret)=>{skyTint();const p=el(id);['rwd','mrec','spx'].forEach(x=>{if(x!==id)mhide(x)});p.innerHTML=html;p.style.background=el('mapsheet').style.background;p.scrollTop=0;p.classList.add('on');p.inert=false;p.removeAttribute('aria-hidden');el('cmb').classList.add('on');document.querySelector('main').inert=true;el('agent').style.visibility='hidden';if(ret)mret=ret;setTimeout(()=>(p.querySelector('[data-f]')||p.querySelector('button')).focus({preventScroll:true}),rm?0:220);
  setTimeout(()=>p.querySelectorAll('.bar i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%'),rm?0:450)};
-const mclose=()=>{mhide('rwd');mhide('mrec');el('cmb').classList.remove('on');document.querySelector('main').inert=false;el('agent').style.visibility='';const r=mret;mret=null;if(r&&document.contains(r))r.focus({preventScroll:true})};
+const mclose=()=>{mhide('rwd');mhide('mrec');mhide('spx');el('cmb').classList.remove('on');document.querySelector('main').inert=false;el('agent').style.visibility='';const r=mret;mret=null;if(r&&document.contains(r))r.focus({preventScroll:true})};
 const mbar=(from,to)=>`<div class="bar"><i style="width:${Math.round(from)}%" data-w="${Math.round(to)}"></i></div>`;
 const fogSvg=fresh=>{const P=COAST.map(p=>xy(p).map(v=>v.toFixed(1)).join(',')).join(' '),A=[...new Set(DONE.map(d=>d.a))],c=a=>xy(TOWN[LOCT[a]]).map(v=>v.toFixed(1));
  let s=`<defs><clipPath id="fgc"><polygon points="${P}"/></clipPath><filter id="fgb" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter><mask id="fgm" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="210"><rect width="360" height="210" fill="#fff"/>${A.map(a=>{const[x,y]=c(a);return`<circle${a===fresh?' class="nw"':''} cx="${x}" cy="${y}" r="30" fill="#000" filter="url(#fgb)"/>`}).join('')}</mask></defs>`;
@@ -530,7 +547,14 @@ const recHTML=fresh=>{const n=DONE.length,T=mtitle(n),A=new Set(DONE.map(d=>d.a)
 <div class="pass">${DONE.map(d=>`<div class="stmp" style="--sc:${MSC[d.w]};--rt:${(Math.abs(hsh(d.n))%21)-10}deg" title="${esc(d.n)}">${mic(d.st)}<span>${esc(d.n.length>5?d.n.split(" ")[0].slice(0,5):d.n)}</span><small>${MWN[d.w]}</small></div>`).join('')}${'<div class="stmp empty" style="--rt:0deg">?</div>'.repeat(slots-n)}</div>
 <div class="prog"><div class="zpt">${mic('gift')}<div><b>ZPT 거점 음료 할인</b><span>${n>=MZ?'달성했어요 · 거점에서 이 화면을 보여 주세요':`미션 ${MZ-n}개 더 깨면 받아요`}</span></div></div>${mbar(Math.min(100,n/MZ*100),Math.min(100,n/MZ*100))}</div>
 <p class="cnote">시연용 기록이에요. 처음 두 개는 예시로 넣었고, 기록은 이 기기의 브라우저에만 저장돼요. ZPT 거점 보상은 협의 전 예시입니다.</p>`};
-const recOpen=(fresh=null,ret)=>mopen('mrec',recHTML(fresh),ret||el('mbtn'));
+const recOpen=(fresh=null,ret)=>mopen('mrec',recHTML(fresh),ret||el('mbtn'))
+const SPX=[{t:'료지 이케다 개인전',p:'하우스오브레퓨즈',a:'제주시 애월읍 하소로 735',s:'2026-09-24',e:'2027-01-18',d:'데이터와 소리를 빛과 영상으로 바꾸는 일본 미디어 아티스트예요. 약 1,000㎡ 공간에 국내 개인전 가운데 가장 많은 작품이 나오고, 세계 처음 공개하는 신작도 있어요.',w:'비 오거나 바람 센 날 넣기 좋은 실내 코스예요. 애월 노을 코스와 같은 날 묶어도 좋아요.',src:'https://www.hankyung.com/article/202609234301i',q:'하우스오브레퓨즈'}];
+const day0=s=>{const d=s?new Date(s+'T00:00:00'):new Date();d.setHours(0,0,0,0);return d};
+const spxNow=()=>SPX.filter(x=>day0(x.s)<=day0()&&day0(x.e)>=day0());
+const ymd=s=>{const[,m,d]=s.split('-');return +m+'월 '+(+d)+'일'};
+const spxHTML=()=>`<div class="ch"><b>지금만 볼 수 있는 전시</b><button type="button" class="ap-x" data-x="close" data-f aria-label="특별 전시 닫기">×</button></div><p class="spx-s">잘 알려지지 않았지만 지금 제주에서만 볼 수 있는 전시를 골라 뒀어요</p>${spxNow().map(x=>{const n=Math.round((day0(x.e)-day0())/864e5);return`<div class="spx-c"><span class="spx-d">${n?'D-'+n:'오늘 종료'} · ${ymd(x.e)}까지</span><b>${esc(x.t)}</b><span class="spx-p">${esc(x.p)} · ${esc(x.a)}</span><p>${esc(x.d)}</p><p class="spx-w">${esc(x.w)}</p><div class="spx-a"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.q+' '+x.a)}" target="_blank" rel="noopener">지도에서 보기</a><a href="${x.src}" target="_blank" rel="noopener">기사 보기</a></div></div>`}).join('')}<p class="cnote">기간과 장소는 언론 보도로 확인했어요. 운영 시간·요금·예매는 방문 전 공식 채널에서 확인해 주세요.</p>`;
+const spxOpen=ret=>mopen('spx',spxHTML(),ret||el('pstar'));
+el('pstar').hidden=!spxNow().length;el('pstar').addEventListener('click',()=>spxOpen());;
 const rwdOpen=o=>{mfresh=o.newA?o.a:null;const b=MB[o.b],n=DONE.length,T=mtitle(n),T0=mtitle(n-1),zp=Math.min(100,n/MZ*100),zp0=Math.min(100,(n-1)/MZ*100);
  mopen('rwd',`<div class="rwtop"><span class="rwk">${o.newB?'새 배지 획득':'배지 한 장 더'}</span>
 <div class="bcard r${b.r}${rm?' flip':''}" id="bcard"><div class="in"><div class="b" aria-hidden="true">?</div><div class="f">${mic(b.i)}<small>${MRN[b.r]}</small></div></div></div>
@@ -549,7 +573,7 @@ const mdone=c=>{const n=c.dataset.n;if(DONE.some(d=>d.n===n))return;const r=LAST
 el('recs').addEventListener('click',e=>{const c=e.target.closest('.rec');if(!c)return;const a=e.target.closest('[data-a]');if(a){if(a.dataset.a==='go')el('route').click();else mdone(c);return}if(e.target.closest('button:not(.xb)'))return;mtog(c)});
 el('mbtn').addEventListener('click',()=>recOpen());
 el('cmb').addEventListener('click',mclose);
-['rwd','mrec'].forEach(id=>{const p=el(id);p.addEventListener('keydown',e=>{if(e.key==='Escape')mclose()});
+['rwd','mrec','spx'].forEach(id=>{const p=el(id);p.addEventListener('keydown',e=>{if(e.key==='Escape')mclose()});
  p.addEventListener('click',e=>{const x=e.target.closest('[data-x]'),bd=e.target.closest('[data-b]');if(x){if(x.dataset.x==='rec'){const r=mret;mret=null;recOpen(mfresh,r)}else mclose()}
   if(bd){const b=MB[bd.dataset.b],o=DONE.some(d=>d.b===bd.dataset.b);p.querySelectorAll('.bd').forEach(z=>z.setAttribute('aria-pressed',z===bd));el('bhint').textContent=`${b.n} · ${MRN[b.r]} · ${o?'모았어요':b.h+' 받아요'}`}})});
 const recs=list=>{list=ordNN(list);LAST=list;const R=routeOf(list);el('recs').innerHTML=list.map((r,i)=>cardHTML(r,i,R)).join('');routeDraw(R)};
@@ -876,7 +900,7 @@ const ctxData=(dd=0)=>{const L=LOC[loc],w=LV.w||{},td=tideTxt(loc);
  const ar=LIDS.map(id=>{const x=w[id];return x?`${id}(${LOC[id].n}): ${wDesc(x.code)} ${x.t}°(체감 ${x.fl}°), 바람 ${x.ws.toFixed(1)}m/s 돌풍 ${x.gu.toFixed(1)}m/s, 앞으로 6시간 강수확률 최대 ${x.pp}%`:`${id}(${LOC[id].n}): 실시간 데이터 없음`}).join('\n');
  const pl=(dd?PL:PL.filter(isOpen)).map(i=>`${i[0]} | ${i[1]} | 권역 ${i[6]} | 어울리는 날씨 ${i[5]} | ${i[3].join('/')} | ${i[4]?'미션: '+i[4]:'자유 관람'} | ${dd?'가능 시간 '+fmt(tv(i[7][0]))+'~'+fmt(tv(i[7][1])):'추천 시간 '+lab(i)[1].split(' · ').pop()}`).join('\n');
  const wv=LV.wv&&LV.wv[tideIdx(loc)];
- return (MEMO?'[기억해 둔 사용자 정보]\n'+MEMO+'\n\n':'')+`지금: ${new Date().toLocaleDateString('ko-KR')} ${hm(now)}, 12월 제철: 방어·감귤·동백
+ return (MEMO?'[기억해 둔 사용자 정보]\n'+MEMO+'\n\n':'')+`지금: ${new Date().toLocaleDateString('ko-KR')} ${hm(now)}, 12월 제철: 방어·감귤·동백${spxNow().length?"\n지금만 볼 수 있는 특별 전시(언론 보도로 확인, 운영 시간·요금은 확인 필요): "+spxNow().map(x=>`${x.t} · ${x.p}(${x.a}) · ${ymd(x.e)}까지`).join(" / "):""}
 사용자 위치: ${loc}(${L.n}), 가까운 권역 순서 ${L.o.join('>')}${GEO?' (실제 현재 위치)':''}
 일몰: ${hm(SS)} / 물때(${L.n} 근처 해수면 예측): ${td?td.txt:'정보 없음'}${wv!=null?' / 파고 '+wv.toFixed(1)+'m':''}
 [지역별 실시간 날씨 · Open-Meteo]
@@ -966,7 +990,9 @@ const askAI=async s=>{const box=say('a','실시간 데이터를 확인하고 있
   const at=document.createElement('div');at.className='ap-attr';at.textContent='출처: 한국관광공사 행사 정보';a.append(el2,at);lg.scrollTop=lg.scrollHeight}
  if(r&&r._src&&r._src.length){const sd=document.createElement('div');sd.className='ap-src';sd.append('출처 ');r._src.forEach(x=>{const l=document.createElement('a');l.href=x.url;l.target='_blank';l.rel='noopener';l.textContent=String(x.title||'링크').slice(0,40);sd.appendChild(l)});a.appendChild(sd);lg.scrollTop=lg.scrollHeight}
  return true};
-const ask=async s=>{s=s.trim();if(!s||busy)return;if(/내 기록|기록 보|배지|도장|칭호/.test(s)){qi.value='';say('u',s);say('a','나의 제주 기록을 열게요.');setTimeout(()=>{close();recOpen()},rm?0:600);return}busy=true;qi.value='';say('u',s);note('u',s);
+const ask=async s=>{s=s.trim();if(!s||busy)return;if(/내 기록|기록 보|배지|도장|칭호/.test(s)){qi.value='';say('u',s);say('a','나의 제주 기록을 열게요.');setTimeout(()=>{close();recOpen()},rm?0:600);return}
+ if(spxNow().length&&/(특별|요즘|지금|이번|열리는|하는|볼 ?만한|추천|숨은|핫한).{0,8}(전시|미디어 ?아트)|(전시|미디어 ?아트).{0,8}(뭐|있어|있나|추천|알려|알아)/.test(s)&&!/운영|요금|가격|입장료|주차|예매/.test(s)){qi.value='';say('u',s);note('u',s);const t='지금만 볼 수 있는 특별 전시가 있어요.\n'+spxNow().map(x=>`· ${x.t} · ${x.p}(${x.a.replace(/^(제주시|서귀포시) /,'').replace(/ .*/,'')}) · ${ymd(x.e)}까지`).join('\n')+'\n운영 시간·요금·예매는 방문 전 공식 채널에서 확인이 필요해요.',b=say('a',t);b.style.whiteSpace='pre-line';note('a',t);const g=document.createElement('button');g.type='button';g.className='ap-go';g.textContent='특별 전시 자세히 보기';g.addEventListener('click',()=>{close();spxOpen()});lg.appendChild(g);lg.scrollTop=lg.scrollHeight;return}
+ busy=true;qi.value='';say('u',s);note('u',s);
 const f=findLoc(s);if(f)setLoc(f,false);
 AIF='';if((AI||RELAY)&&await askAI(s)){busy=false;return}
 if(!onTopic(s)){await wait(400);note('a',say('a','그 질문은 아직 답할 수 없어요. 저는 지금 날씨·물때·제철을 보고 제주 자연 명소와 하루 일정을 골라 드려요. "바다 보고 싶어", "내일 플랜 짜 줘"처럼 물어봐 주세요.'+(AIF?' ('+AIF.replace('규칙으로 고른 답이에요','정해진 범위 안에서만 답해요')+')':'')).textContent);busy=false;return}
