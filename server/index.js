@@ -3,6 +3,8 @@
 //  - GEMINI_API_KEY set (from Secret Manager, never in the repo): Google AI Studio Gemini API (free tier works)
 //  - no key: Vertex AI with the Cloud Run service account's own token (needs a paid billing account)
 const functions = require('@google-cloud/functions-framework');
+// Cloud Run has no IPv6 egress: prefer IPv4 so hosts with AAAA records (apis.data.go.kr) don't time out
+try { require('dns').setDefaultResultOrder('ipv4first'); require('net').setDefaultAutoSelectFamily(true); } catch (_) {}
 
 const KEY = (process.env.GEMINI_API_KEY || '').trim();
 const MODEL = process.env.MODEL || '';
