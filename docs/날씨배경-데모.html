@@ -520,7 +520,7 @@ const recHTML=fresh=>{const n=DONE.length,T=mtitle(n),A=new Set(DONE.map(d=>d.a)
 <div class="sh">오늘의 도장<span>${n}개</span></div>
 <div class="pass">${DONE.map(d=>`<div class="stmp" style="--sc:${MSC[d.w]};--rt:${(Math.abs(hsh(d.n))%21)-10}deg" title="${esc(d.n)}">${mic(d.st)}<span>${esc(d.n.length>5?d.n.split(" ")[0].slice(0,5):d.n)}</span><small>${MWN[d.w]}</small></div>`).join('')}${'<div class="stmp empty" style="--rt:0deg">?</div>'.repeat(slots-n)}</div>
 <div class="prog"><div class="zpt">${mic('gift')}<div><b>ZPT 거점 음료 할인</b><span>${n>=MZ?'달성했어요 · 거점에서 이 화면을 보여 주세요':`미션 ${MZ-n}개 더 깨면 받아요`}</span></div></div>${mbar(Math.min(100,n/MZ*100),Math.min(100,n/MZ*100))}</div>
-<p class="cnote">시연용 기록이에요. 처음 두 개는 예시로 넣었고, 새로고침하면 처음 상태로 돌아가요. ZPT 거점 보상은 협의 전 예시입니다.</p>`};
+<p class="cnote">시연용 기록이에요. 처음 두 개는 예시로 넣었고, 기록은 이 기기의 브라우저에만 저장돼요. ZPT 거점 보상은 협의 전 예시입니다.</p>`};
 const recOpen=(fresh=null,ret)=>mopen('mrec',recHTML(fresh),ret||el('mbtn'));
 const rwdOpen=o=>{mfresh=o.newA?o.a:null;const b=MB[o.b],n=DONE.length,T=mtitle(n),T0=mtitle(n-1),zp=Math.min(100,n/MZ*100),zp0=Math.min(100,(n-1)/MZ*100);
  mopen('rwd',`<div class="rwtop"><span class="rwk">${o.newB?'새 배지 획득':'배지 한 장 더'}</span>
