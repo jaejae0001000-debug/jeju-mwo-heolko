@@ -80,18 +80,21 @@ const places = async q => {
 // 한국관광공사 TourAPI 행사정보 (secret tour-key from data.go.kr, never in the repo). Jeju events running now or within ~60 days.
 // Public data with attribution "한국관광공사"; cached 1 hour.
 const TOUR = (process.env.TOUR_API_KEY || '').trim();
-let evCache = null, evAt = 0;
+let evCache = null, evAt = 0, evFailAt = 0;
 const ymd = d => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
 const tour = async () => {
   if (!TOUR) return null;
-  if (evCache && Date.now() - evAt < 3600e3) return evCache;
+  if (evCache && Date.now() - evAt < 3 * 3600e3) return evCache;
+  if (Date.now() - evFailAt < 600e3) return null; // the host was unreachable a moment ago: don't make every visitor wait again
   const now = new Date(), today = ymd(now), until = ymd(new Date(now.getTime() + 60 * 864e5)), from = ymd(new Date(now.getTime() - 120 * 864e5));
   const key = /%/.test(TOUR) ? TOUR : encodeURIComponent(TOUR);
-  const tries = [['KorService2', 'searchFestival2', '&lDongRegnCd=50'], ['KorService1', 'searchFestival1', '&areaCode=39']];
-  for (const [svc, op, area] of tries) {
+  // the https connection from Cloud Run often times out, so plain http is tried too
+  const tries = [['https', '&lDongRegnCd=50'], ['http', '&lDongRegnCd=50']];
+  for (const [scheme, area] of tries) {
+    const svc = 'KorService2';
     try {
-      const url = `https://apis.data.go.kr/B551011/${svc}/${op}?serviceKey=${key}&MobileOS=ETC&MobileApp=JejuMwoHeolko&_type=json&numOfRows=200&pageNo=1&arrange=A&eventStartDate=${from}${area}`;
-      const r = await fetch(url), t = await r.text();
+      const url = `${scheme}://apis.data.go.kr/B551011/KorService2/searchFestival2?serviceKey=${key}&MobileOS=ETC&MobileApp=JejuMwoHeolko&_type=json&numOfRows=200&pageNo=1&arrange=A&eventStartDate=${from}${area}`;
+      const r = await fetch(url, { signal: AbortSignal.timeout(6000) }), t = await r.text();
       let j = null; try { j = JSON.parse(t); } catch (_) {}
       const items = j && j.response && j.response.body && j.response.body.items ? [].concat(j.response.body.items.item || []) : null;
       if (!r.ok || !items) { console.warn('tour skip', svc, area, r.status, t.slice(0, 200)); continue; }
@@ -101,8 +104,9 @@ const tour = async () => {
         .slice(0, 30);
       evCache = ev; evAt = Date.now();
       return ev;
-    } catch (e) { console.error('tour', svc, area, e.message, e.cause && (e.cause.code || e.cause.message)); }
+    } catch (e) { console.error('tour', scheme, svc, e.message, e.cause && (e.cause.code || e.cause.message)); }
   }
+  evFailAt = Date.now();
   return null;
 };
 const d8 = s => s.length === 8 ? `${+s.slice(4, 6)}/${+s.slice(6)}` : s;
