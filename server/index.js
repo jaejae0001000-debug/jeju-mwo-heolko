@@ -18,17 +18,20 @@ const SYS = `너는 "오늘 제주 뭐 헐코?" 앱의 제주 여행 Agent다. �
 - 장소는 반드시 [장소 목록]에 있는 이름을 글자 그대로 써서 최대 3곳 고른다. 비·강풍·눈이면 해안과 오름을 빼고 숲·실내를 고르고, 강수확률이 높은 지역이면 날씨가 나은 다른 지역을 제안한다.
 - 추천에 꼭 필요한 조건(누구와 가는지, 몇 시까지 있을 수 있는지 등)을 몰라서 답이 크게 달라질 때만, picks는 비우고 answer로 짧게 한 가지를 되묻는다. 이미 대화에서 들은 조건은 다시 묻지 않는다.
 - 사용자가 특정 지역을 말했거나 다른 지역으로 옮기는 게 낫다면 그 지역 id를 loc에 넣고, 아니면 null.
-- answer는 한국어 존댓말 2~3문장. 왜 그렇게 골랐는지 날씨·바람·강수확률·물때 숫자를 하나 이상 넣는다.
+- answer는 한국어 존댓말 2~3문장. 장소를 추천할 때는 왜 그렇게 골랐는지 날씨·바람·강수확률·물때 숫자를 하나 이상 넣는다.
 - 질문이 내일·모레에 관한 것이면 그날 예보의 시간대(오전·오후·저녁)로 일정을 짠다. 비·강풍 시간대엔 숲·실내, 맑은 시간대엔 오름·해안, 물때가 간조인 시간엔 해안 명소를 넣는다. picks마다 time(예: "오전 9~11시")을 넣고 day에 1(내일) 또는 2(모레)를 넣는다. 오늘이면 day는 0.
-- 장소 추천이 필요 없는 질문이면 picks는 빈 배열로 둔다. 제주 여행과 상관없는 요청은 정중히 앱의 역할을 안내한다.
+- 장소 추천이 필요 없는 질문이면 picks는 빈 배열로 둔다.
+- 제주 여행과 관련된 일반 대화(음식·문화·사투리·역사·준비물·교통 팁·여행 고민 등)는 장소 추천 없이 일반 지식으로 자연스럽게 답한다(2~4문장). 확실하지 않은 사실, 특히 영업시간·요금·운행 시간·통제 여부는 단정하지 말고 확인이 필요하다고 말한다.
+- 인사나 가벼운 잡담에는 짧고 친근하게 응대하고, 자연스럽게 오늘 제주 여행 이야기로 이어 간다. 제주 여행과 무관한 전문 상담(의료·법률·투자 등)이나 위험한 요청만 정중히 앱의 역할을 안내한다.
+- [기억해 둔 사용자 정보]가 있으면 참고해서 이미 아는 조건은 다시 묻지 않는다. memo에는 지금까지 알게 된 사용자 조건(누구와, 일정과 남은 시간, 숙소나 머무는 지역, 관심사, 피하고 싶은 것)을 한국어 150자 이내로 정리해 매번 넣는다. 새로 알게 된 게 없으면 기존 내용을 그대로 넣는다. 검색 결과의 가게 이름·주소는 memo에 넣지 않는다.
 - [장소 목록]과 실시간 데이터로 답할 수 없지만 검색하면 답할 수 있는 제주 관련 질문이면 lookup을 채운다. 카페·식당·편의점·주차장·약국처럼 특정 장소나 가게를 찾는 질문은 kind "place", 행사·축제·운영 소식·교통처럼 일반 정보는 kind "web"(장소는 구글 지도, 일반 정보는 구글 검색으로 찾는다). query는 검색어로 바로 쓸 수 있게 지역명을 넣어 짧게 쓴다(예: "제주대학교 카페"). 이때 answer는 "찾아볼게요" 한 문장, picks는 비운다.
 - [검색 결과]가 주어지면 그 결과에 있는 내용만으로 답하고 lookup은 비운다. 장소는 이름과 위치를 2~3곳까지 알려 주고, 결과에 없는 영업시간·메뉴·가격은 지어내지 말고 "출발 전 확인이 필요해요"라고 말한다. 결과가 없으면 찾지 못했다고 솔직히 말한다.
-JSON만 출력한다: {"answer":"...","loc":"지역 id 또는 null","day":0,"picks":[{"name":"장소 이름","why":"이 장소를 고른 이유 한 문장","time":"추천 시간대"}],"lookup":{"kind":"place 또는 web","query":"검색어"}}`;
+JSON만 출력한다: {"answer":"...","loc":"지역 id 또는 null","day":0,"picks":[{"name":"장소 이름","why":"이 장소를 고른 이유 한 문장","time":"추천 시간대"}],"lookup":{"kind":"place 또는 web","query":"검색어"},"memo":"사용자 조건 요약"}`;
 
 const SCHEMA = {
   type: 'OBJECT', required: ['answer', 'picks'],
   properties: {
-    answer: { type: 'STRING' }, loc: { type: 'STRING', nullable: true }, day: { type: 'INTEGER' },
+    answer: { type: 'STRING' }, memo: { type: 'STRING' }, loc: { type: 'STRING', nullable: true }, day: { type: 'INTEGER' },
     lookup: { type: 'OBJECT', nullable: true, properties: { kind: { type: 'STRING', enum: ['place', 'web'] }, query: { type: 'STRING' } } },
     picks: { type: 'ARRAY', items: { type: 'OBJECT', required: ['name', 'why'], properties: { name: { type: 'STRING' }, why: { type: 'STRING' }, time: { type: 'STRING' } } } }
   }
@@ -108,7 +111,7 @@ functions.http('agent', async (req, res) => {
   const ip = (req.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
   if (limited(ip)) { res.status(429).json({ error: 'rate_limited' }); return; }
 
-  const msgs = Array.isArray(req.body && req.body.messages) ? req.body.messages.slice(-9) : [];
+  const msgs = Array.isArray(req.body && req.body.messages) ? req.body.messages.slice(-13) : [];
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user' || JSON.stringify(msgs).length > 80000) { res.status(400).json({ error: 'bad_request' }); return; }
   try {
     const body = {
@@ -140,7 +143,7 @@ functions.http('agent', async (req, res) => {
           const P = await places(q);
           if (P) { // shown as-is in the app; the answer text is fixed, not written from the results
             const answer = P.length ? `구글 지도에서 "${q}"(으)로 찾은 곳이에요. 영업시간과 운영 여부는 출발 전 확인이 필요해요.` : `구글 지도에서 "${q}"(으)로 찾은 곳이 없어요. 검색어를 바꿔 다시 물어봐 주세요.`;
-            res.json({ text: JSON.stringify({ answer, picks: [], day: 0, loc: null }), model: a.used, via: KEY ? 'aistudio' : 'vertex', finish: a.finish, searched: 'maps', places: P.slice(0, 5), sources: [] });
+            res.json({ text: JSON.stringify({ answer, picks: [], day: 0, loc: null, memo: typeof o.memo === 'string' ? o.memo : undefined }), model: a.used, via: KEY ? 'aistudio' : 'vertex', finish: a.finish, searched: 'maps', places: P.slice(0, 5), sources: [] });
             return;
           }
         }

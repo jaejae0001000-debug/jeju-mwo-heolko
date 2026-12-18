@@ -77,6 +77,10 @@ body.chat main{opacity:0;visibility:hidden}
 .ap-h{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700}
 .ap-h svg{width:20px;height:20px;flex:none}
 .ap-x{margin-left:auto;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.ap-r{display:grid;place-items:center}
+.ap-r svg{width:18px;height:18px}
+.ap-r+.ap-x{margin-left:0}
+.ap-sep{align-self:center;font-size:12px;opacity:.75;padding:2px 10px}
 .ap-log{flex:1;min-height:0;overflow:auto;margin:12px 0;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.5}
 .bb{max-width:90%;padding:10px 13px;border-radius:18px}
 .bb.a{background:rgba(255,255,255,.2);border-top-left-radius:6px}
@@ -385,7 +389,7 @@ body.chat main{opacity:0;visibility:hidden}
 <div class="cpop" id="mrec" role="dialog" aria-modal="true" aria-label="나의 제주 기록" aria-hidden="true" inert></div>
 <div class="fx" id="fx" aria-hidden="true"></div>
 <div class="ap" id="ap" role="dialog" aria-label="Agent에게 물어보기" aria-hidden="true" inert>
- <div class="ap-h"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>오늘 제주 Agent<button type="button" class="ap-x" id="apx" aria-label="닫기">×</button></div>
+ <div class="ap-h"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>오늘 제주 Agent<button type="button" class="ap-x ap-r" id="apr" aria-label="대화 새로 시작" title="대화 새로 시작"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button><button type="button" class="ap-x" id="apx" aria-label="닫기">×</button></div>
  <div class="ap-note" id="apnote" hidden>미리보기라 실시간 날씨·장소 검색이 꺼져 있어요. <a href="https://jaejae0001000-debug.github.io/jeju-mwo-heolko/docs/%EB%82%A0%EC%94%A8%EB%B0%B0%EA%B2%BD-%EB%8D%B0%EB%AA%A8.html" target="_blank" rel="noopener">전체 기능으로 열기</a></div>
  <div class="ap-log" id="aplog" aria-live="polite"></div>
  <div class="ap-c" id="apc"><button type="button">내일 플랜 짜 줘</button><button type="button">오후에 비 온대</button><button type="button">바다 보고 싶어</button><button type="button">아이랑 갈 만한 곳</button><button type="button">지금 뭐 하지?</button></div>
@@ -835,17 +839,20 @@ const aiCall=async(msgs,data)=>{if(AI)return AI.json(msgs);
  if(r.status===429)throw{code:'rate_limited'};if(!r.ok){let e='upstream';try{e=(await r.json()).error||e}catch(_){}throw{code:e}}const j=await r.json();
  const t=String(j.text||'').replace(/^```(?:json)?\s*|\s*```$/g,'');let o;try{o=JSON.parse(t)}catch(_){const m=t.match(/\{[\s\S]*\}/);if(!m)throw{code:'bad_json'};o=JSON.parse(m[0])}
  if(o&&j.searched){o._via=j.searched;o._src=Array.isArray(j.sources)?j.sources.filter(x=>x&&/^https:\/\//.test(x.url)).slice(0,4):[];o._places=Array.isArray(j.places)?j.places.slice(0,5):[]}return o};
-const HIST=[];
+const HIST=[];let MEMO='';
 const SYS=`너는 "오늘 제주 뭐 헐코?" 앱의 제주 여행 Agent다. 여행객이 지금 날씨·물때·제철에 맞는 자연 경험을 고르도록 돕는다.
 규칙:
 - 아래 실시간 데이터만 근거로 판단한다. 데이터에 없는 운영 시간·요금·배 시간·통제 여부는 지어내지 말고 "출발 전 확인이 필요해요"라고 말한다.
 - 장소는 반드시 [장소 목록]에 있는 이름을 글자 그대로 써서 최대 3곳 고른다. 비·강풍·눈이면 해안과 오름을 빼고 숲·실내를 고르고, 강수확률이 높은 지역이면 날씨가 나은 다른 지역을 제안한다.
 - 추천에 꼭 필요한 조건(누구와 가는지, 몇 시까지 있을 수 있는지 등)을 몰라서 답이 크게 달라질 때만, picks는 비우고 answer로 짧게 한 가지를 되묻는다. 이미 대화에서 들은 조건은 다시 묻지 않는다.
 - 사용자가 특정 지역을 말했거나 다른 지역으로 옮기는 게 낫다면 그 지역 id를 loc에 넣고, 아니면 null.
-- answer는 한국어 존댓말 2~3문장. 왜 그렇게 골랐는지 날씨·바람·강수확률·물때 숫자를 하나 이상 넣는다.
+- answer는 한국어 존댓말 2~3문장. 장소를 추천할 때는 왜 그렇게 골랐는지 날씨·바람·강수확률·물때 숫자를 하나 이상 넣는다.
 - 질문이 내일·모레에 관한 것이면 그날 예보의 시간대(오전·오후·저녁)로 일정을 짠다. 비·강풍 시간대엔 숲·실내, 맑은 시간대엔 오름·해안, 물때가 간조인 시간엔 해안 명소를 넣는다. picks마다 time(예: "오전 9~11시")을 넣고 day에 1(내일) 또는 2(모레)를 넣는다. 오늘이면 day는 0.
-- 장소 추천이 필요 없는 질문이면 picks는 빈 배열로 둔다. 제주 여행과 상관없는 요청은 정중히 앱의 역할을 안내한다.
-JSON만 출력한다: {"answer":"...","loc":"지역 id 또는 null","day":0,"picks":[{"name":"장소 이름","why":"이 장소를 고른 이유 한 문장","time":"추천 시간대"}]}`;
+- 장소 추천이 필요 없는 질문이면 picks는 빈 배열로 둔다.
+- 제주 여행과 관련된 일반 대화(음식·문화·사투리·역사·준비물·교통 팁·여행 고민 등)는 장소 추천 없이 일반 지식으로 자연스럽게 답한다(2~4문장). 확실하지 않은 사실, 특히 영업시간·요금·운행 시간·통제 여부는 단정하지 말고 확인이 필요하다고 말한다.
+- 인사나 가벼운 잡담에는 짧고 친근하게 응대하고, 자연스럽게 오늘 제주 여행 이야기로 이어 간다. 제주 여행과 무관한 전문 상담(의료·법률·투자 등)이나 위험한 요청만 정중히 앱의 역할을 안내한다.
+- [기억해 둔 사용자 정보]가 있으면 참고해서 이미 아는 조건은 다시 묻지 않는다. memo에는 지금까지 알게 된 사용자 조건(누구와, 일정과 남은 시간, 숙소나 머무는 지역, 관심사, 피하고 싶은 것)을 한국어 150자 이내로 정리해 매번 넣는다. 새로 알게 된 게 없으면 기존 내용을 그대로 넣는다.
+JSON만 출력한다: {"answer":"...","loc":"지역 id 또는 null","day":0,"picks":[{"name":"장소 이름","why":"이 장소를 고른 이유 한 문장","time":"추천 시간대"}],"memo":"사용자 조건 요약"}`;
 const fcData=dd=>{const L=LOC[loc];if(!dd)return`[내일·모레 요약 · ${L.n}] `+[1,2].map(d=>{const D=dayData(loc,d);return D?`${DAYN[d]} ${wDesc(D.code)} ${D.tmin}~${D.tmax}° 강수확률 ${D.pp}%`:''}).filter(Boolean).join(' / ');
  const D=dayData(loc,dd);if(!D)return`[${DAYN[dd]} 예보] 없음`;
  return`[${DAYN[dd]} 예보 · ${L.n}]
@@ -858,7 +865,7 @@ const ctxData=(dd=0)=>{const L=LOC[loc],w=LV.w||{},td=tideTxt(loc);
  const ar=LIDS.map(id=>{const x=w[id];return x?`${id}(${LOC[id].n}): ${wDesc(x.code)} ${x.t}°(체감 ${x.fl}°), 바람 ${x.ws.toFixed(1)}m/s 돌풍 ${x.gu.toFixed(1)}m/s, 앞으로 6시간 강수확률 최대 ${x.pp}%`:`${id}(${LOC[id].n}): 실시간 데이터 없음`}).join('\n');
  const pl=(dd?PL:PL.filter(isOpen)).map(i=>`${i[0]} | ${i[1]} | 권역 ${i[6]} | 어울리는 날씨 ${i[5]} | ${i[3].join('/')} | ${i[4]?'미션: '+i[4]:'자유 관람'} | ${dd?'가능 시간 '+fmt(tv(i[7][0]))+'~'+fmt(tv(i[7][1])):'추천 시간 '+lab(i)[1].split(' · ').pop()}`).join('\n');
  const wv=LV.wv&&LV.wv[tideIdx(loc)];
- return `지금: ${new Date().toLocaleDateString('ko-KR')} ${hm(now)}, 12월 제철: 방어·감귤·동백
+ return (MEMO?'[기억해 둔 사용자 정보]\n'+MEMO+'\n\n':'')+`지금: ${new Date().toLocaleDateString('ko-KR')} ${hm(now)}, 12월 제철: 방어·감귤·동백
 사용자 위치: ${loc}(${L.n}), 가까운 권역 순서 ${L.o.join('>')}${GEO?' (실제 현재 위치)':''}
 일몰: ${hm(SS)} / 물때(${L.n} 근처 해수면 예측): ${td?td.txt:'정보 없음'}${wv!=null?' / 파고 '+wv.toFixed(1)+'m':''}
 [지역별 실시간 날씨 · Open-Meteo]
@@ -890,7 +897,20 @@ let apOpen=()=>{},apAsk=()=>{};
 {const ap=el('ap'),lg=el('aplog'),qi=el('apq'),ag=el('agent');let busy=false;
 const say=(w,t)=>{const d=document.createElement('div');d.className='bb '+w;d.textContent=t;lg.appendChild(d);lg.scrollTop=lg.scrollHeight;return d};
 const wait=ms=>new Promise(r=>setTimeout(r,rm?0:ms));
-const open=(focus=true)=>{document.body.classList.add('chat');ap.classList.add('on');ap.inert=false;ap.removeAttribute('aria-hidden');ag.style.visibility='hidden';if(!lg.children.length)say('a','안녕하세요! 지금 날씨와 물때를 보고 오늘 갈 곳을 골라 드릴게요. 무엇이 궁금하세요?');if(focus)setTimeout(()=>qi.focus({preventScroll:true}),rm?0:200)};
+/* chat memory: the conversation, recent turns for the AI and a short memo of the user's conditions stay on this device (localStorage) for 30 days.
+   Google Maps results are never saved (Maps terms): only a note that they were shown. */
+const GREET='안녕하세요! 지금 날씨와 물때를 보고 오늘 갈 곳을 골라 드릴게요. 무엇이 궁금하세요?';
+const SK='jejuChat',LOG=[];
+const keep=()=>{try{localStorage.setItem(SK,JSON.stringify({log:LOG,hist:HIST.slice(-12),memo:MEMO,at:Date.now()}))}catch(_){}};
+const note=(w,t)=>{LOG.push({w,t:String(t||'').slice(0,1200)});while(LOG.length>40)LOG.shift();keep()};
+try{const sv=JSON.parse(localStorage.getItem(SK)||'null');
+ if(sv&&Date.now()-sv.at<30*864e5&&Array.isArray(sv.log)){
+  sv.log.forEach(m=>{if(m&&(m.w==='u'||m.w==='a')&&typeof m.t==='string'){LOG.push(m);say(m.w,m.t)}});
+  if(Array.isArray(sv.hist))HIST.push(...sv.hist.filter(h=>h&&(h.role==='user'||h.role==='assistant')&&typeof h.content==='string').slice(-12));
+  if(typeof sv.memo==='string')MEMO=sv.memo.slice(0,300);
+  if(LOG.length){const d=document.createElement('div');d.className='ap-sep';d.textContent='지난 대화를 이어서 할게요';lg.appendChild(d)}}}catch(_){}
+const reset=()=>{if(busy)return;LOG.length=0;HIST.length=0;MEMO='';try{localStorage.removeItem(SK)}catch(_){}lg.innerHTML='';say('a',GREET);note('a',GREET);qi.focus({preventScroll:true})};
+const open=(focus=true)=>{document.body.classList.add('chat');ap.classList.add('on');ap.inert=false;ap.removeAttribute('aria-hidden');ag.style.visibility='hidden';if(!lg.children.length){say('a',GREET);note('a',GREET)}if(focus)setTimeout(()=>qi.focus({preventScroll:true}),rm?0:200)};
 const close=()=>{document.body.classList.remove('chat');ap.classList.remove('on');ap.inert=true;ap.setAttribute('aria-hidden','true');ag.style.visibility='';ag.focus({preventScroll:true})};
 const intent=s=>{
 const L=LOC[loc];
@@ -913,7 +933,8 @@ const askAI=async s=>{const box=say('a','실시간 데이터를 확인하고 있
   if(c==='not_granted')AI=null;box.remove();AIF=c==='billing'?'AI 사용 한도에 걸려 규칙으로 고른 답이에요':c==='not_granted'?'AI 사용이 허용되지 않아 규칙으로 고른 답이에요':'AI 답을 받지 못해 규칙으로 고른 답이에요';return false}
  ul.children[2].classList.add('ok');
  const ans=r&&typeof r.answer==='string'&&r.answer.trim()?r.answer.trim():'답을 정리하지 못했어요. 다시 물어봐 주세요.';
- HIST.push({role:'user',content:s},{role:'assistant',content:ans});while(HIST.length>8)HIST.shift();
+ HIST.push({role:'user',content:s},{role:'assistant',content:ans});while(HIST.length>12)HIST.shift();
+ if(r&&typeof r.memo==='string'&&r.memo.trim())MEMO=r.memo.trim().slice(0,300);
  if(r&&typeof r.loc==='string'&&LOC[r.loc]&&r.loc!==loc)setLoc(r.loc,false);
  if(auto){clearInterval(auto);auto=null}
  const dd=r&&[0,1,2].includes(r.day)?r.day:dq;
@@ -921,6 +942,7 @@ const askAI=async s=>{const box=say('a','실시간 데이터를 확인하고 있
  set(liveOn&&LV.w?liveK(loc)||k:k,true);if(picks.length){recs(picks);el('rs').textContent=dd?DAYN[dd]+' 플랜 · Agent가 예보로 짰어요':'Agent가 실시간 날씨로 골랐어요'}
  if(r&&r._via){const li=document.createElement('li');li.className='ok';li.textContent=(r._via==='maps'?'구글 지도 장소 검색':'구글 검색')+'으로 찾아봤어요';ul.appendChild(li)}
  const a=say('a',ans);if(picks.length)goBtn(a);
+ note('a',ans+(r&&r._places&&r._places.length?'\n(구글 지도 검색 결과는 저장하지 않아요. 다시 물어보면 새로 찾아 드려요.)':''));
  /* Google Maps results: shown as returned (not rewritten, not saved), with the required "Google Maps" attribution */
  if(r&&r._places&&r._places.length){const pl=document.createElement('ol');pl.className='ap-pl';
   r._places.forEach(p=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=String(p.name||'');li.appendChild(b);
@@ -929,10 +951,10 @@ const askAI=async s=>{const box=say('a','실시간 데이터를 확인하고 있
   const at=document.createElement('div');at.className='ap-attr';at.setAttribute('translate','no');at.textContent='Google Maps';a.append(pl,at);lg.scrollTop=lg.scrollHeight}
  if(r&&r._src&&r._src.length){const sd=document.createElement('div');sd.className='ap-src';sd.append('출처 ');r._src.forEach(x=>{const l=document.createElement('a');l.href=x.url;l.target='_blank';l.rel='noopener';l.textContent=String(x.title||'링크').slice(0,40);sd.appendChild(l)});a.appendChild(sd);lg.scrollTop=lg.scrollHeight}
  return true};
-const ask=async s=>{s=s.trim();if(!s||busy)return;if(/내 기록|기록 보|배지|도장|칭호/.test(s)){qi.value='';say('u',s);say('a','나의 제주 기록을 열게요.');setTimeout(()=>{close();recOpen()},rm?0:600);return}busy=true;qi.value='';say('u',s);
+const ask=async s=>{s=s.trim();if(!s||busy)return;if(/내 기록|기록 보|배지|도장|칭호/.test(s)){qi.value='';say('u',s);say('a','나의 제주 기록을 열게요.');setTimeout(()=>{close();recOpen()},rm?0:600);return}busy=true;qi.value='';say('u',s);note('u',s);
 const f=findLoc(s);if(f)setLoc(f,false);
 AIF='';if((AI||RELAY)&&await askAI(s)){busy=false;return}
-if(!onTopic(s)){await wait(400);say('a','그 질문은 아직 답할 수 없어요. 저는 지금 날씨·물때·제철을 보고 제주 자연 명소와 하루 일정을 골라 드려요. "바다 보고 싶어", "내일 플랜 짜 줘"처럼 물어봐 주세요.'+(AIF?' ('+AIF.replace('규칙으로 고른 답이에요','정해진 범위 안에서만 답해요')+')':''));busy=false;return}
+if(!onTopic(s)){await wait(400);note('a',say('a','그 질문은 아직 답할 수 없어요. 저는 지금 날씨·물때·제철을 보고 제주 자연 명소와 하루 일정을 골라 드려요. "바다 보고 싶어", "내일 플랜 짜 줘"처럼 물어봐 주세요.'+(AIF?' ('+AIF.replace('규칙으로 고른 답이에요','정해진 범위 안에서만 답해요')+')':'')).textContent);busy=false;return}
 const it=intent(s);const LW=liveOn&&LV.w&&LV.w[loc];
 if(LW){it.w=liveK(loc)||k;it.st=liveSt();if(!it.r)it.a=jo(LOC[loc].n,'은','는')+' 지금 '+wDesc(LW.code)+' '+LW.t+'°, 바람 초속 '+Math.round(LW.ws)+'m, 앞으로 6시간 강수확률 '+LW.pp+'%예요. 이 날씨에 맞는 곳을 추천 카드에 띄워 둘게요.'}
 const DQ=dayOf(s),PD=DQ&&liveOn?planDay(loc,DQ):null;if(PD){it.st=PD.st;it.a=PD.a;it.r=PD.list;it.rs=PD.rs}
@@ -940,7 +962,7 @@ const box=say('a','데이터를 골라 확인하고 있어요'),ul=document.crea
 it.st.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.appendChild(ul);lg.scrollTop=lg.scrollHeight;
 for(const li of ul.children){await wait(650);li.classList.add('ok')}
 await wait(300);if(auto){clearInterval(auto);auto=null}set(it.w);if(it.r){recs(it.r);el('rs').textContent=it.rs}
-const ans=say('a',it.a+(LW?' ('+(AIF||'AI 없이 규칙으로 고른 답')+' · 실시간 날씨 반영)':' (시연용 예시 답변)')),go=document.createElement('button');go.type='button';go.className='ap-go';go.textContent='추천 카드 보기';go.addEventListener('click',()=>{close();el('rh').scrollIntoView({block:'start',behavior:rm?'auto':'smooth'})});ans.appendChild(go);lg.scrollTop=lg.scrollHeight;busy=false};
+const ans=say('a',it.a+(LW?' ('+(AIF||'AI 없이 규칙으로 고른 답')+' · 실시간 날씨 반영)':' (시연용 예시 답변)')),go=document.createElement('button');go.type='button';go.className='ap-go';go.textContent='추천 카드 보기';go.addEventListener('click',()=>{close();el('rh').scrollIntoView({block:'start',behavior:rm?'auto':'smooth'})});note('a',ans.textContent);ans.appendChild(go);lg.scrollTop=lg.scrollHeight;busy=false};
 document.querySelectorAll('#apc button').forEach(b=>b.addEventListener('click',()=>ask(b.textContent)));
 {const c=el('apc');let sx=0,sl=0,drag=false,moved=false;
  const edge=()=>{const m=c.scrollWidth-c.clientWidth;c.classList.toggle('fl',c.scrollLeft>2);c.classList.toggle('fr',c.scrollLeft<m-2)};
@@ -953,6 +975,7 @@ document.querySelectorAll('#apc button').forEach(b=>b.addEventListener('click',(
  c.addEventListener('dragstart',e=>e.preventDefault());edge()}
 el('apf').addEventListener('submit',e=>{e.preventDefault();ask(qi.value)});
 el('apx').addEventListener('click',close);
+el('apr').addEventListener('click',reset);
 ap.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 apOpen=open;apAsk=ask}
 el('ask').addEventListener('submit',e=>{e.preventDefault();const s=el('q').value;el('q').value='';apOpen(false);apAsk(s||'지금 뭐 하지?')});
