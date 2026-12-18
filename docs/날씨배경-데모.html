@@ -206,6 +206,11 @@ body.chat main{opacity:0;visibility:hidden}
 .spx-c .spx-w{opacity:.85}
 .spx-a{display:flex;gap:8px;margin-top:10px}
 .spx-a a{flex:1;min-height:40px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;font-size:13.5px;font-weight:600}
+.spx-t{display:flex;gap:6px;overflow-x:auto;margin:0 -2px 12px;padding:2px;scrollbar-width:none}
+.spx-t::-webkit-scrollbar{display:none}
+.spx-t button{flex:none;display:flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.spx-t button[aria-selected=true]{background:rgba(255,255,255,.88);color:#2b3a48;border-color:transparent}
+.spx-t i{font-style:normal;font-size:11px;font-weight:700;opacity:.7}
 .mb:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .mb.pop{animation:mbp .55s cubic-bezier(.2,1.6,.4,1)}
 @keyframes mbp{40%{transform:scale(1.3)}}
@@ -371,7 +376,7 @@ body.chat main{opacity:0;visibility:hidden}
 <button type="button" data-l="namwon">서귀포시 남원읍<span>남동부</span></button>
 <button type="button" data-l="pyoseon">서귀포시 표선면<span>남동부</span></button>
 <button type="button" data-l="east">서귀포시 성산읍<span>동부</span></button>
-</div><span class="tr"><button type="button" class="ps" id="pstar" aria-haspopup="dialog" aria-controls="spx" aria-label="지금만 볼 수 있는 특별 전시" hidden><svg viewBox="0 0 7 7" aria-hidden="true"><path fill="#ffe58a" d="M3 0h1v2H3zM2 2h3v1H2zM0 3h7v1H0zM2 4h3v1H2zM3 5h1v2H3z"/><path fill="#fff" d="M3 3h1v1H3z"/></svg></button><button type="button" class="glass mb" id="mbtn" aria-haspopup="dialog" aria-controls="mrec" aria-label="나의 제주 기록 · 미션 2개 완료"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg><b id="mcnt">2</b></button><span class="glass chip" id="wchip">12° 맑음</span></span></div>
+</div><span class="tr"><button type="button" class="ps" id="pstar" aria-haspopup="dialog" aria-controls="spx" aria-label="지금 제주에서만: 전시·마켓·팝업·공연·축제" hidden><svg viewBox="0 0 7 7" aria-hidden="true"><path fill="#ffe58a" d="M3 0h1v2H3zM2 2h3v1H2zM0 3h7v1H0zM2 4h3v1H2zM3 5h1v2H3z"/><path fill="#fff" d="M3 3h1v1H3z"/></svg></button><button type="button" class="glass mb" id="mbtn" aria-haspopup="dialog" aria-controls="mrec" aria-label="나의 제주 기록 · 미션 2개 완료"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg><b id="mcnt">2</b></button><span class="glass chip" id="wchip">12° 맑음</span></span></div>
  <div class="glass cond">
   <div><span>날씨</span><b id="c1">맑음</b></div>
   <div><span>물때·예시</span><b id="c2">15시 간조</b></div>
@@ -412,7 +417,7 @@ body.chat main{opacity:0;visibility:hidden}
 <div class="cmb" id="cmb"></div>
 <div class="cpop" id="rwd" role="dialog" aria-modal="true" aria-label="미션 완료" aria-hidden="true" inert></div>
 <div class="cpop" id="mrec" role="dialog" aria-modal="true" aria-label="나의 제주 기록" aria-hidden="true" inert></div>
-<div class="cpop" id="spx" role="dialog" aria-modal="true" aria-label="지금만 볼 수 있는 특별 전시" aria-hidden="true" inert></div>
+<div class="cpop" id="spx" role="dialog" aria-modal="true" aria-label="지금 제주에서만" aria-hidden="true" inert></div>
 <div class="fx" id="fx" aria-hidden="true"></div>
 <div class="ap" id="ap" role="dialog" aria-label="Agent에게 물어보기" aria-hidden="true" inert>
  <div class="ap-h"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>오늘 제주 Agent<button type="button" class="ap-x ap-r" id="apr" aria-label="대화 새로 시작" title="대화 새로 시작"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button><button type="button" class="ap-x" id="apx" aria-label="닫기">×</button></div>
@@ -548,16 +553,46 @@ const recHTML=fresh=>{const n=DONE.length,T=mtitle(n),A=new Set(DONE.map(d=>d.a)
 <div class="prog"><div class="zpt">${mic('gift')}<div><b>ZPT 거점 음료 할인</b><span>${n>=MZ?'달성했어요 · 거점에서 이 화면을 보여 주세요':`미션 ${MZ-n}개 더 깨면 받아요`}</span></div></div>${mbar(Math.min(100,n/MZ*100),Math.min(100,n/MZ*100))}</div>
 <p class="cnote">시연용 기록이에요. 처음 두 개는 예시로 넣었고, 기록은 이 기기의 브라우저에만 저장돼요. ZPT 거점 보상은 협의 전 예시입니다.</p>`};
 const recOpen=(fresh=null,ret)=>mopen('mrec',recHTML(fresh),ret||el('mbtn'))
-const SPX=[{t:'료지 이케다 개인전',p:'하우스오브레퓨즈',a:'제주시 애월읍 하소로 735',s:'2026-09-24',e:'2027-01-18',d:'데이터와 소리를 빛과 영상으로 바꾸는 일본 미디어 아티스트예요. 약 1,000㎡ 공간에 국내 개인전 가운데 가장 많은 작품이 나오고, 세계 처음 공개하는 신작도 있어요.',w:'비 오거나 바람 센 날 넣기 좋은 실내 코스예요. 애월 노을 코스와 같은 날 묶어도 좋아요.',src:'https://www.hankyung.com/article/202609234301i',q:'하우스오브레퓨즈'},
-{t:'서정화 개인전 「사르르 사르르 그리고」',p:'제주특별자치도 민속자연사박물관',a:'제주시 삼성로 40',s:'2026-12-15',e:'2027-01-10',d:'제주에 사는 한지 작가가 물에 불린 닥죽을 손으로 빚어 눈꽃처럼 만든 작품 20점이에요. 닥죽 조각 700여 개로 제주의 겨울을 표현했어요.',w:'한 달도 안 되는 짧은 전시예요. 박물관 상설 전시와 함께 보면 비 오는 날 반나절 코스가 돼요.',src:'https://www.kclassicnews.com/news/article.html?no=236086',q:'제주특별자치도 민속자연사박물관'},
-{t:'오영종(50BELL) 「The Red Room」',p:'산지천갤러리 1층 윈도우 갤러리',a:'제주시 중앙로3길 36',s:'2026-10-28',e:'2027-02-28',d:'작가의 몸을 지나간 빛을 아날로그 필름에 남긴 붉은 사진 작품 5점과 공개하지 않았던 작가 노트를 보여 줘요. 사진을 찍는다는 게 무엇인지 묻는 전시예요.',h:'무료 · 화~일 10~18시 · 월요일·공휴일 휴관',w:'유리창 너머로 보는 전시라 문 닫은 시간에도 밖에서 볼 수 있어요. 동문시장 야시장 가는 길에 들르기 좋아요.',src:'https://popga.co.kr/en/popup/14993',q:'산지천갤러리'},
-{t:'김영갑 기증 사진전 「찰나의 영원, 제주를 담다」',p:'국립제주박물관',a:'제주시 일주동로 17',s:'2026-06-16',e:'2027-03-01',d:'평생 제주의 오름과 바람을 찍은 사진가 김영갑의 기증 작품전이에요. 흑백 사진부터 1990년대 가로로 긴 사진, 두모악 갤러리 이야기까지 4부로 나뉘어 있어요.',h:'무료 · 화~일 9~18시 · 월요일 휴관',w:'11월에 2·3부 작품을 바꿔 걸어서, 가을 전에 봤어도 다시 볼 만해요. 오름 가기 전에 보면 풍경이 다르게 보여요.',src:'https://www.mcst.go.kr/kor/s_culture/culture/cultureView.jsp?pSeq=71068',q:'국립제주박물관'}];
+const A1='https://view.asiae.co.kr/article/2026121812202357243',A2='https://view.asiae.co.kr/article/2026121313343762300';
+const SPXT=[['ex','전시'],['mk','마켓'],['pu','팝업'],['sh','공연·라이브'],['fe','축제·체험']];
+const SPX=[
+{k:'ex',t:'료지 이케다 개인전',p:'하우스오브레퓨즈',a:'제주시 애월읍 하소로 735',s:'2026-09-24',e:'2027-01-18',d:'데이터와 소리를 빛과 영상으로 바꾸는 일본 미디어 아티스트예요. 약 1,000㎡ 공간에 국내 개인전 가운데 가장 많은 작품이 나오고, 세계 처음 공개하는 신작도 있어요.',src:'https://www.hankyung.com/article/202609234301i',q:'하우스오브레퓨즈'},
+{k:'ex',t:'서정화 개인전 「사르르 사르르 그리고」',p:'제주특별자치도 민속자연사박물관',a:'제주시 삼성로 40',s:'2026-12-15',e:'2027-01-10',d:'제주에 사는 한지 작가가 물에 불린 닥죽을 손으로 빚어 눈꽃처럼 만든 작품 20점이에요. 닥죽 조각 700여 개로 제주의 겨울을 표현했어요.',src:'https://www.kclassicnews.com/news/article.html?no=236086',q:'제주특별자치도 민속자연사박물관'},
+{k:'ex',t:'오영종(50BELL) 「The Red Room」',p:'산지천갤러리 1층 윈도우 갤러리',a:'제주시 중앙로3길 36',s:'2026-10-28',e:'2027-02-28',h:'무료 · 화~일 10~18시 · 월요일·공휴일 휴관',d:'작가의 몸을 지나간 빛을 아날로그 필름에 남긴 붉은 사진 작품 5점과 작가 노트를 보여 줘요. 유리창 너머로 보는 전시라 문 닫은 시간에도 밖에서 볼 수 있어요.',src:'https://popga.co.kr/en/popup/14993',q:'산지천갤러리'},
+{k:'ex',t:'김영갑 기증 사진전 「찰나의 영원, 제주를 담다」',p:'국립제주박물관',a:'제주시 일주동로 17',s:'2026-06-16',e:'2027-03-01',h:'무료 · 화~일 9~18시 · 월요일 휴관',d:'평생 제주의 오름과 바람을 찍은 사진가 김영갑의 기증 작품전이에요. 흑백 사진부터 1990년대 가로로 긴 사진, 두모악 갤러리 이야기까지 4부로 나뉘어 있어요.',src:'https://www.mcst.go.kr/kor/s_culture/culture/cultureView.jsp?pSeq=71068',q:'국립제주박물관'},
+{k:'ex',t:'「무제 Untitled : 의도적 부재」',p:'기당미술관 기획전시실',a:'서귀포시',e:'2027-02-21',d:'제목이 없는 소장품 20여 점을 모은 전시예요. 관람객이 작품에 직접 제목을 붙여 보는 참여 프로그램도 있어요.',src:A1,q:'기당미술관'},
+{k:'ex',t:'이중섭 아카이브 전시 5부 「1956-1986년」',p:'이중섭미술관 창작스튜디오 전시실',a:'서귀포시',e:'2027-01-31',h:'무료 · 월요일 휴관',d:'화가 이중섭이 세상을 떠난 뒤 30년 동안의 기록을 모은 아카이브 전시예요.',src:A1,q:'이중섭미술관'},
+{k:'ex',t:'「형형색색(形形色色): 네 개의 세계」',p:'감귤박물관 2층 기획전시실',a:'서귀포시',e:'2027-02-14',d:'점자 안내와 수어·음성 해설을 갖춘, 누구나 함께 보는 특별전이에요.',src:A1,q:'서귀포 감귤박물관'},
+{k:'ex',t:'「김택화: 제주의 풍경」',p:'김택화미술관',a:'제주시',e:'2026-12-31',d:'제주 풍경을 그린 화가 김택화의 그림을 모은 전시예요. 연말까지만 열려요.',src:A1,q:'김택화미술관'},
+{k:'mk',t:'제주 비치 크리스마스 (자구리 크리스마스 빌리지)',p:'자구리문화예술공원',a:'서귀포시 서귀동',s:'2026-12-17',e:'2026-12-24',h:'무료 · 매일 18~22시',d:'바닷가 크리스마스 마을이에요. 제주 크리에이터들의 윈터 마켓과 플리마켓, 체험 부스, 큰 포토존이 있어요.',src:A1,q:'자구리문화예술공원'},
+{k:'mk',t:'바이나흐튼 크리스마스 마켓',p:'바이나흐튼 크리스마스 박물관 앞마당',a:'서귀포시 안덕면 평화로 654',s:'2026-11-21',e:'2027-01-03',h:'마켓 무료 · 12/25까지 16~20시, 12/26부터 14~18시',d:'독일식 크리스마스 마켓이에요. 뱅쇼, 와플, 수공예품 부스가 있고 박물관 입장료는 따로 있어요.',src:A1,q:'바이나흐튼 크리스마스 박물관'},
+{k:'mk',t:'제주신화월드 플리마켓',p:'제주신화월드 신화쇼핑스트리트',a:'서귀포시 안덕면',s:'2026-12-18',e:'2027-01-02',h:'11~21시',d:'연말 동안 열리는 리조트 플리마켓이에요. 입점 매장에서 3만 원 이상 사면 경품 추첨에 참여할 수 있어요.',src:'https://www.newstap.co.kr/news/articleView.html?idxno=340437',q:'제주신화월드'},
+{k:'pu',t:'원피스 대해적시대 아시아 투어',p:'워터월드 제주',a:'서귀포시 월드컵로 33',s:'2026-07-04',e:'2027-01-03',h:'매일 10~20시 · 입장 마감 19시 · 유료',d:'만화 「원피스」 세계를 걸어 다니며 보는 체험형 전시 팝업이에요. 도민 할인은 현장에서만 돼요.',src:'https://popga.co.kr/popup/7627',q:'워터월드 제주'},
+{k:'sh',t:'연극 「고트(GOTT)」',p:'제주도문예회관 대극장',a:'제주시',s:'2026-12-19',e:'2026-12-19',h:'17시 · 13세 이상 · 유료',d:'관객이 함께 토론에 참여하는 연극이에요.',src:'https://www.jejusori.net/news/articleView.html?idxno=508846',q:'제주도문예회관'},
+{k:'sh',t:'제주교향악단 베토벤 교향곡 9번 「합창」',p:'제주아트센터 대극장',a:'제주시',s:'2026-12-19',e:'2026-12-19',h:'17시 · 1층 1만5천 원, 2층 1만 원',d:'제주합창단·서귀포합창단과 함께하는 연말 합창 교향곡 무대예요.',src:A2,q:'제주아트센터'},
+{k:'sh',t:'정진운·선우정아 크리스마스 공연',p:'자구리 크리스마스 빌리지',a:'서귀포시 서귀동',s:'2026-12-19',e:'2026-12-19',h:'17시 30분',d:'바닷가 크리스마스 마을에서 열리는 야외 공연이에요.',src:A2,q:'자구리문화예술공원'},
+{k:'sh',t:'제주신화월드 연말 공연',p:'신화테마파크',a:'서귀포시 안덕면',s:'2026-12-24',e:'2026-12-25',d:'마술, 풍선 아트, 캐럴 댄스파티로 꾸민 크리스마스 공연이에요.',src:'https://www.newstap.co.kr/news/articleView.html?idxno=340437',q:'제주신화월드 신화테마파크'},
+{k:'sh',t:'나윤선 「Merry Jazz-mas in Jeju」',p:'제주도문예회관 대극장',a:'제주시',s:'2026-12-27',e:'2026-12-27',h:'17시 · 80분 · 7세 이상 · 유료',d:'세계 무대에서 활동하는 재즈 보컬 나윤선의 성탄 재즈 공연이에요.',src:A1,q:'제주도문예회관'},
+{k:'sh',t:'장혜진 겨울 콘서트 「The Rhapsody」',p:'한라아트홀 대극장',a:'제주시',s:'2026-12-27',e:'2026-12-27',h:'17시 · 100분 · 전석 8만8천 원',d:'가수 장혜진의 연말 콘서트예요.',src:A1,q:'한라아트홀'},
+{k:'fe',t:'제주 크리스마스 빌리지',p:'제주성안교회 앞마당·평화의 가로수길',a:'제주시 아라동',s:'2026-11-28',e:'2026-12-25',h:'무료 · 10~21시',d:'트리와 조명으로 꾸민 크리스마스 마을이에요. 예약 없이 들를 수 있어요.',src:A1,q:'제주성안교회'},
+{k:'fe',t:'제1회 세화 오몽 크리스마스 마을',p:'세화리 골목 30곳',a:'제주시 구좌읍',e:'2026-12-31',h:'무료',d:'세화 마을 골목 30곳을 크리스마스로 꾸몄어요. 지도를 보며 혼자 걸어 다니며 보는 방식이에요.',src:A1,q:'세화리'},
+{k:'fe',t:'감귤 따기 체험',p:'감귤박물관 야외 감귤원',a:'서귀포시',e:'2026-12-23',h:'1인 5천 원 · 귤이 떨어지면 일찍 끝나요',d:'직접 귤을 1kg 정도 따 가는 체험이에요.',src:A1,q:'서귀포 감귤박물관'},
+{k:'fe',t:'곶자왈의 크리스마스',p:'제주 곶자왈 일원',a:'제주',e:'2027-01-31',d:'겨울 곶자왈 숲에서 즐기는 크리스마스 행사예요.',src:A1,q:'곶자왈'},
+{k:'fe',t:'비체올린 겨울꽃 & 나비꽃 축제',p:'비체올린',a:'제주시 한경면',e:'2026-12-31',d:'겨울에 피는 꽃을 볼 수 있는 꽃 축제예요.',src:A1,q:'비체올린'},
+{k:'fe',t:'휴애리·카멜리아힐 동백축제',p:'휴애리, 카멜리아힐',a:'서귀포시',e:'2027-01-31',h:'1월 말까지 (정확한 마지막 날은 확인 필요)',d:'붉은 겨울 동백이 피는 정원 두 곳의 동백 축제예요.',src:A1,q:'카멜리아힐'},
+{k:'fe',t:'제34회 성산일출축제',p:'성산일출봉 일원',a:'서귀포시 성산읍',s:'2026-12-31',e:'2027-01-01',d:'새해 카운트다운 불꽃놀이, 밤 조명 쇼, 새해 첫 해돋이 행사가 열려요.',src:A1,q:'성산일출봉'}];
 const day0=s=>{const d=s?new Date(s+'T00:00:00'):new Date();d.setHours(0,0,0,0);return d};
-const spxNow=()=>SPX.filter(x=>day0(x.s)<=day0()&&day0(x.e)>=day0()).sort((a,b)=>day0(a.e)-day0(b.e));
 const ymd=s=>{const[,m,d]=s.split('-');return +m+'월 '+(+d)+'일'};
-const spxHTML=()=>`<div class="ch"><b>지금만 볼 수 있는 전시</b><button type="button" class="ap-x" data-x="close" data-f aria-label="특별 전시 닫기">×</button></div><p class="spx-s">잘 알려지지 않았지만 지금 제주에서만 볼 수 있는 전시를 골라 뒀어요</p>${spxNow().map(x=>{const n=Math.round((day0(x.e)-day0())/864e5);return`<div class="spx-c"><span class="spx-d">${n?'D-'+n:'오늘 종료'} · ${ymd(x.e)}까지</span><b>${esc(x.t)}</b><span class="spx-p">${esc(x.p)} · ${esc(x.a)}</span>${x.h?`<span class="spx-p">${esc(x.h)}</span>`:''}<p>${esc(x.d)}</p><p class="spx-w">${esc(x.w)}</p><div class="spx-a"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.q+' '+x.a)}" target="_blank" rel="noopener">지도에서 보기</a><a href="${x.src}" target="_blank" rel="noopener">출처 보기</a></div></div>`}).join('')}<p class="cnote">기간과 장소는 언론 보도와 문화포털 안내로 확인했어요. 끝나는 날이 가까운 순서예요. 운영 시간·요금은 바뀔 수 있으니 방문 전 공식 채널에서 확인해 주세요.</p>`;
-const spxOpen=ret=>mopen('spx',spxHTML(),ret||el('pstar'));
-el('pstar').hidden=!spxNow().length;el('pstar').addEventListener('click',()=>spxOpen());;
+const spxLive=x=>!x.s||day0(x.s)<=day0();
+const spxNow=k=>SPX.filter(x=>(!k||x.k===k)&&day0(x.e)>=day0()&&(!x.s||day0(x.s)-day0()<=31*864e5)).sort((a,b)=>day0(spxLive(a)?a.e:a.s)-day0(spxLive(b)?b.e:b.s));
+const spxBadge=x=>{const T=day0(),dd=t=>Math.round((day0(t)-T)/864e5);if(!spxLive(x))return`D-${dd(x.s)} · ${ymd(x.s)}${x.s===x.e?' 하루':'~'+ymd(x.e)}`;const n=dd(x.e);return x.s===x.e?'오늘 · '+ymd(x.e):`${n?'D-'+n:'오늘 종료'} · ${ymd(x.e)}까지`};
+let spxTab='ex';
+const spxHTML=()=>{const T=SPXT.filter(([k])=>spxNow(k).length);if(!T.some(([k])=>k===spxTab))spxTab=T[0][0];
+ return`<div class="ch"><b>지금 제주에서만</b><button type="button" class="ap-x" data-x="close" aria-label="지금 제주에서만 닫기">×</button></div><p class="spx-s">잘 알려지지 않았지만 지금 제주에서만 볼 수 있는 것들을 골라 뒀어요</p><div class="spx-t" role="tablist" aria-label="주제">${T.map(([k,n])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===spxTab}"${k===spxTab?' data-f':''} tabindex="${k===spxTab?0:-1}">${n}<i>${spxNow(k).length}</i></button>`).join('')}</div><div role="tabpanel" aria-label="${SPXT.find(([k])=>k===spxTab)[1]}">${spxNow(spxTab).map(x=>`<div class="spx-c"><span class="spx-d">${spxBadge(x)}</span><b>${esc(x.t)}</b><span class="spx-p">${esc(x.p)} · ${esc(x.a)}</span>${x.h?`<span class="spx-p">${esc(x.h)}</span>`:''}<p>${esc(x.d)}</p><div class="spx-a"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.q)}" target="_blank" rel="noopener">지도에서 보기</a><a href="${x.src}" target="_blank" rel="noopener">출처 보기</a></div></div>`).join('')}</div><p class="cnote">기간과 장소는 언론 보도와 문화포털 안내로 확인했어요. 끝나는 날이 가까운 순서이고, 곧 시작하는 것은 시작일 순서예요. 시간·요금은 바뀔 수 있으니 방문 전 공식 채널에서 확인해 주세요.</p>`};
+const spxOpen=(k,ret)=>{if(k)spxTab=k;mopen('spx',spxHTML(),ret||el('pstar'))};
+el('pstar').hidden=!spxNow().length;el('pstar').addEventListener('click',()=>spxOpen());
+el('spx').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;spxTab=b.dataset.t;const p=el('spx'),st=p.scrollTop;p.innerHTML=spxHTML();p.scrollTop=st;const tb=p.querySelector('[data-t="'+spxTab+'"]');tb.focus({preventScroll:true});tb.scrollIntoView({block:'nearest',inline:'nearest'})});
+el('spx').addEventListener('keydown',e=>{const b=e.target.closest('[data-t]');if(!b||!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();const L=[...el('spx').querySelectorAll('[data-t]')],i=(L.indexOf(b)+(e.key==='ArrowRight'?1:L.length-1))%L.length;L[i].click()});
 const rwdOpen=o=>{mfresh=o.newA?o.a:null;const b=MB[o.b],n=DONE.length,T=mtitle(n),T0=mtitle(n-1),zp=Math.min(100,n/MZ*100),zp0=Math.min(100,(n-1)/MZ*100);
  mopen('rwd',`<div class="rwtop"><span class="rwk">${o.newB?'새 배지 획득':'배지 한 장 더'}</span>
 <div class="bcard r${b.r}${rm?' flip':''}" id="bcard"><div class="in"><div class="b" aria-hidden="true">?</div><div class="f">${mic(b.i)}<small>${MRN[b.r]}</small></div></div></div>
@@ -903,7 +938,7 @@ const ctxData=(dd=0)=>{const L=LOC[loc],w=LV.w||{},td=tideTxt(loc);
  const ar=LIDS.map(id=>{const x=w[id];return x?`${id}(${LOC[id].n}): ${wDesc(x.code)} ${x.t}°(체감 ${x.fl}°), 바람 ${x.ws.toFixed(1)}m/s 돌풍 ${x.gu.toFixed(1)}m/s, 앞으로 6시간 강수확률 최대 ${x.pp}%`:`${id}(${LOC[id].n}): 실시간 데이터 없음`}).join('\n');
  const pl=(dd?PL:PL.filter(isOpen)).map(i=>`${i[0]} | ${i[1]} | 권역 ${i[6]} | 어울리는 날씨 ${i[5]} | ${i[3].join('/')} | ${i[4]?'미션: '+i[4]:'자유 관람'} | ${dd?'가능 시간 '+fmt(tv(i[7][0]))+'~'+fmt(tv(i[7][1])):'추천 시간 '+lab(i)[1].split(' · ').pop()}`).join('\n');
  const wv=LV.wv&&LV.wv[tideIdx(loc)];
- return (MEMO?'[기억해 둔 사용자 정보]\n'+MEMO+'\n\n':'')+`지금: ${new Date().toLocaleDateString('ko-KR')} ${hm(now)}, 12월 제철: 방어·감귤·동백${spxNow().length?"\n지금만 볼 수 있는 특별 전시(언론 보도로 확인, 운영 시간·요금은 확인 필요): "+spxNow().map(x=>`${x.t} · ${x.p}(${x.a}) · ${ymd(x.e)}까지`).join(" / "):""}
+ return (MEMO?'[기억해 둔 사용자 정보]\n'+MEMO+'\n\n':'')+`지금: ${new Date().toLocaleDateString('ko-KR')} ${hm(now)}, 12월 제철: 방어·감귤·동백${spxNow().length?"\n지금 제주에서만 볼 수 있는 전시·마켓·팝업·공연·축제(언론 보도로 확인, 시간·요금은 확인 필요): "+spxNow().map(x=>`[${SPXT.find(([k])=>k===x.k)[1]}] ${x.t} · ${x.p}(${x.a}) · ${spxBadge(x)}`).join(" / "):""}
 사용자 위치: ${loc}(${L.n}), 가까운 권역 순서 ${L.o.join('>')}${GEO?' (실제 현재 위치)':''}
 일몰: ${hm(SS)} / 물때(${L.n} 근처 해수면 예측): ${td?td.txt:'정보 없음'}${wv!=null?' / 파고 '+wv.toFixed(1)+'m':''}
 [지역별 실시간 날씨 · Open-Meteo]
@@ -994,7 +1029,8 @@ const askAI=async s=>{const box=say('a','실시간 데이터를 확인하고 있
  if(r&&r._src&&r._src.length){const sd=document.createElement('div');sd.className='ap-src';sd.append('출처 ');r._src.forEach(x=>{const l=document.createElement('a');l.href=x.url;l.target='_blank';l.rel='noopener';l.textContent=String(x.title||'링크').slice(0,40);sd.appendChild(l)});a.appendChild(sd);lg.scrollTop=lg.scrollHeight}
  return true};
 const ask=async s=>{s=s.trim();if(!s||busy)return;if(/내 기록|기록 보|배지|도장|칭호/.test(s)){qi.value='';say('u',s);say('a','나의 제주 기록을 열게요.');setTimeout(()=>{close();recOpen()},rm?0:600);return}
- if(spxNow().length&&/(특별|요즘|지금|이번|열리는|하는|볼 ?만한|추천|숨은|핫한).{0,8}(전시|미디어 ?아트)|(전시|미디어 ?아트).{0,8}(뭐|있어|있나|추천|알려|알아)/.test(s)&&!/운영|요금|가격|입장료|주차|예매/.test(s)){qi.value='';say('u',s);note('u',s);const t='지금만 볼 수 있는 특별 전시가 있어요.\n'+spxNow().map(x=>`· ${x.t} · ${x.p} · ${ymd(x.e)}까지`).join('\n')+'\n운영 시간·요금·예매는 방문 전 공식 채널에서 확인이 필요해요.',b=say('a',t);b.style.whiteSpace='pre-line';note('a',t);const g=document.createElement('button');g.type='button';g.className='ap-go';g.textContent='특별 전시 자세히 보기';g.addEventListener('click',()=>{close();spxOpen()});lg.appendChild(g);lg.scrollTop=lg.scrollHeight;return}
+ {const W='(전시|미디어 ?아트|플리 ?마켓|마켓|장터|팝업|공연|콘서트|라이브|재즈|연극|축제|크리스마스 ?(마켓|마을|빌리지)|행사)',sk=(/전시|미디어 ?아트/.test(s)?'ex':/마켓|장터/.test(s)?'mk':/팝업/.test(s)?'pu':/공연|콘서트|라이브|재즈|연극/.test(s)?'sh':/축제|크리스마스|행사/.test(s)?'fe':''),L=sk?spxNow(sk):[];
+ if(L.length&&new RegExp('(특별|요즘|지금|이번|오늘|내일|주말|연말|열리는|하는|볼 ?만한|갈 ?만한|추천|숨은|핫한|무슨|어떤).{0,8}'+W+'|'+W+'.{0,8}(뭐|있어|있나|추천|알려|알아|어디)').test(s)&&!/운영|요금|가격|입장료|주차|예매/.test(s)){qi.value='';say('u',s);note('u',s);const n=SPXT.find(([k])=>k===sk)[1],t=`지금 제주에서만 볼 수 있는 ${n} 정보예요.\n`+L.slice(0,5).map(x=>`· ${x.t} · ${x.p} · ${spxBadge(x)}`).join('\n')+(L.length>5?`\n그 밖에 ${L.length-5}곳 더 있어요.`:'')+'\n시간·요금은 방문 전 공식 채널에서 확인이 필요해요.',b=say('a',t);b.style.whiteSpace='pre-line';note('a',t);const g=document.createElement('button');g.type='button';g.className='ap-go';g.textContent=n+' 자세히 보기';g.addEventListener('click',()=>{close();spxOpen(sk)});lg.appendChild(g);lg.scrollTop=lg.scrollHeight;return}}
  busy=true;qi.value='';say('u',s);note('u',s);
 const f=findLoc(s);if(f)setLoc(f,false);
 AIF='';if((AI||RELAY)&&await askAI(s)){busy=false;return}
