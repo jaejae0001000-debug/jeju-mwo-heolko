@@ -85,7 +85,7 @@ const tour = async () => {
   if (evCache && Date.now() - evAt < 3600e3) return evCache;
   const now = new Date(), today = ymd(now), until = ymd(new Date(now.getTime() + 60 * 864e5)), from = ymd(new Date(now.getTime() - 120 * 864e5));
   const key = /%/.test(TOUR) ? TOUR : encodeURIComponent(TOUR);
-  const tries = [['KorService2', 'searchFestival2', '&areaCode=39'], ['KorService2', 'searchFestival2', '&lDongRegnCd=50'], ['KorService1', 'searchFestival1', '&areaCode=39']];
+  const tries = [['KorService2', 'searchFestival2', '&lDongRegnCd=50'], ['KorService1', 'searchFestival1', '&areaCode=39']];
   for (const [svc, op, area] of tries) {
     try {
       const url = `https://apis.data.go.kr/B551011/${svc}/${op}?serviceKey=${key}&MobileOS=ETC&MobileApp=JejuMwoHeolko&_type=json&numOfRows=200&pageNo=1&arrange=A&eventStartDate=${from}${area}`;
