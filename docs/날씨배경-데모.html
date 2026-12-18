@@ -93,6 +93,9 @@ body.chat main{opacity:0;visibility:hidden}
 .ap-c.dg,.ap-c.dg button{cursor:grabbing}
 .ap-c button,.ap-go{flex:none;font:inherit;font-size:13.5px;font-weight:500;min-height:36px;padding:0 13px;border-radius:18px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
 .ap-go{display:block;margin-top:8px;font-weight:600}
+.ap-note{margin:0 0 8px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.26);font-size:13px;line-height:1.45;color:#fff}
+.ap-note[hidden]{display:none}
+.ap-note a{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .ap-pl{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
 .ap-pl li{display:grid;gap:2px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
 .ap-pl b{font-size:14px;font-weight:600}
@@ -383,6 +386,7 @@ body.chat main{opacity:0;visibility:hidden}
 <div class="fx" id="fx" aria-hidden="true"></div>
 <div class="ap" id="ap" role="dialog" aria-label="Agent에게 물어보기" aria-hidden="true" inert>
  <div class="ap-h"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>오늘 제주 Agent<button type="button" class="ap-x" id="apx" aria-label="닫기">×</button></div>
+ <div class="ap-note" id="apnote" hidden>미리보기라 실시간 날씨·장소 검색이 꺼져 있어요. <a href="https://jaejae0001000-debug.github.io/jeju-mwo-heolko/docs/%EB%82%A0%EC%94%A8%EB%B0%B0%EA%B2%BD-%EB%8D%B0%EB%AA%A8.html" target="_blank" rel="noopener">전체 기능으로 열기</a></div>
  <div class="ap-log" id="aplog" aria-live="polite"></div>
  <div class="ap-c" id="apc"><button type="button">내일 플랜 짜 줘</button><button type="button">오후에 비 온대</button><button type="button">바다 보고 싶어</button><button type="button">아이랑 갈 만한 곳</button><button type="button">지금 뭐 하지?</button></div>
  <form id="apf"><input id="apq" type="text" placeholder="지금 어디, 누구랑, 몇 시간 남았어?" aria-label="Agent에게 질문" autocomplete="off"><button type="submit">보내기</button></form>
@@ -821,6 +825,8 @@ const liveFill=()=>{const w=LV.w&&LV.w[loc],l2=el('c2').previousElementSibling,d
  const t=new Date(LV.at);dm.textContent='실시간 · '+hm(t.getHours()+t.getMinutes()/60)+' 기준 날씨·물때 (Open-Meteo) · 다른 날씨는 미리보기'};
 /* real AI: Claude via the artifact runtime (no API key in the page). Off where the runtime isn't there (GitHub Pages) -> rule answers on live data */
 let AI=null;try{if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{AI=s||null}).catch(()=>{})}catch(_){}
+/* outside the GitHub Pages copy (e.g. the Claude artifact) the page can't reach live data or the relay: point to the full version */
+if(!/\.github\.io$/.test(location.hostname)){const n=document.getElementById('apnote');if(n)n.hidden=false}
 /* relay: Gemini via our Cloud Run server (no key in the page). Used where the Claude runtime isn't there, like GitHub Pages */
 const RELAY='https://jeju-agent-698992752742.asia-northeast3.run.app';
 const aiName=()=>AI?'Claude':'Gemini';
