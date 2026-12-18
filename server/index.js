@@ -6,7 +6,7 @@ const functions = require('@google-cloud/functions-framework');
 
 const KEY = (process.env.GEMINI_API_KEY || '').trim();
 const MODEL = process.env.MODEL || '';
-const CANDIDATES = KEY ? ['gemini-flash-latest', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-flash-lite-latest'] : ['gemini-3-flash-preview'];
+const CANDIDATES = KEY ? ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'] : ['gemini-3-flash-preview'];
 let good = null; // first model name that answered, reused after that
 const models = () => [...new Set([good, MODEL, ...CANDIDATES].filter(Boolean))];
 const ALLOW = (process.env.ALLOW_ORIGINS || 'https://jaejae0001000-debug.github.io').split(',');
@@ -47,7 +47,8 @@ const gen = async (m, body) => {
   let url, headers = { 'Content-Type': 'application/json' };
   if (KEY) { url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`; headers['x-goog-api-key'] = KEY; }
   else { proj = proj || await md('project/project-id'); url = `https://aiplatform.googleapis.com/v1/projects/${proj}/locations/global/publishers/google/models/${m}:generateContent`; headers.Authorization = 'Bearer ' + await token(); }
-  const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+  const g = { ...body.generationConfig, thinkingConfig: /^gemini-2\.5/.test(m) ? { thinkingBudget: 0 } : { thinkingLevel: 'low' } };
+  const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ ...body, generationConfig: g }) });
   let j = {}; try { j = await r.json(); } catch (_) {}
   return { r, j };
 };
@@ -84,7 +85,7 @@ functions.http('agent', async (req, res) => {
     let r, j, used;
     for (const m of models()) {
       ({ r, j } = await gen(m, body)); used = m;
-      if (r.status !== 404) break; // try the next model name only when this one doesn't exist
+      if (![400, 404, 500, 503].includes(r.status)) break; // next model only when this one is missing or busy
     }
     if (!r.ok) {
       console.error(KEY ? 'aistudio' : 'vertex', used, r.status, JSON.stringify(j).slice(0, 2000));
