@@ -169,15 +169,22 @@ functions.http('agent', async (req, res) => {
     let sources = [], searched = null;
     if (!a.fail) {
       let o = null; try { o = JSON.parse(a.text); } catch (_) {}
-      const lk = o && o.lookup && typeof o.lookup.query === 'string' && o.lookup.query.trim() ? o.lookup : null;
+      let lk = o && o.lookup && typeof o.lookup.query === 'string' && o.lookup.query.trim() ? o.lookup : null;
+      // the small model sometimes answers "what exhibitions/festivals are on" from the fixed place list: force the event lookup
+      const last = String(msgs[msgs.length - 1].content || ''), uq = (last.split('[사용자 질문]').pop() || '').trim().slice(0, 200);
+      const EVQ = /전시|축제|행사|공연|페스티벌|박람회|비엔날레|콘서트|이벤트/;
+      if (o && EVQ.test(uq) && (!lk || lk.kind !== 'event')) {
+        const w = (uq.match(EVQ) || ['행사'])[0];
+        lk = { kind: 'event', query: `제주 ${w}` };
+      }
       if (lk) {
         const q = lk.query.trim().slice(0, 60);
         const memo = typeof o.memo === 'string' ? o.memo : undefined;
         // Google Maps: shown as-is in the app; the answer text is fixed, not written from the results (Maps terms)
-        const mapsReply = async (mq, lead) => {
+        const mapsReply = async (mq, lead, fixed) => {
           const P = await places(mq);
           if (!P) return false;
-          const answer = P.length ? `${lead || ''}구글 지도에서 "${mq}"(으)로 찾은 곳이에요. 영업시간과 운영 여부는 출발 전 확인이 필요해요.` : `${lead || ''}구글 지도에서 "${mq}"(으)로 찾은 곳이 없어요. 검색어를 바꿔 다시 물어봐 주세요.`;
+          const answer = P.length && fixed ? fixed : P.length ? `${lead || ''}구글 지도에서 "${mq}"(으)로 찾은 곳이에요. 영업시간과 운영 여부는 출발 전 확인이 필요해요.` : `${lead || ''}구글 지도에서 "${mq}"(으)로 찾은 곳이 없어요. 검색어를 바꿔 다시 물어봐 주세요.`;
           res.json({ text: JSON.stringify({ answer, picks: [], day: 0, loc: null, memo }), model: a.used, via: KEY ? 'aistudio' : 'vertex', finish: a.finish, searched: 'maps', places: P.slice(0, 5), sources: [] });
           return true;
         };
@@ -188,7 +195,13 @@ functions.http('agent', async (req, res) => {
           if (E && E.length) {
             searched = 'tour'; events = E;
             found = E.map(x => `- ${x.name} | ${d8(x.start)}~${d8(x.end)} | ${x.addr}`).join('\n');
-          } else if (await mapsReply(/전시|미술|박물|갤러리/.test(q) ? q.replace(/특별한?|열리는|하는|행사|축제/g, '').replace(/\s+/g, ' ').trim() || '제주 전시' : q, E ? '지금 등록된 제주 행사 정보에서 찾지 못해서, ' : '행사 일정 정보는 아직 연결 중이라, 대신 ')) return;
+          } else {
+            const isEx = /전시|미술|박물|갤러리|비엔날레/.test(q + uq);
+            const mq = isEx ? '제주 미술관 전시관' : q;
+            const none = E ? '한국관광공사에 지금 진행 중이거나 곧 열리는 제주 ' + (isEx ? '전시' : '행사') + ' 정보가 등록되어 있지 않아요.' : '행사 일정 정보를 지금 불러오지 못했어요.';
+            const fixed = isEx ? `${none} 대신 전시를 볼 수 있는 곳을 구글 지도에서 찾았어요. 지금 어떤 전시를 하는지는 각 미술관 공식 안내에서 확인해 주세요.` : `${none} 대신 구글 지도에서 "${mq}"(으)로 찾은 곳이에요. 날짜가 지난 곳일 수 있으니 공식 안내에서 일정을 꼭 확인해 주세요.`;
+            if (await mapsReply(mq, '', fixed)) return;
+          }
         } else {
           const W = await web(q);
           if (W && W.text) { searched = 'google'; found = W.text; sources = W.src; }
