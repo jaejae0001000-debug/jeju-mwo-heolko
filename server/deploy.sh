@@ -19,8 +19,13 @@ SECRET_FLAG=()
 gcloud services enable secretmanager.googleapis.com --quiet
 if gcloud secrets describe gemini-key >/dev/null 2>&1; then
   gcloud secrets add-iam-policy-binding gemini-key --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor --quiet >/dev/null && echo "ok: AI Studio key (secret gemini-key) will be used"
-  SECRET_FLAG=(--set-secrets GEMINI_API_KEY=gemini-key:latest)
+  SECRETS="GEMINI_API_KEY=gemini-key:latest"
 else echo "no secret gemini-key: using Vertex AI (needs a paid billing account)"; fi
+if gcloud secrets describe kakao-key >/dev/null 2>&1; then
+  gcloud secrets add-iam-policy-binding kakao-key --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor --quiet >/dev/null && echo "ok: Kakao place search (secret kakao-key) will be used"
+  SECRETS="${SECRETS:+$SECRETS,}KAKAO_REST_KEY=kakao-key:latest"
+else echo "no secret kakao-key: place questions use Google search only"; fi
+[ -n "${SECRETS:-}" ] && SECRET_FLAG=(--set-secrets "$SECRETS")
 sleep 20 # let the new roles reach the build
 
 echo "== 3/5 deploy"

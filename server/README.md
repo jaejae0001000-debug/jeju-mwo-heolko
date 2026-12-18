@@ -34,3 +34,13 @@ gcloud projects add-iam-policy-binding $(gcloud config get-value project) \
    gcloud secrets create gemini-key --data-file=-
    ```
 3. `bash jeju-mwo-heolko/server/deploy.sh`를 다시 실행하면 서버가 키를 읽어 AI Studio로 Gemini를 부릅니다. 키를 바꿀 때는 `gcloud secrets versions add gemini-key --data-file=-` 후 다시 배포합니다.
+
+## 검색 (구글 검색 + 카카오 장소 검색)
+
+장소 목록과 실시간 데이터로 답할 수 없는 제주 질문(예: "제주대학교에 카페 있어?")은 Agent가 검색어를 정하고 서버가 찾아봅니다.
+
+- 카페·식당 같은 **장소 질문**: 카카오맵 장소 검색(키가 있을 때) → 결과가 없으면 구글 검색
+- 행사·소식 같은 **일반 질문**: Gemini의 구글 검색(추가 키 없음)
+- Gemini는 검색 결과에 있는 내용만으로 다시 답하고, 앱은 답 아래에 출처 링크를 보여 줍니다.
+
+카카오 키 넣기: https://developers.kakao.com 에서 앱을 만들고 **REST API 키**를 복사합니다. 앱 설정에서 **카카오맵** 사용을 켭니다. Cloud Shell에서 `gcloud secrets create kakao-key --data-file=-` 실행 후 키를 붙여 넣고 Enter, Ctrl+D. 그다음 `bash jeju-mwo-heolko/server/deploy.sh`.

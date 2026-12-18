@@ -6,6 +6,7 @@ const functions = require('@google-cloud/functions-framework');
 
 const KEY = (process.env.GEMINI_API_KEY || '').trim();
 const MODEL = process.env.MODEL || '';
+const KAKAO = (process.env.KAKAO_REST_KEY || '').trim();
 const CANDIDATES = KEY ? ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'] : ['gemini-3-flash-preview'];
 let good = null; // first model name that answered, reused after that
 const models = () => [...new Set([good, MODEL, ...CANDIDATES].filter(Boolean))];
@@ -21,12 +22,15 @@ const SYS = `너는 "오늘 제주 뭐 헐코?" 앱의 제주 여행 Agent다. �
 - answer는 한국어 존댓말 2~3문장. 왜 그렇게 골랐는지 날씨·바람·강수확률·물때 숫자를 하나 이상 넣는다.
 - 질문이 내일·모레에 관한 것이면 그날 예보의 시간대(오전·오후·저녁)로 일정을 짠다. 비·강풍 시간대엔 숲·실내, 맑은 시간대엔 오름·해안, 물때가 간조인 시간엔 해안 명소를 넣는다. picks마다 time(예: "오전 9~11시")을 넣고 day에 1(내일) 또는 2(모레)를 넣는다. 오늘이면 day는 0.
 - 장소 추천이 필요 없는 질문이면 picks는 빈 배열로 둔다. 제주 여행과 상관없는 요청은 정중히 앱의 역할을 안내한다.
-JSON만 출력한다: {"answer":"...","loc":"지역 id 또는 null","day":0,"picks":[{"name":"장소 이름","why":"이 장소를 고른 이유 한 문장","time":"추천 시간대"}]}`;
+- [장소 목록]과 실시간 데이터로 답할 수 없지만 검색하면 답할 수 있는 제주 관련 질문이면 lookup을 채운다. 카페·식당·편의점·주차장·약국처럼 특정 장소나 가게를 찾는 질문은 kind "place", 행사·축제·운영 소식·교통처럼 일반 정보는 kind "web". query는 검색어로 바로 쓸 수 있게 지역명을 넣어 짧게 쓴다(예: "제주대학교 카페"). 이때 answer는 "찾아볼게요" 한 문장, picks는 비운다.
+- [검색 결과]가 주어지면 그 결과에 있는 내용만으로 답하고 lookup은 비운다. 장소는 이름과 위치를 2~3곳까지 알려 주고, 결과에 없는 영업시간·메뉴·가격은 지어내지 말고 "출발 전 확인이 필요해요"라고 말한다. 결과가 없으면 찾지 못했다고 솔직히 말한다.
+JSON만 출력한다: {"answer":"...","loc":"지역 id 또는 null","day":0,"picks":[{"name":"장소 이름","why":"이 장소를 고른 이유 한 문장","time":"추천 시간대"}],"lookup":{"kind":"place 또는 web","query":"검색어"}}`;
 
 const SCHEMA = {
   type: 'OBJECT', required: ['answer', 'picks'],
   properties: {
     answer: { type: 'STRING' }, loc: { type: 'STRING', nullable: true }, day: { type: 'INTEGER' },
+    lookup: { type: 'OBJECT', nullable: true, properties: { kind: { type: 'STRING', enum: ['place', 'web'] }, query: { type: 'STRING' } } },
     picks: { type: 'ARRAY', items: { type: 'OBJECT', required: ['name', 'why'], properties: { name: { type: 'STRING' }, why: { type: 'STRING' }, time: { type: 'STRING' } } } }
   }
 };
@@ -43,14 +47,37 @@ const token = async () => {
   tok = j.access_token; tokExp = Date.now() + (j.expires_in - 60) * 1000;
   return tok;
 };
-const gen = async (m, body) => {
+const gen = async (m, body, raw) => {
   let url, headers = { 'Content-Type': 'application/json' };
   if (KEY) { url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`; headers['x-goog-api-key'] = KEY; }
   else { proj = proj || await md('project/project-id'); url = `https://aiplatform.googleapis.com/v1/projects/${proj}/locations/global/publishers/google/models/${m}:generateContent`; headers.Authorization = 'Bearer ' + await token(); }
-  const g = { ...body.generationConfig, thinkingConfig: /^gemini-2\.5/.test(m) ? { thinkingBudget: 0 } : { thinkingLevel: 'low' } };
+  const g = raw ? body.generationConfig : { ...body.generationConfig, thinkingConfig: /^gemini-2\.5/.test(m) ? { thinkingBudget: 0 } : { thinkingLevel: 'low' } };
   const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ ...body, generationConfig: g }) });
   let j = {}; try { j = await r.json(); } catch (_) {}
   return { r, j };
+};
+// Kakao Local keyword search: real places (name, address, phone, map link)
+const kakao = async q => {
+  if (!KAKAO) return null;
+  const u = 'https://dapi.kakao.com/v2/local/search/keyword.json?size=5&query=' + encodeURIComponent(/제주|서귀포/.test(q) ? q : '제주 ' + q);
+  const r = await fetch(u, { headers: { Authorization: 'KakaoAK ' + KAKAO } });
+  if (!r.ok) { console.error('kakao', r.status, (await r.text()).slice(0, 300)); return null; }
+  const d = (await r.json()).documents || [];
+  return d.map(p => ({ name: p.place_name, cat: (p.category_name || '').split(' > ').slice(-1)[0], addr: p.road_address_name || p.address_name, phone: p.phone || '', url: p.place_url }));
+};
+// Gemini with Google Search grounding: short factual text + source links
+const web = async q => {
+  const body = { contents: [{ role: 'user', parts: [{ text: '제주 여행객 질문에 답하려고 한다. 구글 검색으로 확인한 사실만 한국어로 5문장 이내로 정리해라. 확인되지 않은 내용은 쓰지 마라.\n질문: ' + q }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.2, maxOutputTokens: 2048 } };
+  for (const m of models()) {
+    const { r, j } = await gen(m, body, true);
+    if ([400, 404, 500, 503].includes(r.status)) { console.warn('web skip', m, r.status); continue; }
+    if (!r.ok) { console.error('web', m, r.status, JSON.stringify(j).slice(0, 500)); return null; }
+    const c0 = (j.candidates || [])[0] || {};
+    const text = (c0.content || {}).parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
+    const src = ((c0.groundingMetadata || {}).groundingChunks || []).map(g => g.web).filter(Boolean).map(w => ({ title: w.title, url: w.uri })).slice(0, 4);
+    return { text, src };
+  }
+  return null;
 };
 const hits = new Map();
 const limited = ip => {
@@ -82,19 +109,45 @@ functions.http('agent', async (req, res) => {
       contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.content).slice(0, 40000) }] })),
       generationConfig: { temperature: 0.4, maxOutputTokens: 8192, responseMimeType: 'application/json', responseSchema: SCHEMA }
     };
-    let r, j, used;
-    for (const m of models()) {
-      ({ r, j } = await gen(m, body)); used = m;
-      if (![400, 404, 500, 503].includes(r.status)) break; // next model only when this one is missing or busy
+    const ask = async () => {
+      let r, j, used;
+      for (const m of models()) {
+        ({ r, j } = await gen(m, body)); used = m;
+        if (![400, 404, 500, 503].includes(r.status)) break; // next model only when this one is missing or busy
+      }
+      if (!r.ok) { console.error(KEY ? 'aistudio' : 'vertex', used, r.status, JSON.stringify(j).slice(0, 2000)); return { fail: r.status }; }
+      good = used;
+      const c0 = (j.candidates || [])[0] || {};
+      const text = (c0.content || {}).parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
+      if (c0.finishReason && c0.finishReason !== 'STOP') console.warn('finish', c0.finishReason, text.length);
+      return { text, used, finish: c0.finishReason || '' };
+    };
+    let a = await ask();
+    let sources = [], searched = null;
+    if (!a.fail) {
+      let o = null; try { o = JSON.parse(a.text); } catch (_) {}
+      const lk = o && o.lookup && typeof o.lookup.query === 'string' && o.lookup.query.trim() ? o.lookup : null;
+      if (lk) {
+        const q = lk.query.trim().slice(0, 60);
+        let found = '';
+        if (lk.kind === 'place') {
+          const P = await kakao(q);
+          if (P && P.length) {
+            searched = 'kakao';
+            found = P.map((p, i) => `${i + 1}. ${p.name} (${p.cat}) · ${p.addr}${p.phone ? ' · ' + p.phone : ''}`).join('\n');
+            sources = P.slice(0, 3).map(p => ({ title: p.name + ' · 카카오맵', url: p.url }));
+          }
+        }
+        if (!found) {
+          const W = await web(q);
+          if (W && W.text) { searched = 'google'; found = W.text; sources = W.src; }
+        }
+        const how = searched === 'kakao' ? '카카오맵 장소 검색' : searched === 'google' ? '구글 검색' : '검색 결과 없음';
+        body.contents.push({ role: 'model', parts: [{ text: a.text }] }, { role: 'user', parts: [{ text: `[검색 결과] (${how}, 검색어: ${q})\n${found || '결과 없음'}\n\n위 검색 결과만으로 처음 질문에 답해라.` }] });
+        a = await ask();
+      }
     }
-    if (!r.ok) {
-      console.error(KEY ? 'aistudio' : 'vertex', used, r.status, JSON.stringify(j).slice(0, 2000));
-      res.status(r.status === 429 ? 429 : 502).json({ error: r.status === 429 ? 'rate_limited' : r.status === 403 ? 'billing' : 'upstream', status: r.status }); return;
-    }
-    good = used;
-    const c0 = (j.candidates || [])[0] || {};
-    const text = (c0.content || {}).parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
-    if (c0.finishReason && c0.finishReason !== 'STOP') console.warn('finish', c0.finishReason, text.length);
-    res.json({ text, model: used, via: KEY ? 'aistudio' : 'vertex', finish: c0.finishReason || '' });
+    if (a.fail) { res.status(a.fail === 429 ? 429 : 502).json({ error: a.fail === 429 ? 'rate_limited' : a.fail === 403 ? 'billing' : 'upstream', status: a.fail }); return; }
+    res.json({ text: a.text, model: a.used, via: KEY ? 'aistudio' : 'vertex', finish: a.finish, searched, sources });
   } catch (e) { console.error(e); res.status(500).json({ error: 'server' }); }
 });

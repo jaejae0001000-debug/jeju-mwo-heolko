@@ -93,6 +93,8 @@ body.chat main{opacity:0;visibility:hidden}
 .ap-c.dg,.ap-c.dg button{cursor:grabbing}
 .ap-c button,.ap-go{flex:none;font:inherit;font-size:13.5px;font-weight:500;min-height:36px;padding:0 13px;border-radius:18px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
 .ap-go{display:block;margin-top:8px;font-weight:600}
+.ap-src{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:12px;opacity:.85}
+.ap-src a{color:#fff;text-decoration:none;padding:3px 9px;border-radius:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ap form{display:flex;gap:6px;margin-top:8px;padding:0}
 .ap form input{flex:1;min-width:0;font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff}
 .ap form input::placeholder{color:rgba(255,255,255,.68)}
@@ -819,7 +821,8 @@ const aiName=()=>AI?'Claude':'Gemini';
 const aiCall=async(msgs,data)=>{if(AI)return AI.json(msgs);
  const r=await fetch(RELAY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[...HIST,{role:'user',content:data}]})});
  if(r.status===429)throw{code:'rate_limited'};if(!r.ok){let e='upstream';try{e=(await r.json()).error||e}catch(_){}throw{code:e}}const j=await r.json();
- const t=String(j.text||'').replace(/^```(?:json)?\s*|\s*```$/g,'');try{return JSON.parse(t)}catch(_){const m=t.match(/\{[\s\S]*\}/);if(m)return JSON.parse(m[0]);throw{code:'bad_json'}}};
+ const t=String(j.text||'').replace(/^```(?:json)?\s*|\s*```$/g,'');let o;try{o=JSON.parse(t)}catch(_){const m=t.match(/\{[\s\S]*\}/);if(!m)throw{code:'bad_json'};o=JSON.parse(m[0])}
+ if(o&&j.searched){o._via=j.searched;o._src=Array.isArray(j.sources)?j.sources.filter(x=>x&&/^https:\/\//.test(x.url)).slice(0,4):[]}return o};
 const HIST=[];
 const SYS=`너는 "오늘 제주 뭐 헐코?" 앱의 제주 여행 Agent다. 여행객이 지금 날씨·물때·제철에 맞는 자연 경험을 고르도록 돕는다.
 규칙:
@@ -904,7 +907,10 @@ const askAI=async s=>{const box=say('a','실시간 데이터를 확인하고 있
  const dd=r&&[0,1,2].includes(r.day)?r.day:dq;
  const picks=(r&&Array.isArray(r.picks)?r.picks:[]).map(p=>{const i=p&&PL.find(x=>x[0]===p.name);if(!i)return null;const o=dd?[i[0],i[1]+' · '+DAYN[dd]+(p.time?' '+String(p.time):''),i[2],i[3],i[4]]:lab(i);if(p.why)o[2]=String(p.why);return o}).filter(Boolean).slice(0,3);
  set(liveOn&&LV.w?liveK(loc)||k:k,true);if(picks.length){recs(picks);el('rs').textContent=dd?DAYN[dd]+' 플랜 · Agent가 예보로 짰어요':'Agent가 실시간 날씨로 골랐어요'}
- const a=say('a',ans);if(picks.length)goBtn(a);return true};
+ if(r&&r._via){const li=document.createElement('li');li.className='ok';li.textContent=(r._via==='kakao'?'카카오맵 장소 검색':'구글 검색')+'으로 찾아봤어요';ul.appendChild(li)}
+ const a=say('a',ans);if(picks.length)goBtn(a);
+ if(r&&r._src&&r._src.length){const sd=document.createElement('div');sd.className='ap-src';sd.append('출처 ');r._src.forEach(x=>{const l=document.createElement('a');l.href=x.url;l.target='_blank';l.rel='noopener';l.textContent=String(x.title||'링크').slice(0,40);sd.appendChild(l)});a.appendChild(sd);lg.scrollTop=lg.scrollHeight}
+ return true};
 const ask=async s=>{s=s.trim();if(!s||busy)return;if(/내 기록|기록 보|배지|도장|칭호/.test(s)){qi.value='';say('u',s);say('a','나의 제주 기록을 열게요.');setTimeout(()=>{close();recOpen()},rm?0:600);return}busy=true;qi.value='';say('u',s);
 const f=findLoc(s);if(f)setLoc(f,false);
 AIF='';if((AI||RELAY)&&await askAI(s)){busy=false;return}
