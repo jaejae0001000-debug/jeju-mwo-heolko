@@ -487,7 +487,7 @@ ridge(v);
 if(v.rain){x.lineCap='round';Q.forEach(p=>{if(!rm){p.y+=p.s;p.x-=p.s*.12}if(p.y-p.r>h){p.y=rnd(-60,-10);p.x=rnd(0,w+60)}x.strokeStyle=`rgba(210,225,240,${.18+.3*p.d})`;x.lineWidth=.6+.8*p.d;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x+p.r*.12,p.y-p.r);x.stroke()})}
 if(v.snow){Q.forEach(p=>{if(!rm){p.y+=p.s;p.x+=Math.sin(tt*.8+p.p)*.4*p.d}if(p.y>h+5){p.y=-5;p.x=rnd(0,w)}x.fillStyle=`rgba(255,255,255,${.45+.5*p.d})`;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()})}
 if(v.wind){x.lineCap='round';x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=1.2;x.beginPath();Q.forEach(p=>{if(!p.wind)return;if(!rm)p.x+=p.s;if(p.x-p.l>w){p.x=-10;p.y=rnd(h*.05,h*.8)}x.moveTo(p.x,p.y);x.bezierCurveTo(p.x-p.l*.3,p.y-8,p.x-p.l*.7,p.y+6,p.x-p.l,p.y)});x.stroke()}
-const o=x.createLinearGradient(0,0,w,0);o.addColorStop(0,'rgba(0,0,0,.22)');o.addColorStop(.6,'rgba(0,0,0,0)');x.fillStyle=o;x.fillRect(0,0,w,h);
+
 if(vis&&!rm)requestAnimationFrame(draw);else run=false}
 const loop=()=>{if(!run&&vis&&!rm){run=true;requestAnimationFrame(draw)}};
 const el=id=>document.getElementById(id);
