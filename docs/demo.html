@@ -1418,6 +1418,13 @@ for(const li of ul.children){await wait(650);li.classList.add('ok')}
 await wait(300);if(auto){clearInterval(auto);auto=null}set(it.w);if(it.r){recs(it.r);el('rs').textContent=it.rs}
 const ans=say('a',it.a+(LW?' ('+(AIF||'AI 없이 규칙으로 고른 답')+' · 실시간 날씨 반영)':' (시연용 예시 답변)')),go=document.createElement('button');go.type='button';go.className='ap-go';go.textContent='추천 카드 보기';go.addEventListener('click',()=>{close();el('rh').scrollIntoView({block:'start',behavior:rm?'auto':'smooth'})});note('a',ans.textContent);ans.appendChild(go);lg.scrollTop=lg.scrollHeight;busy=false};
 document.querySelectorAll('#apc button').forEach(b=>b.addEventListener('click',()=>ask(b.textContent)));
+{let c=null,sx=0,sl=0,drag=false,moved=false;/* 탭 줄은 열 때마다 새로 그려져서 문서 전체에서 받아요 */
+ document.addEventListener('wheel',e=>{const t=e.target.closest&&e.target.closest('.spx-t');if(!t||t.scrollWidth<=t.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();t.scrollLeft+=e.deltaY},{passive:false});
+ document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.spx-t');if(!t||e.pointerType!=='mouse'||e.button!==0)return;c=t;drag=true;moved=false;sx=e.clientX;sl=t.scrollLeft});
+ addEventListener('pointermove',e=>{if(!drag||!c)return;const d=e.clientX-sx;if(Math.abs(d)>4)moved=true;if(moved)c.scrollLeft=sl-d});
+ addEventListener('pointerup',()=>{drag=false});
+ document.addEventListener('click',e=>{if(moved&&e.target.closest&&e.target.closest('.spx-t')){e.stopPropagation();e.preventDefault()}moved=false},true);
+ document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.spx-t'))e.preventDefault()})}
 {const c=el('apc');let sx=0,sl=0,drag=false,moved=false;
  const edge=()=>{const m=c.scrollWidth-c.clientWidth;c.classList.toggle('fl',c.scrollLeft>2);c.classList.toggle('fr',c.scrollLeft<m-2)};
  c.addEventListener('scroll',edge,{passive:true});new ResizeObserver(edge).observe(c);
