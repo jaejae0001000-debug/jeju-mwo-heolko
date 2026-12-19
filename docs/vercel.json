@@ -1,9 +1,9 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/날씨배경-데모.html" },
-    { "source": "/app", "destination": "/날씨배경-데모.html" },
-    { "source": "/plan", "destination": "/기획서.html" },
-    { "source": "/midterm", "destination": "/중간평가.html" },
+    { "source": "/", "destination": "/demo.html" },
+    { "source": "/app", "destination": "/demo.html" },
+    { "source": "/plan", "destination": "/plan.html" },
+    { "source": "/midterm", "destination": "/midterm.html" },
     { "source": "/report", "destination": "/report.html" },
     { "source": "/survey", "destination": "/survey.html" }
   ]
