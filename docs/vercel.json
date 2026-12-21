@@ -6,5 +6,11 @@
     { "source": "/midterm", "destination": "/midterm.html" },
     { "source": "/report", "destination": "/report.html" },
     { "source": "/survey", "destination": "/survey.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*).mp4",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+    }
   ]
 }
