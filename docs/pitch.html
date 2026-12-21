@@ -25,6 +25,15 @@ p{font-size:44px;line-height:1.5;color:var(--mute);font-weight:600}
 .lines{display:grid;gap:40px;margin-top:64px}
 .lines div{display:flex;gap:40px;align-items:baseline;font-size:50px;font-weight:700;line-height:1.35}
 .lines b{flex:none;width:200px;font-size:40px;color:var(--sky)}
+.vs{margin-top:64px;border-collapse:collapse;width:100%;font-size:48px;line-height:1.3}
+.vs th,.vs td{text-align:left;padding:22px 28px;border-bottom:2px solid #dfe0e5}
+.vs thead th{font-size:36px;color:var(--mute);font-weight:700;border-bottom:3px solid #c9cbd2}
+.vs tbody th{width:240px;font-size:36px;color:var(--mute);font-weight:700}
+.vs td{color:var(--mute);font-weight:600}
+.vs td.me{color:var(--ink);font-weight:800}
+.vs thead th.me{color:var(--sky)}
+.vs tr>*:last-child{background:rgba(59,123,217,.08)}
+.vs tr>*:first-child{background:none}
 .pn{position:absolute;right:60px;bottom:44px;font-size:28px;color:var(--mute);font-weight:600}
 </style>
 </head>
@@ -44,8 +53,15 @@ p{font-size:44px;line-height:1.5;color:var(--mute);font-weight:600}
 
 <section class="s" aria-label="2. 해결">
 <div class="k">해결</div>
-<p style="font-size:60px">다른 여행 앱은 내가 갈 곳을 정합니다.</p>
-<h1 class="big" style="margin-top:40px">이 앱은<br><em>오늘의 자연</em>이 정합니다.</h1>
+<h1>날씨 때문에 바꾸지 않고,<br><em>날씨로 정합니다</em></h1>
+<table class="vs">
+<thead><tr><th></th><th>다른 여행 앱</th><th class="me">오늘 제주 뭐 헐코?</th></tr></thead>
+<tbody>
+<tr><th>시작</th><td>내가 짠 일정</td><td class="me">지금 날씨·물때·제철</td></tr>
+<tr><th>날씨는</th><td>일정을 망치는 변수</td><td class="me">갈 곳을 고르는 기준</td></tr>
+<tr><th>비가 오면</th><td>실내로 피하는 대체 코스</td><td class="me">오늘만 볼 수 있는 자연</td></tr>
+</tbody>
+</table>
 </section>
 
 <section class="s" aria-label="3. 시연">
