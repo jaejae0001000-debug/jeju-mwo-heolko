@@ -532,7 +532,7 @@ html,body{overscroll-behavior-x:none}main{touch-action:pan-y}
 .cfg-s{font-size:13px;font-weight:600;opacity:.85;margin:22px 4px 8px}
 .cfg-r{display:flex;align-items:center;gap:10px;width:100%;padding:15px 14px;font-size:15px;font-weight:600}.cfg-r svg{width:22px;height:22px;flex:none}
 .cfg-c:active,.cfg-r:active{transform:scale(.98)}.cfg-c:focus-visible,.cfg-r:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.cfg-t{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 34px);transform:translate(-50%,8px);padding:10px 18px;border-radius:999px;background:rgba(12,20,34,.55);font-size:14px;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap}.cfg-t.on{opacity:1;transform:translate(-50%,0)}
+.cfg-t{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);padding:10px 20px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:14px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.18);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap}.cfg-t.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .fset main,.fset #agent,.fset #agtip{visibility:hidden}
 .flon main,.flon>body>canvas,.flon #agent,.flon #agtip{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.fgo .flm-t,.fgo main,.fgo body>canvas,.fgo #agent,.fgo #agtip{transition:none!important}}
