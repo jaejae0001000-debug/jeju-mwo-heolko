@@ -1,12 +1,18 @@
-<section id="agent" class="light">
-<p class="eyebrow">Agent 시연 · 오후에 비 온대</p>
-<h2 style="margin-bottom:40px">Agent는 필요한 데이터를 스스로 골라 확인합니다</h2>
-<p class="quote in">“지금 애월인데 오후 2시부터 비 온대. 원래 새별오름 가려 했는데, 바다 느낌은 포기하기 싫어.”</p>
-<div class="grid3">
-<div class="card in d1"><p class="num">1 날씨 확인 · 기상청 단기예보</p><p class="s body">애월은 14시부터 강수확률 80%, 서귀포 남부는 20%. 새별오름은 빼고 남쪽으로 옮깁니다.</p></div>
-<div class="card in d2"><p class="num">2 물때 확인 · 국립해양조사원</p><p class="s body">서귀포 해안은 14~16시 간조. 썰물 때만 열리는 바닷길을 걸을 수 있습니다.</p></div>
-<div class="card in d3"><p class="num">3 제철 확인 · 12월 제철 캘린더</p><p class="s body">바다 느낌 + 비 피하기 + 12월 제철로 동백, 감귤, 방어를 묶습니다.</p></div>
+<section id="agent" class="light" lang="ko">
+<div class="row" style="flex:1;gap:72px;align-items:center">
+<div class="col" style="flex:1">
+<p class="eyebrow">부트캠프의 AI Agent 정의와 비교</p>
+<h2>스스로 고르고, 판단하고, 실행합니다</h2>
+<table class="in" style="font-size:27px">
+<tr><th style="width:30%">Agent 정의</th><th>지금 앱</th></tr>
+<tr><td class="k">요청을 이해</td><td>위치, 시간, AI 가이드 질문("비 오는데 아이랑 어디 가?")</td></tr>
+<tr><td class="k">데이터·도구를<br>스스로 골라 씀</td><td>실시간 날씨·바람·물때, 일몰, 안전 알림, 지도 장소 검색, 관광공사 행사 정보</td></tr>
+<tr><td class="k">판단</td><td>구름 많으면 노을 장소 제외, 비·눈·강풍이면 해안 대신 실내, 물때 맞을 때만 바닷길</td></tr>
+<tr><td class="k">추천·안내 실행</td><td>추천 카드, 이유 문장, 동선 지도·길찾기, 미션</td></tr>
+</table>
+<p class="xs body" style="margin-top:24px">부트캠프 소개: "검색, 지도, 예약, 공공데이터를 스스로 골라 쓰고 추천, 안내까지 실행"</p>
 </div>
-<p class="foot">날씨·물때 수치는 시연용 예시이며, 발표 당일에는 실제 API 값으로 바꿉니다.</p>
-<aside>이제 Agent가 어떻게 판단하는지 보여 드리겠습니다. 사용자가 “지금 애월인데 오후 2시부터 비 온대, 바다 느낌은 포기하기 싫어”라고 말합니다. Agent는 먼저 기상청 예보로 서부와 남부의 날씨를 비교하고 새별오름을 뺍니다. 다음으로 물때를 확인해 서귀포에서 썰물 때 열리는 바닷길을 찾습니다. 마지막으로 12월 제철 캘린더에서 동백과 방어를 묶습니다.</aside>
+<img class="shot in d2" src="/_blob/3e230d34fcb644109dee0c8702984bfa" alt="AI 가이드 실제 답변. '비 오는데 아이랑 어디 가?' 질문에 실시간 날씨와 물때를 확인한 과정을 보여 주고 아르떼뮤지엄 제주와 본태박물관을 추천" style="width:300px;height:649px">
+</div>
+<aside>부트캠프 소개 페이지는 Agent를 "데이터와 도구를 스스로 골라 쓰고 추천, 안내까지 실행하는 것"이라고 정의합니다. 이 앱은 위치와 시간, 질문을 이해하고, 실시간 날씨와 물때, 지도와 관광공사 행사 정보를 스스로 골라 씁니다. 구름이 많으면 노을 장소를 빼는 식으로 판단하고, 추천 카드와 동선 지도까지 실행합니다. 오른쪽은 AI 가이드의 실제 답변입니다. "비 오는데 아이랑 어디 가?"라고 물으면, 실시간 데이터를 확인하는 과정이 화면에 보이고, 아르떼뮤지엄과 본태박물관을 골라 줍니다.</aside>
 </section>
