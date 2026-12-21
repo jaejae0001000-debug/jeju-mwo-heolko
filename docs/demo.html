@@ -1823,6 +1823,11 @@ let wa=0,wl=false,wt=0;addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.
 addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;if(cur&&e.key==='Escape'){go(0);return}if(!/^Arrow(Left|Right)$/.test(e.key))return;if(!cur&&(busy()||e.target!==document.body))return;e.preventDefault();go(cur+(e.key==='ArrowLeft'?1:-1))});
 SB.forEach((b,i)=>b.addEventListener('click',()=>{V[i].muted=false;b.hidden=true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur>0)V[cur-1].pause()});
+/* 시연용 주소(?intro): 앱을 열면 맑음 영상이 바로 나오고, 끝나면 맑은 날 앱으로 넘어가요. ?intro=18 처럼 쓰면 18초에서 끝내요 */
+{const IQ=new URLSearchParams(location.search).get('intro');if(IQ!==null){const lim=parseFloat(IQ)||0,v=V[0];let fin=false;
+const end=()=>{if(fin||cur!==1)return;fin=true;go(0);setTimeout(()=>{const b=document.getElementById('w-sun');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()},60)};
+v.addEventListener('ended',end);if(lim>0)v.addEventListener('timeupdate',()=>{if(v.currentTime>=lim)end()});
+const start=()=>go(1);document.readyState==='complete'?start():addEventListener('load',start,{once:true})}}
 })();
 </script>
 </body>
