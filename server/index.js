@@ -70,7 +70,7 @@ const places = async q => {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + await token(), 'X-Goog-User-Project': proj, 'Content-Type': 'application/json',
         'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.googleMapsUri,places.businessStatus' },
-      body: JSON.stringify({ textQuery: q, languageCode: 'ko', regionCode: 'KR', pageSize: 5, locationBias: { circle: { center: { latitude: 33.38, longitude: 126.55 }, radius: 50000 } } })
+      body: JSON.stringify({ textQuery: q, languageCode: 'ko', regionCode: 'KR', pageSize: 3, locationBias: { circle: { center: { latitude: 33.38, longitude: 126.55 }, radius: 50000 } } })
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { console.error('places', r.status, JSON.stringify(j).slice(0, 500)); return null; }
@@ -185,11 +185,22 @@ functions.http('agent', async (req, res) => {
         const q = lk.query.trim().slice(0, 60);
         const memo = typeof o.memo === 'string' ? o.memo : undefined;
         // Google Maps: shown as-is in the app; the answer text is fixed, not written from the results (Maps terms)
-        const mapsReply = async (mq, lead, fixed) => {
+        // the weather on screen (demo pick) or, if none, the real weather where the user is: on rain/snow/strong wind, search indoor places
+        const ctx = last.split('[사용자 질문]')[0];
+        const scr = (ctx.match(/\[화면 날씨[^\]]*\] ([^\n(]+)/) || [])[1];
+        const uid = (ctx.match(/사용자 위치: (\w+)/) || [])[1];
+        const real = uid ? (ctx.match(new RegExp('^' + uid + '\\([^)]*\\): ([^\\n]*)', 'm')) || [])[1] : '';
+        const wNow = scr ? scr.trim() : real ? real.split(/ -?\d/)[0].trim() : '';
+        const gust = real ? +((real.match(/돌풍 ([\d.]+)/) || [])[1] || 0) : 0;
+        const bad = scr ? /비|눈|강풍/.test(scr) : /비|눈|소나기|뇌우/.test(real) || gust >= 14;
+        const indoorQ = mq => bad && !/실내|카페|식당|맛집|박물관|미술관|전시|편의점|약국|주차|병원|숙소|호텔|펜션/.test(mq) ? mq.replace(/\s*(여행지|관광지|명소|가볼만한 ?곳|갈 ?만한 ?곳)\s*/g, ' ').trim() + ' 실내' : mq;
+        const mapsReply = async (mq0, lead, fixed) => {
+          const mq = fixed ? mq0 : indoorQ(mq0);
           const P = await places(mq);
           if (!P) return false;
-          const answer = P.length && fixed ? fixed : P.length ? `${lead || ''}구글 지도에서 "${mq}"(으)로 찾은 곳이에요. 영업시간과 운영 여부는 출발 전 확인이 필요해요.` : `${lead || ''}구글 지도에서 "${mq}"(으)로 찾은 곳이 없어요. 검색어를 바꿔 다시 물어봐 주세요.`;
-          res.json({ text: JSON.stringify({ answer, picks: [], day: 0, loc: null, memo }), model: a.used, via: KEY ? 'aistudio' : 'vertex', finish: a.finish, searched: 'maps', places: P.slice(0, 5), sources: [] });
+          const why = bad && mq !== mq0 && wNow ? `지금 ${wNow} 날씨라 실내 위주로 ` : '';
+          const answer = P.length && fixed ? fixed : P.length ? `${lead || ''}${why}구글 지도에서 "${mq}"(으)로 찾은 ${Math.min(3, P.length)}곳이에요. 영업시간과 이용 조건은 출발 전 확인이 필요해요.` : `${lead || ''}구글 지도에서 "${mq}"(으)로 찾은 곳이 없어요. 검색어를 바꿔 다시 물어봐 주세요.`;
+          res.json({ text: JSON.stringify({ answer, picks: [], day: 0, loc: null, memo }), model: a.used, via: KEY ? 'aistudio' : 'vertex', finish: a.finish, searched: 'maps', places: P.slice(0, 3), sources: [] });
           return true;
         };
         if (lk.kind === 'place' && await mapsReply(q)) return;
@@ -209,7 +220,7 @@ functions.http('agent', async (req, res) => {
         } else {
           const W = await web(q);
           if (W && W.text) { searched = 'google'; found = W.text; sources = W.src; }
-          else if (await mapsReply(q, '구글 검색은 지금 쓸 수 없어서 ')) return;
+          else if (await mapsReply(q)) return;
         }
         if (events) {
           body.contents.push({ role: 'model', parts: [{ text: a.text }] }, { role: 'user', parts: [{ text: `[검색 결과] (한국관광공사 행사 정보, 제주, 오늘 기준 진행 중이거나 60일 안에 시작, 검색어: ${q})\n${found}\n\n위 행사 목록만으로 처음 질문에 답해라.` }] });
