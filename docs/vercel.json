@@ -6,7 +6,8 @@
     { "source": "/midterm", "destination": "/midterm.html" },
     { "source": "/report", "destination": "/report.html" },
     { "source": "/survey", "destination": "/survey.html" },
-    { "source": "/rehearsal", "destination": "/rehearsal.html" }
+    { "source": "/rehearsal", "destination": "/rehearsal.html" },
+    { "source": "/pitch", "destination": "/pitch.html" }
   ],
   "headers": [
     {
