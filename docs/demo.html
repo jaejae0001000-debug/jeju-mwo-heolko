@@ -656,7 +656,7 @@ dawn:{cloud:{sky:['#2f4378','#7580ab','#f0c8ae'],cl:0,cc:'255,255,255',ca:0,fl:[
 night:{cloud:{sky:['#0d1530','#232c50','#4d4560'],cl:0,cc:'255,255,255',ca:0,fl:['150,172,214',.34],veil:1},rain:{sky:['#070c17','#111b2b','#212e42'],cl:0,cc:'48,60,82',ca:.55,rain:300},snow:{sky:['#111c38','#233759','#465f88'],cl:0,cc:'255,255,255',ca:0,snow:270,cap:.62,capc:'214,228,250'},wind:{sky:['#071030','#122750','#234272'],cl:0,cc:'255,255,255',ca:0,stars:1}}};
 const toST=n=>typeof n==='object'?n:/^(dawn|dusk|night)$/.test(n)?{sky:'sun',wind:false,t:n}:n==='wind'?{sky:'sun',wind:true,t:'day'}:{sky:n,wind:false,t:'day'};
 const keyOf=z=>z.sky==='rain'||z.sky==='snow'?z.sky:z.wind?'wind':z.t!=='day'?z.t:z.sky;
-const themeOf=z=>{const bad=z.sky==='rain'||z.sky==='snow';let v;if(z.t==='day')v=bad||z.sky==='cloud'?W[z.sky]:z.wind?W.wind:W.sun;else v=z.sky==='sun'&&!z.wind?W[z.t]:{sun:0,...THM[z.t][z.sky==='sun'?'wind':z.sky]};if(z.ov&&z.sky==='snow')v={...v,cl:Math.max(v.cl||0,16),ca:Math.max(v.ca||.5,.68),...(z.t==='day'?{sky:['#566c86','#93a5ba','#d6dee7'],cc:'214,221,230'}:{})};
+const themeOf=z=>{const bad=z.sky==='rain'||z.sky==='snow';let v;if(z.t==='day')v=bad||z.sky==='cloud'?W[z.sky]:z.wind?W.wind:W.sun;else v=z.sky==='sun'&&!z.wind?W[z.t]:{sun:0,...THM[z.t][z.sky==='sun'?'wind':z.sky]};if(z.ov&&z.sky==='snow')v=z.t==='day'?{...v,sky:W.cloud.sky,rg:W.cloud.rg,cl:W.cloud.cl,cc:W.cloud.cc,ca:W.cloud.ca,fl:W.cloud.fl}:{...v,cl:Math.max(v.cl||0,16)};
  return z.wind?{...v,sky:v.skw||v.sky,wind:1}:v};
 const idOf=z=>z.sky+(z.ov?'+ov':'')+(z.wind?'+wind':'')+'+'+z.t;
 let ST=toST('sun'),TH=W.sun,agentSun=()=>{};
