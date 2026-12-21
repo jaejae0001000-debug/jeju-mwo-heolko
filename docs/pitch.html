@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>오늘 제주 뭐 헐코? · 발표</title>
 <style>
-:root{--bg:#f6f6f8;--ink:#1c1d22;--sky:#3b7bd9;--mute:#8a8c95}
+:root{--ink:#fff;--sky:#fff3c4;--mute:rgba(255,255,255,.82)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#e9eaee;overflow:hidden}
+html,body{height:100%;background:#0d1428;overflow:hidden}
 body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);word-break:keep-all}
 .stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
-.s{position:absolute;inset:0;background:var(--bg);padding:120px 140px;display:none;flex-direction:column;justify-content:center}
+.s{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,20,40,.28),rgba(10,20,40,0) 70%),var(--sky-img) center/cover no-repeat;text-shadow:0 2px 14px rgba(0,0,0,.22);padding:120px 140px;display:none;flex-direction:column;justify-content:center}
 .s.on{display:flex}
 .k{font-size:34px;font-weight:700;color:var(--sky);letter-spacing:1px;margin-bottom:28px}
 h1{font-size:96px;line-height:1.2;font-weight:800;letter-spacing:-2px}
@@ -18,29 +18,29 @@ h1 em{font-style:normal;color:var(--sky)}
 p{font-size:44px;line-height:1.5;color:var(--mute);font-weight:600}
 .row{display:flex;align-items:center;gap:100px}
 .row>div{flex:1}
-.pic{height:860px;flex:none}
-.qr{width:380px;height:380px;border-radius:24px;flex:none}
+.pic{height:860px;flex:none;border-radius:36px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.qr{width:380px;height:380px;border-radius:28px;flex:none;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .url{font-size:40px;font-weight:700;color:var(--ink);margin-top:24px}
 .big{font-size:120px;line-height:1.2}
 .lines{display:grid;gap:40px;margin-top:64px}
 .lines div{display:flex;gap:40px;align-items:baseline;font-size:50px;font-weight:700;line-height:1.35}
 .lines b{flex:none;width:200px;font-size:40px;color:var(--sky)}
-.vs{margin-top:64px;border-collapse:collapse;width:100%;font-size:48px;line-height:1.3}
-.vs th,.vs td{text-align:left;padding:22px 28px;border-bottom:2px solid #dfe0e5}
-.vs thead th{font-size:36px;color:var(--mute);font-weight:700;border-bottom:3px solid #c9cbd2}
+.vs{margin-top:64px;border-collapse:separate;border-spacing:0;width:100%;background:rgba(30,34,80,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:32px;overflow:hidden;font-size:48px;line-height:1.3}
+.vs th,.vs td{text-align:left;padding:22px 28px;border-bottom:2px solid rgba(255,255,255,.25)}
+.vs thead th{font-size:36px;color:var(--mute);font-weight:700;border-bottom:3px solid rgba(255,255,255,.45)}
 .vs tbody th{width:240px;font-size:36px;color:var(--mute);font-weight:700}
-.vs td{color:var(--mute);font-weight:600}
+.vs td{color:rgba(255,255,255,.72);font-weight:600}
 .vs td.me{color:var(--ink);font-weight:800}
 .vs thead th.me{color:var(--sky)}
-.vs tr>*:last-child{background:rgba(59,123,217,.08)}
+.vs tr>*:last-child{background:rgba(255,255,255,.16)}
 .vs tr>*:first-child{background:none}
-.pn{position:absolute;right:60px;bottom:44px;font-size:28px;color:var(--mute);font-weight:600}
+.vs tbody tr:last-child>*{border-bottom:0}.pn{position:absolute;right:60px;bottom:44px;font-size:28px;color:var(--mute);font-weight:600}
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
 
-<section class="s on" aria-label="1. 문제">
+<section class="s on" aria-label="1. 문제" style="--sky-img:url(img/sky-sun.jpg)">
 <div class="row">
 <div>
 <div class="k">문제</div>
@@ -51,7 +51,7 @@ p{font-size:44px;line-height:1.5;color:var(--mute);font-weight:600}
 </div>
 </section>
 
-<section class="s" aria-label="2. 해결">
+<section class="s" aria-label="2. 해결" style="--sky-img:url(img/sky-cloud.jpg)">
 <div class="k">해결</div>
 <h1>날씨 때문에 바꾸지 않고,<br><em>날씨로 정합니다</em></h1>
 <table class="vs">
@@ -64,7 +64,7 @@ p{font-size:44px;line-height:1.5;color:var(--mute);font-weight:600}
 </table>
 </section>
 
-<section class="s" aria-label="3. 시연">
+<section class="s" aria-label="3. 시연" style="--sky-img:url(img/sky-dusk.jpg)">
 <div class="row">
 <div>
 <div class="k">시연</div>
@@ -78,7 +78,7 @@ p{font-size:44px;line-height:1.5;color:var(--mute);font-weight:600}
 </div>
 </section>
 
-<section class="s" aria-label="4. 배운 점">
+<section class="s" aria-label="4. 배운 점" style="--sky-img:url(img/sky-night.jpg)">
 <div class="k">배운 점</div>
 <h1>AI에게 맡길 것과<br><em>데이터로 정할 것</em></h1>
 <div class="lines">
@@ -88,7 +88,7 @@ p{font-size:44px;line-height:1.5;color:var(--mute);font-weight:600}
 </div>
 </section>
 
-<section class="s" aria-label="5. 마무리">
+<section class="s" aria-label="5. 마무리" style="--sky-img:url(img/sky-snow.jpg)">
 <div class="row">
 <div>
 <div class="k">오늘 제주 뭐 헐코?</div>
