@@ -39,6 +39,31 @@ p{font-size:44px;line-height:1.5;font-weight:500}
 .lines{display:grid;gap:36px;margin-top:64px}
 .lines div{display:flex;gap:40px;align-items:baseline;font-size:50px;font-weight:600;line-height:1.35}
 .lines b{flex:none;width:200px;font-size:38px;font-weight:600}
+/* 단계별 등장 */
+.s>*{position:relative;z-index:1}
+.f{opacity:0;transform:translateY(28px);transition:opacity .55s ease var(--d,0s),transform .65s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+.f.in{opacity:1;transform:none}
+.f.fade{transform:none}
+.f.fr{transform:translateX(80px)}
+.f.pop{transform:scale(.8);transition:opacity .5s ease var(--d,0s),transform .75s cubic-bezier(.34,1.56,.64,1) var(--d,0s)}
+.f.in.fr,.f.in.pop{transform:none}
+.f.wipe{transform:none;clip-path:inset(0 100% 0 0);transition:opacity .15s ease var(--d,0s),clip-path .4s ease var(--d,0s)}
+.f.wipe.in{clip-path:inset(0 0 0 0)}
+.pic.f{transform:none;transition:none}
+.pic.f.in{animation:twoup 1.3s ease both}
+@keyframes twoup{0%{opacity:0;clip-path:inset(0 50% 0 0);transform:translateY(28px)}30%{opacity:1;clip-path:inset(0 50% 0 0);transform:none}55%{clip-path:inset(0 50% 0 0)}100%{opacity:1;clip-path:inset(0 0 0 0)}}
+.vs .me.f.in{animation:glow 1.3s ease calc(var(--d,0s) + .55s)}
+@keyframes glow{50%{background:rgba(255,255,255,.62)}}
+.st.ai.act{animation:pulse 1s ease}
+@keyframes pulse{0%,100%{transform:none}45%{transform:scale(1.09);background:rgba(255,255,255,.62)}}
+.ar.f{display:block}
+.inline{display:inline-block}
+.fx{position:absolute!important;inset:0;z-index:0!important;pointer-events:none}
+.fx i{position:absolute;border-radius:50%;background:#fff;opacity:.15;animation:tw 3s ease-in-out infinite}
+.fx .moon{position:absolute;left:1415px;top:-13px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.45),rgba(255,255,255,0) 65%);animation:glowm 4s ease-in-out infinite}
+@keyframes tw{50%{opacity:1}}
+@keyframes glowm{50%{opacity:.35;transform:scale(.9)}}
+.nt .f,.nt .f.in,.nt .act{transition:none!important;animation:none!important}
 .pn{position:absolute;right:60px;bottom:44px;font-size:28px;font-weight:500}
 </style>
 </head>
@@ -47,62 +72,63 @@ p{font-size:44px;line-height:1.5;font-weight:500}
 
 <section class="s on" aria-label="1. 문제" style="--sky:url(img/sky-sun.jpg)">
 <div class="row">
-<div class="frost">
+<div class="frost f" data-f="1">
 <div class="k">문제</div>
 <h1>애월은 맑은데,<br>한라산엔<br>눈이 옵니다</h1>
-<p style="margin-top:40px;color:#111318;font-weight:700;white-space:nowrap">미리 짠 일정이 자주 틀어져요</p>
+<p class="f fade" data-f="3" style="margin-top:40px;color:#111318;font-weight:700;white-space:nowrap">미리 짠 일정이 자주 틀어져요</p>
 </div>
-<img class="pic" src="img/problem-two-towns.png" alt="같은 시각 오후 2시, 애월은 맑음이고 한라산은 구름과 눈인 앱 화면 두 장. 날씨는 예시 화면">
+<img class="pic f" data-f="2" src="img/problem-two-towns.png?v=2" alt="같은 시각 오후 1시, 애월은 맑음이고 한라산은 구름과 눈인 앱 화면 두 장. 날씨는 예시 화면">
 </div>
 </section>
 
 <section class="s" aria-label="2. 해결" style="--sky:url(img/sky-cloud.jpg)">
-<div class="k">해결</div>
-<h1>날씨 때문에 바꾸지 않고,<br>날씨로 정합니다</h1>
-<table class="vs glass">
-<thead><tr><th></th><th>다른 여행 앱</th><th class="me">오늘 제주 뭐 헐코?</th></tr></thead>
+<div class="k f" data-f="1">해결</div>
+<h1 class="f" data-f="1">날씨 때문에 바꾸지 않고,<br>날씨로 정합니다</h1>
+<table class="vs glass f fade" data-f="2">
+<thead><tr><th></th><th class="f" data-f="2" style="--d:.1s">다른 여행 앱</th><th class="me f fr" data-f="3">오늘 제주 뭐 헐코?</th></tr></thead>
 <tbody>
-<tr><th>시작</th><td>내가 짠 일정</td><td class="me">지금 날씨·물때·제철</td></tr>
-<tr><th>날씨는</th><td>일정을 망치는 변수</td><td class="me">갈 곳을 고르는 기준</td></tr>
-<tr><th>비가 오면</th><td>실내로 피하는 대체 코스</td><td class="me">오늘만 볼 수 있는 자연</td></tr>
+<tr><th class="f" data-f="2" style="--d:.3s">시작</th><td class="f" data-f="2" style="--d:.3s">내가 짠 일정</td><td class="me f fr" data-f="3" style="--d:.12s">지금 날씨·물때·제철</td></tr>
+<tr><th class="f" data-f="2" style="--d:.5s">날씨는</th><td class="f" data-f="2" style="--d:.5s">일정을 망치는 변수</td><td class="me f fr" data-f="3" style="--d:.24s">갈 곳을 고르는 기준</td></tr>
+<tr><th class="f" data-f="2" style="--d:.7s">비가 오면</th><td class="f" data-f="2" style="--d:.7s">실내로 피하는 대체 코스</td><td class="me f fr" data-f="3" style="--d:.36s">오늘만 볼 수 있는 자연</td></tr>
 </tbody>
 </table>
 </section>
 
 <section class="s" aria-label="3. AI Agent" style="--sky:url(img/sky-dusk.jpg);--lift:1.32">
-<div class="k">AI Agent</div>
-<h1>묻지 않아도<br>먼저 알려 주는 AI Agent</h1>
+<div class="k f" data-f="1">AI Agent</div>
+<h1 class="f" data-f="1">묻지 않아도<br>먼저 알려 주는 AI Agent</h1>
 <div class="flow">
-<div class="st glass"><small>1</small>앱을 열면</div>
-<div class="ar" aria-hidden="true">→</div>
-<div class="st glass"><small>2</small>실시간 날씨·<br>물때·제철</div>
-<div class="ar" aria-hidden="true">→</div>
-<div class="st glass ai"><small>3</small>AI가 판단</div>
-<div class="ar" aria-hidden="true">→</div>
-<div class="st glass"><small>4</small>장소 3곳·<br>동선·미션</div>
+<div class="st glass f" data-f="2"><small>1</small>앱을 열면</div>
+<div class="ar f wipe" data-f="2" style="--d:.2s" aria-hidden="true">→</div>
+<div class="st glass f" data-f="2" style="--d:.35s"><small>2</small>실시간 날씨·<br>물때·제철</div>
+<div class="ar f wipe" data-f="2" style="--d:.55s" aria-hidden="true">→</div>
+<div class="st glass ai f" data-f="2" data-a="3" style="--d:.7s"><small>3</small>AI가 판단</div>
+<div class="ar f wipe" data-f="2" style="--d:.9s" aria-hidden="true">→</div>
+<div class="st glass f" data-f="2" style="--d:1.05s"><small>4</small>장소 3곳·<br>동선·미션</div>
 </div>
 </section>
 
 <section class="s dark" aria-label="4. 배운 점" style="--sky:url(img/sky-night.jpg);--lift:1.9">
-<div class="k">배운 점</div>
-<h1>판단은 AI가,<br>사실은 데이터가</h1>
+<div class="fx f fade" data-f="3" aria-hidden="true"><span class="moon"></span><i style="left:1211px;top:184px;width:5px;height:5px;animation-delay:1.95s;animation-duration:2.32s"></i><i style="left:1428px;top:126px;width:4px;height:4px;animation-delay:1.75s;animation-duration:3.66s"></i><i style="left:1099px;top:68px;width:3px;height:3px;animation-delay:1.3s;animation-duration:2.31s"></i><i style="left:972px;top:464px;width:3px;height:3px;animation-delay:2.48s;animation-duration:2.4s"></i><i style="left:1108px;top:93px;width:5px;height:5px;animation-delay:0.15s;animation-duration:2.55s"></i><i style="left:1450px;top:166px;width:4px;height:4px;animation-delay:1.26s;animation-duration:3.07s"></i><i style="left:1464px;top:345px;width:3px;height:3px;animation-delay:0.31s;animation-duration:3.11s"></i><i style="left:1072px;top:411px;width:3px;height:3px;animation-delay:1.64s;animation-duration:2.3s"></i><i style="left:941px;top:240px;width:5px;height:5px;animation-delay:2.04s;animation-duration:2.88s"></i><i style="left:1201px;top:506px;width:5px;height:5px;animation-delay:1.08s;animation-duration:2.6s"></i><i style="left:1064px;top:279px;width:3px;height:3px;animation-delay:1.72s;animation-duration:3.04s"></i><i style="left:1776px;top:381px;width:5px;height:5px;animation-delay:0.86s;animation-duration:3.77s"></i><i style="left:1000px;top:554px;width:5px;height:5px;animation-delay:0.49s;animation-duration:2.75s"></i><i style="left:1835px;top:530px;width:5px;height:5px;animation-delay:0.12s;animation-duration:3.27s"></i><i style="left:1662px;top:351px;width:4px;height:4px;animation-delay:2.09s;animation-duration:3.15s"></i><i style="left:1473px;top:497px;width:3px;height:3px;animation-delay:2.52s;animation-duration:3.71s"></i><i style="left:1365px;top:96px;width:3px;height:3px;animation-delay:2.19s;animation-duration:2.7s"></i><i style="left:1471px;top:486px;width:4px;height:4px;animation-delay:2.15s;animation-duration:3.62s"></i><i style="left:395px;top:35px;width:5px;height:5px;animation-delay:1.07s;animation-duration:3.18s"></i><i style="left:545px;top:45px;width:3px;height:3px;animation-delay:2.3s;animation-duration:2.41s"></i><i style="left:293px;top:131px;width:5px;height:5px;animation-delay:2.75s;animation-duration:2.99s"></i><i style="left:210px;top:144px;width:5px;height:5px;animation-delay:1.65s;animation-duration:3.61s"></i><i style="left:480px;top:170px;width:4px;height:4px;animation-delay:2.12s;animation-duration:3.78s"></i><i style="left:739px;top:127px;width:3px;height:3px;animation-delay:0.45s;animation-duration:2.48s"></i><i style="left:277px;top:89px;width:3px;height:3px;animation-delay:1.45s;animation-duration:3.14s"></i><i style="left:309px;top:102px;width:3px;height:3px;animation-delay:0.44s;animation-duration:3.06s"></i></div>
+<div class="k f" data-f="1">배운 점</div>
+<h1 class="f" data-f="1">판단은 AI가,<br>사실은 데이터가</h1>
 <div class="lines">
-<div><b>실패</b><span>AI가 평범한 곳을 '특별 전시'로 소개했어요</span></div>
-<div><b>고친 것</b><span>판단은 AI, 사실은 데이터에서 가져와요</span></div>
-<div><b>원칙</b><span>틀리면 안 되는 정보는 "확인 필요"</span></div>
+<div class="f" data-f="2"><b>실패</b><span>AI가 평범한 곳을 '특별 전시'로 소개했어요</span></div>
+<div class="f" data-f="2" style="--d:.9s"><b>고친 것</b><span>판단은 AI, 사실은 데이터에서 가져와요</span></div>
+<div class="f" data-f="2" style="--d:1.8s"><b>원칙</b><span>틀리면 안 되는 정보는 "확인 필요"</span></div>
 </div>
 </section>
 
 <section class="s" aria-label="5. 마무리" style="--sky:url(img/sky-cloud.jpg)">
 <div class="row" style="margin-bottom:240px">
-<div class="frost">
+<div class="frost f" data-f="1">
 <div class="k">오늘 제주 뭐 헐코?</div>
-<h1>이 앱에서는<br><span class="hl">오늘의 자연</span>이<br>갈 곳을 정합니다</h1>
-<p style="margin-top:40px;color:#111318;font-weight:700">지금 휴대폰으로 열어 보세요</p>
+<h1>이 앱에서는<br><span class="inline f pop" data-f="2" style="--d:.15s"><span class="hl">오늘의 자연</span>이</span><br><span class="inline f" data-f="2" style="--d:.6s">갈 곳을 정합니다</span></h1>
+<p class="f" data-f="3" style="--d:.2s;margin-top:40px;color:#111318;font-weight:700">지금 휴대폰으로 열어 보세요</p>
 </div>
 <div style="flex:none">
-<img class="qr" src="img/qr-app.png" alt="앱 주소 QR 코드">
-<div class="url">jeju-mwo-heolko.vercel.app</div>
+<img class="qr f pop" data-f="3" src="img/qr-app.png" alt="앱 주소 QR 코드">
+<div class="url f" data-f="3" style="--d:.4s">jeju-mwo-heolko.vercel.app</div>
 </div>
 </div>
 </section>
@@ -110,11 +136,19 @@ p{font-size:44px;line-height:1.5;font-weight:500}
 <div class="pn" id="pn" aria-live="polite">1 / 5</div>
 </div>
 <script>
-(()=>{const S=[...document.querySelectorAll('.s')],st=document.getElementById('stage'),pn=document.getElementById('pn');let i=0;
-const fit=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(-50%,-50%) scale(${k})`};
-const go=n=>{i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>s.classList.toggle('on',j===i));pn.textContent=`${i+1} / ${S.length}`};
-addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(i+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1)});
-addEventListener('resize',fit);fit();})();
+(()=>{const S=[...document.querySelectorAll('.s')],st=document.getElementById('stage'),pn=document.getElementById('pn');let i=0,k=1;
+const fit=()=>{const z=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(-50%,-50%) scale(${z})`};
+const top_=s=>Math.max(1,...[...s.querySelectorAll('[data-f],[data-a]')].map(e=>Math.max(+(e.dataset.f||0),+(e.dataset.a||0))));
+const paint=instant=>{const s=S[i];if(instant)s.classList.add('nt');
+s.querySelectorAll('[data-f]').forEach(e=>e.classList.toggle('in',+e.dataset.f<=k));
+s.querySelectorAll('[data-a]').forEach(e=>e.classList.toggle('act',+e.dataset.a<=k));
+if(instant){void s.offsetWidth;s.classList.remove('nt')}};
+const show=(n,step)=>{S.forEach((s,j)=>{if(j!==n){s.classList.remove('on');s.querySelectorAll('.in,.act').forEach(e=>e.classList.remove('in','act'))}});
+i=n;k=step;S[i].classList.add('on');void S[i].offsetWidth;pn.textContent=`${i+1} / ${S.length}`;paint(step>1)};
+const next=()=>{if(k<top_(S[i])){k++;paint(false)}else if(i<S.length-1)show(i+1,1)};
+const prev=()=>{if(k>1){k--;paint(false)}else if(i>0)show(i-1,top_(S[i-1]))};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();next()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}else if(e.key==='Home')show(0,1);else if(e.key==='End'){const L=S.length-1;show(L,top_(S[L]))}});
+addEventListener('resize',fit);fit();show(0,1);})();
 </script>
 </body>
 </html>
