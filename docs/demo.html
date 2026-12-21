@@ -514,6 +514,10 @@ html,body{overscroll-behavior-x:none}main{touch-action:pan-y}
 .flm-p canvas{position:absolute;inset:-8%;width:116%;height:116%;filter:blur(26px) brightness(.72)}
 .flm-p video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .flm-b{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px;border-radius:50%;background:rgba(12,20,34,.5);color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .2s;pointer-events:none}.flm-b svg{width:30px;height:30px}.flm-p.st .flm-b{opacity:1}
+.flm-l{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;border:2.5px solid rgba(255,255,255,.22);border-top-color:rgba(255,255,255,.8);opacity:0;transition:opacity .2s;pointer-events:none;animation:flmspin .9s linear infinite}
+.flm-p.ld:not(.st) .flm-l{opacity:1;transition-delay:.15s}
+@keyframes flmspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.flm-l{animation:none}}
 .flm-e{position:absolute;left:24px;right:24px;top:50%;margin-top:52px;text-align:center;font-size:15px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .flm-s{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:14px;height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(12,20,34,.45);color:#fff;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}.flm-s[hidden]{display:none}.flm-s:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .flon main,.flon>body>canvas,.flon #agent,.flon #agtip{visibility:hidden}
@@ -652,8 +656,9 @@ dawn:{cloud:{sky:['#2f4378','#7580ab','#f0c8ae'],cl:0,cc:'255,255,255',ca:0,fl:[
 night:{cloud:{sky:['#0d1530','#232c50','#4d4560'],cl:0,cc:'255,255,255',ca:0,fl:['150,172,214',.34],veil:1},rain:{sky:['#070c17','#111b2b','#212e42'],cl:0,cc:'48,60,82',ca:.55,rain:300},snow:{sky:['#111c38','#233759','#465f88'],cl:0,cc:'255,255,255',ca:0,snow:270,cap:.62,capc:'214,228,250'},wind:{sky:['#071030','#122750','#234272'],cl:0,cc:'255,255,255',ca:0,stars:1}}};
 const toST=n=>typeof n==='object'?n:/^(dawn|dusk|night)$/.test(n)?{sky:'sun',wind:false,t:n}:n==='wind'?{sky:'sun',wind:true,t:'day'}:{sky:n,wind:false,t:'day'};
 const keyOf=z=>z.sky==='rain'||z.sky==='snow'?z.sky:z.wind?'wind':z.t!=='day'?z.t:z.sky;
-const themeOf=z=>{const bad=z.sky==='rain'||z.sky==='snow';let v;if(z.t==='day')v=bad||z.sky==='cloud'?W[z.sky]:z.wind?W.wind:W.sun;else v=z.sky==='sun'&&!z.wind?W[z.t]:{sun:0,...THM[z.t][z.sky==='sun'?'wind':z.sky]};return z.wind?{...v,sky:v.skw||v.sky,wind:1}:v};
-const idOf=z=>z.sky+(z.wind?'+wind':'')+'+'+z.t;
+const themeOf=z=>{const bad=z.sky==='rain'||z.sky==='snow';let v;if(z.t==='day')v=bad||z.sky==='cloud'?W[z.sky]:z.wind?W.wind:W.sun;else v=z.sky==='sun'&&!z.wind?W[z.t]:{sun:0,...THM[z.t][z.sky==='sun'?'wind':z.sky]};if(z.ov&&z.sky==='snow')v={...v,cl:Math.max(v.cl||0,16),ca:Math.max(v.ca||.5,.68),...(z.t==='day'?{sky:['#566c86','#93a5ba','#d6dee7'],cc:'214,221,230'}:{})};
+ return z.wind?{...v,sky:v.skw||v.sky,wind:1}:v};
+const idOf=z=>z.sky+(z.ov?'+ov':'')+(z.wind?'+wind':'')+'+'+z.t;
 let ST=toST('sun'),TH=W.sun,agentSun=()=>{};
 const cv=document.getElementById('cv'),x=cv.getContext('2d');
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1587,7 +1592,7 @@ const BBC={sun:'28,96,176',cloud:'62,84,146',rain:'46,66,98',snow:'62,100,146',w
 const NC={sun:'#2f7fd6',cloud:'#4f68a5',rain:'#3b567c',snow:'#4f6276',wind:'#3a70a8',dusk:'#c85a3c',dawn:'#c8704a',night:'#3a5bb0'};
 const DEG={sun:12,cloud:10,rain:9,snow:-1,wind:8},COOL={day:{},dawn:{sun:5,cloud:4,rain:3,snow:2,wind:3},dusk:{sun:3,cloud:2,rain:1,snow:1,wind:1},night:{sun:6,cloud:4,rain:2,snow:2,wind:3}};
 let SEL=[];
-const set=(z,keep)=>{if(typeof z==='string'){liveOn=false;SEL=[z];z=toST(z)}if(!keep){seen.clear();wide=0}ST=z;k=keyOf(z);TH=themeOf(z);const n=k,v=W[n],one=z.t==='day'?!(z.wind&&z.sky!=='sun'):z.sky==='sun'&&!z.wind;sim=liveOn?null:simFor(z.t);document.body.style.setProperty('--bb','rgba('+(BBC[z.t==='day'?n:z.t]||BBC.sun)+',.14)');document.body.style.setProperty('--nc',NC[z.t==='day'?n:z.t]||'#111418');['c1','c2','c3','c4'].forEach((id,i)=>el(id).textContent=v.c[i]);if(n==='rain'&&loc!=='aewol')el('c1').textContent='비 9°';
+const set=(z,keep)=>{if(typeof z==='string'){liveOn=false;SEL=[z];z=toST(z)}if(!keep){seen.clear();wide=0}ST=z;k=keyOf(z);TH=themeOf(z);const n=k,v=W[n],one=z.t==='day'?!(z.wind&&z.sky!=='sun'):z.sky==='sun'&&!z.wind;sim=liveOn?null:simFor(z.t);document.body.style.setProperty('--bb','rgba('+(BBC[z.t==='day'?n:z.t]||BBC.sun)+',.14)');document.body.style.setProperty('--nc',NC[z.t==='day'?n:z.t]||'#111418');['c1','c2','c3','c4'].forEach((id,i)=>el(id).textContent=v.c[i]);if(n==='rain'&&loc!=='aewol')el('c1').textContent='비 9°';if(z.ov&&z.sky==='snow'&&one)el('c1').textContent='구름·눈 -1°';
 if(!one){const m=z.sky==='sun'?'wind':z.sky;el('c1').textContent=(z.sky==='sun'?'강풍':MWN[z.sky]+(z.wind?'·강풍':''))+' '+(DEG[m]-(COOL[z.t][m]||0))+'°';el('c2').textContent=z.wind?'파도 높음':W[z.t==='day'?n:z.t].c[1]}el('c3').textContent=z.t==='dawn'?hm(SR):NOW()>SS?hm(SS)+' 지남':hm(SS);el('c3').previousElementSibling.textContent=z.t==='dawn'?'일출':'일몰';el('rs').textContent=curSub();safeDraw();el('msg').textContent='';
 {const ok=r=>{if(/내일|모레|오늘은|그땐/.test(r[1])||isKeep(r[0]))return true;if(/^마지막 배/.test(r[0]))return NOW()<(ISL[LOC[loc].o[0]]||{last:0}).last;const i=PL.find(p=>p[0]===r[0]);return!i||isOpen(i)},H=HOLD&&HOLD.k===idOf(ST)&&(NXV||HOLD.list.every(ok))&&HOLD.list;recs(H||curRecs(),!!H,!!(H&&NXV))}
 document.body.style.background=TH.sky[1];seed();if(rm)draw(0);
@@ -1595,14 +1600,15 @@ liveFill();nxDraw();agentSun();const LO=liveOn;
 document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w==='live'?LO:(!LO&&SEL.includes(b.dataset.w))))};
 const order=['sun','cloud','rain','snow','wind','dusk','night'];
 {const dp=el('dpg'),ds=[...el('dots').children];const pi=()=>Math.round(dp.scrollLeft/dp.clientWidth);dp.addEventListener('scroll',()=>{const p=pi();ds.forEach((d,i)=>{d.classList.toggle('on',i===p);d.setAttribute('aria-current',i===p?'true':'false')})},{passive:true});ds.forEach((d,i)=>d.addEventListener('click',()=>dp.children[i].scrollIntoView({behavior:rm?'auto':'smooth',block:'nearest',inline:'center'})))}
-/* 시연 탭: 두 개까지 함께 고르고(예: 눈+밤), 다시 누르면 해제. 함께일 수 없는 것(비↔눈, 노을↔밤)은 새로 누른 쪽으로 바뀌어요 */
+/* 시연 탭: 두 개까지 함께 고르고(예: 눈+밤, 구름+눈), 다시 누르면 해제. 함께일 수 없는 것(비↔눈, 노을↔밤)은 새로 누른 쪽으로 바뀌어요 */
 /* 실시간으로: 날씨를 못 불러오면 지금 시각의 하늘을 예시로 보여 줘요 */
 const goLive=()=>{liveOn=true;SEL=[];if(!LV.w||Date.now()-LV.at>6e5)liveLoad();set(liveK(loc)||toST(autoSky()))};
 const GRP=w=>/dusk|night/.test(w)?'t':w==='wind'?'w':'s';
-const selST=()=>{const t=SEL.find(w=>GRP(w)==='t'),y=SEL.find(w=>GRP(w)==='s');return{sky:y||'sun',wind:SEL.includes('wind'),t:t||'day'}};
+const CS=w=>w==='cloud'||w==='snow';
+const selST=()=>{const t=SEL.find(w=>GRP(w)==='t'),ov=SEL.includes('cloud')&&SEL.includes('snow'),y=ov?'snow':SEL.find(w=>GRP(w)==='s');return{sky:y||'sun',wind:SEL.includes('wind'),t:t||'day',...(ov?{ov:true}:{})}};
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{
 HOLD=null;if(auto){clearInterval(auto);auto=null}const q=b.dataset.w;if(q==='live'){goLive();return}
-if(liveOn)SEL=[];if(SEL.includes(q))SEL=SEL.filter(w=>w!==q);else{SEL=SEL.filter(w=>GRP(w)!==GRP(q));SEL.push(q);if(SEL.length>2)SEL.shift()}
+if(liveOn)SEL=[];if(SEL.includes(q))SEL=SEL.filter(w=>w!==q);else{SEL=SEL.filter(w=>GRP(w)!==GRP(q)||(CS(w)&&CS(q)));SEL.push(q);if(SEL.length>2)SEL.shift()}
 if(!SEL.length){goLive();return}liveOn=false;set(selST())}));
 const hm=h=>{const m=Math.round(h*60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const showNow=()=>{};
@@ -1770,8 +1776,9 @@ if(!(navigator.connection&&navigator.connection.saveData)){const warm=()=>setTim
 const im=new Image();im.onload=()=>PS.forEach(p=>p.querySelector('canvas').getContext('2d').drawImage(im,0,0,36,64));im.src=POSTER;V.forEach(v=>v.poster=POSTER);
 setInterval(()=>{const v=V[cur-1];if(v&&!v.paused&&v.readyState>1)PS[cur-1].querySelector('canvas').getContext('2d').drawImage(v,0,0,36,64)},100);
 const pos=(x,go)=>{R.classList.toggle('fgo',!!go);R.classList.add('fly');R.style.setProperty('--fx',Math.min(1,x)*100+'vw');T.style.transform=`translate3d(${(x-1)*100}%,0,0)`};
+PS.forEach(p=>p.insertAdjacentHTML('beforeend','<div class="flm-l" aria-hidden="true"></div>'));
 const err=i=>{const p=PS[i];if(p.querySelector('.flm-e'))return;p.insertAdjacentHTML('beforeend','<div class="flm-e">영상을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.</div>')};
-const play=i=>{const v=V[i];if(v.error)v.removeAttribute('src');const e=PS[i].querySelector('.flm-e');e&&e.remove();load(i);v.muted=false;SB[i].hidden=true;
+const play=i=>{const v=V[i];if(v.error)v.removeAttribute('src');const e=PS[i].querySelector('.flm-e');e&&e.remove();load(i);if(v.readyState<3)PS[i].classList.add('ld');v.muted=false;SB[i].hidden=true;
  const r=v.play();r&&r.catch(x=>{if(x.name!=='NotAllowedError'||cur!==i+1)return;v.muted=true;SB[i].hidden=false;v.play().catch(()=>{})})};
 const show=()=>{clearTimeout(ht);R.classList.remove('flon');F.classList.add('on')};
 /* n: 0 앱, 1 맑음, 2 구름 */
@@ -1780,9 +1787,9 @@ const go=n=>{n=Math.max(0,Math.min(2,n));const was=cur;cur=n;show();requestAnima
  V.forEach((v,i)=>{if(i!==n-1)v.pause()});
  if(n&&n!==was){const v=V[n-1];if(v.currentTime)v.currentTime=0;play(n-1)}
  ht=setTimeout(()=>{if(cur)R.classList.add('flon');else{F.classList.remove('on');R.classList.remove('fgo','fly');if(rz){rz=false;dispatchEvent(new Event('resize'))}}
-  V.forEach((v,i)=>{if(i!==cur-1){if(v.currentTime)v.currentTime=0;PS[i].classList.remove('st')}})},380)};
+  V.forEach((v,i)=>{if(i!==cur-1){if(v.currentTime)v.currentTime=0;PS[i].classList.remove('st','ld')}})},380)};
 addEventListener('resize',()=>{if(cur)rz=true});
-V.forEach((v,i)=>{v.addEventListener('play',()=>PS[i].classList.remove('st'));v.addEventListener('pause',()=>{if(cur===i+1&&!v.ended)PS[i].classList.add('st')});v.addEventListener('error',()=>{if(v.src&&cur===i+1){err(i);PS[i].classList.add('st')}});
+V.forEach((v,i)=>{['playing','canplay'].forEach(t=>v.addEventListener(t,()=>PS[i].classList.remove('ld')));v.addEventListener('waiting',()=>{if(cur===i+1&&!v.paused)PS[i].classList.add('ld')});v.addEventListener('play',()=>PS[i].classList.remove('st'));v.addEventListener('pause',()=>{if(cur===i+1&&!v.ended)PS[i].classList.add('st')});v.addEventListener('error',()=>{PS[i].classList.remove('ld');if(v.src&&cur===i+1){err(i);PS[i].classList.add('st')}});
  v.addEventListener('timeupdate',()=>{if(i===0&&v.currentTime>6)load(1)})});
 const busy=()=>!!document.querySelector('.msheet[aria-hidden="false"],.cpop[aria-hidden="false"],.ap[aria-hidden="false"]')||[...document.querySelectorAll('.lmenu')].some(m=>!m.hidden&&m.offsetWidth);
 const own=t=>!t.closest||t.closest('#agent,.dpg,.ap-c,.spx-t,input,textarea,select');
