@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>compose</title>
+<style>body{margin:0;background:#000}canvas{height:100vh;display:block;margin:auto}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<video id="film" src="film-sunny.mp4" muted playsinline preload="auto" style="display:none"></video>
+<script type="module">
+const P = new URLSearchParams(location.search);
+const OUT_DIR = P.get('dir') || 'out', FILM = +(P.get('film') || 18), SAVE = P.get('save') || 'demo.mp4';
+const W = 1080, H = 1920, DPR = 2.5, FPS = 30;
+const cv = document.getElementById('c'), g = cv.getContext('2d'), film = document.getElementById('film');
+const st = s => { window.__status = s; console.log(s) };
+const rec = await (await fetch(OUT_DIR + '/rec.json')).json();
+const F = rec.frames, LOG = rec.log;
+const t0 = LOG.find(e => e.kind === 'start').t, tEnd = LOG.find(e => e.kind === 'end').t;
+// --- time remap: squeeze the wait for the AI answer to about 1.6s
+const segs = []; { let a = t0; const ws = LOG.find(e => e.kind === 'waitStart'), we = LOG.find(e => e.kind === 'waitEnd');
+  if (ws && we && we.t - ws.t > 2.5) { const s0 = ws.t + 0.8, s1 = we.t - 0.2; segs.push({ s0: a, s1: s0, k: 1 }); segs.push({ s0, s1, k: (s1 - s0) / 0.8 }); a = s1 }
+  segs.push({ s0: a, s1: tEnd, k: 1 }) }
+let acc = 0; for (const s of segs) { s.o0 = acc; acc += (s.s1 - s.s0) / s.k; s.o1 = acc }
+const APP = acc, TR = 0.5, TOTAL = FILM + APP;
+const srcAt = u => { for (const s of segs) if (u <= s.o1) return s.s0 + (u - s.o0) * s.k; return tEnd };
+const outAt = t => { for (const s of segs) if (t <= s.s1) return FILM + s.o0 + (t - s.s0) / s.k; return FILM + APP };
+// --- events on the output clock
+const E = LOG.map(e => ({ ...e, o: outAt(e.t) }));
+// camera
+const camEv = E.filter(e => e.kind === 'zoom' || e.kind === 'unzoom' || e.kind === 'end');
+const targetOf = e => {
+  if (e.kind !== 'zoom') return { s: 1, cx: W / 2, cy: H / 2, r: null };
+  const r = e.r, rw = r.w * DPR, rh = r.h * DPR;
+  let s = Math.min(1.15 * W / rw, 0.78 * H / rh); if (r.w > 380 && r.h < 80) s = 1.8; if (e.s === 1) s = 1; if (e.s > 1) s = e.s;
+  s = Math.max(1, Math.min(2.0, s));
+  let cx = (r.x + r.w / 2) * DPR; const vw = W / s;
+  if (rw + 40 > vw && !(r.w > 380 && r.h < 80 && !e.s)) cx = Math.max(0, r.x * DPR - 24) + vw / 2; // wide target: keep its left edge (text start) in view
+  return { s, cx, cy: (r.y + r.h / 2) * DPR, r };
+};
+const clampCam = c => { const hw = W / (2 * c.s), hh = H / (2 * c.s); return { ...c, cx: Math.max(hw, Math.min(W - hw, c.cx)), cy: Math.max(hh, Math.min(H - hh, c.cy)) } };
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const CT = 0.6; const camK = []; { let cur = { s: 1, cx: W / 2, cy: H / 2 };
+  for (const e of camEv) { const from = camAtList(camK, e.o, cur); const to = clampCam(targetOf(e)); camK.push({ o: e.o, from, to, r: targetOf(e).r }); cur = to } }
+function camAtList(K, u, def) { let c = def || { s: 1, cx: W / 2, cy: H / 2 }; for (const k of K) { if (u < k.o) break; const p = ease((u - k.o) / CT); c = { s: k.from.s + (k.to.s - k.from.s) * p, cx: k.from.cx + (k.to.cx - k.from.cx) * p, cy: k.from.cy + (k.to.cy - k.from.cy) * p } } return c }
+const camAt = u => camAtList(camK, u);
+// frames
+const FT = F.map(f => f[1]);
+const frameAt = t => { let lo = 0, hi = FT.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (FT[m] <= t) lo = m; else hi = m - 1 } return F[lo][0] };
+const cache = new Map(), loading = new Map();
+const load = n => { if (cache.has(n) || loading.has(n)) return; loading.set(n, fetch(`${OUT_DIR}/f/${n}.jpg`).then(r => r.blob()).then(createImageBitmap).then(b => { cache.set(n, b); loading.delete(n) })) };
+const want = u => { const s = new Set(); for (let k = 0; k < 2.5; k += 1 / FPS) { const uu = u + k; if (uu >= FILM - TR && uu < TOTAL) s.add(frameAt(srcAt(Math.max(0, uu - FILM)))) } return s };
+const prune = keep => { for (const [n, b] of cache) if (!keep.has(n)) { b.close(); cache.delete(n) } };
+// audio
+const ac = new AudioContext({ sampleRate: 48000 }); const dest = ac.createMediaStreamDestination();
+const fb = await ac.decodeAudioData(await (await fetch('film-sunny.mp4')).arrayBuffer());
+const clip = (a, b) => { const sr = fb.sampleRate, n = Math.floor((b - a) * sr), o = ac.createBuffer(fb.numberOfChannels, n, sr); for (let c = 0; c < fb.numberOfChannels; c++)o.copyToChannel(fb.getChannelData(c).subarray(Math.floor(a * sr), Math.floor(a * sr) + n), c); return o };
+const S = { tap: clip(8.18, 8.42), type: clip(9.50, 13.85), bell: clip(14.78, 15.50) };
+const play = (buf, at, { off = 0, dur, gain = 1, fade = 0.04 } = {}) => { const s = ac.createBufferSource(); s.buffer = buf; const gn = ac.createGain(); s.connect(gn).connect(dest); gn.connect(ac.destination);
+  const d = dur || buf.duration - off; gn.gain.setValueAtTime(gain, at); gn.gain.setValueAtTime(gain, at + Math.max(0, d - fade)); gn.gain.linearRampToValueAtTime(0, at + d); s.start(at, off, d) };
+// wait for the film and first frames
+film.currentTime = 0; await new Promise(r => film.readyState >= 3 ? r() : film.addEventListener('canplaythrough', r, { once: true }));
+for (const n of want(FILM - TR)) load(n); await Promise.all([...loading.values()]);
+st('ready ' + TOTAL.toFixed(1));
+// recorder
+const types = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,opus', 'video/mp4', 'video/webm;codecs=vp9,opus'];
+const mime = types.find(t => MediaRecorder.isTypeSupported(t)); window.__mime = mime;
+const stream = new MediaStream([...cv.captureStream(FPS).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+const mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5e6, audioBitsPerSecond: 192e3 }); const chunks = []; mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+await ac.resume(); const T0 = ac.currentTime + 0.3;
+// schedule sounds
+const filmA = ac.createBufferSource(); filmA.buffer = fb; const fg = ac.createGain(); filmA.connect(fg); fg.connect(dest); fg.connect(ac.destination);
+fg.gain.setValueAtTime(1, T0 + FILM - 0.6); fg.gain.linearRampToValueAtTime(0, T0 + FILM); filmA.start(T0, 0, FILM);
+for (const e of E) { if (e.kind === 'tap') play(S.tap, T0 + e.o + 0.03, { gain: 1 }); if (e.kind === 'bell') play(S.bell, T0 + e.o, { gain: 1 }) }
+{ const a = E.find(e => e.kind === 'typeStart'), b = E.find(e => e.kind === 'typeEnd'); if (a && b) play(S.type, T0 + a.o, { dur: Math.min(S.type.duration, b.o - a.o + 0.1), gain: 0.9, fade: 0.15 }) }
+mr.start(500);
+setTimeout(() => film.play(), Math.max(0, (T0 - ac.currentTime) * 1000));
+// draw
+const taps = E.filter(e => e.kind === 'tap');
+const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath() };
+let last = null, lastN = null, done = false;
+function drawApp(u, alpha = 1, dx = 0) {
+  const n = frameAt(srcAt(Math.max(0, u - FILM))); const b = cache.get(n) || last; if (!b) return; if (cache.get(n)) { last = b; lastN = n }
+  const c = camAt(u); g.save(); g.globalAlpha = alpha; g.translate(dx, 0);
+  g.setTransform(c.s, 0, 0, c.s, W / 2 - c.s * c.cx + dx, H / 2 - c.s * c.cy); g.drawImage(b, 0, 0, W, H);
+  // emphasis ring on the zoomed target
+  const k = [...camK].reverse().find(k => k.o <= u);
+  if (k && k.r && k.to.s > 1.05) { const p = Math.min(1, (u - k.o) / 0.5), q = 0.55 + 0.45 * Math.sin((u - k.o) * 5); const r = k.r, m = 8;
+    g.lineWidth = 6 / c.s; g.strokeStyle = `rgba(255,255,255,${0.85 * p * q})`; g.shadowColor = 'rgba(255,255,255,.9)'; g.shadowBlur = 24; rr(r.x * DPR - m, r.y * DPR - m, r.w * DPR + 2 * m, r.h * DPR + 2 * m, 30); g.stroke(); g.shadowBlur = 0 }
+  // taps
+  for (const t of taps) { const d = u - t.o; if (d < -0.05 || d > 0.7) continue; const x = t.x * DPR, y = t.y * DPR;
+    if (d < 0.28) { g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(x, y, 42 / c.s * Math.max(1, c.s * .8), 0, 7); g.fill() }
+    const p = Math.max(0, d) / 0.7; g.strokeStyle = `rgba(255,255,255,${0.9 * (1 - p)})`; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 40 + 90 * ease(p), 0, 7); g.stroke() }
+  g.restore();
+}
+function frame() {
+  if (done) return; const u = ac.currentTime - T0; if (u < 0) return;
+  const keep = want(u); for (const n of keep) load(n); if (lastN) keep.add(lastN); prune(keep);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  if (u < FILM - TR) { g.drawImage(film, 0, 0, W, H) }
+  else if (u < FILM) { const p = ease((u - (FILM - TR)) / TR); g.drawImage(film, W * p, 0, W, H); drawApp(u, 1, -W * (1 - p)) }
+  else if (u < TOTAL) drawApp(u)
+  else { done = true; mr.stop() }
+  window.__u = u;
+}
+setInterval(frame, 1000 / FPS / 2);
+mr.onstop = async () => { const blob = new Blob(chunks, { type: mime }); st('saving ' + (blob.size / 1e6).toFixed(1) + 'MB'); await fetch('/save?name=' + SAVE, { method: 'POST', body: blob }); st('done ' + mime) };
+</script></body></html>
