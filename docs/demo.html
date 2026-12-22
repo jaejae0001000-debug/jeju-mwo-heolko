@@ -1469,16 +1469,16 @@ lm.querySelectorAll('button[data-l]').forEach(b=>b.addEventListener('click',()=>
   e=>{gb.removeAttribute('aria-busy');const ua=navigator.userAgent;say(/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua)?'앱 안의 브라우저는 위치를 못 쓸 수 있어요 · Safari나 Chrome으로 열어 주세요':e.code!==1?'위치를 찾지 못했어요 · 휴대폰 위치 서비스가 켜져 있는지 확인하거나 아래에서 지역을 골라 주세요':/CriOS/.test(ua)?'위치 허용이 꺼져 있어요 · 아이폰 설정 › Chrome › 위치를 \'앱을 사용하는 동안\'으로 바꾸고, Chrome 주소창 왼쪽 아이콘에서도 위치를 허용해 주세요':/iPhone|iPad|iPod/.test(ua)?'위치 허용이 꺼져 있어요 · 설정 › 앱 › Safari › 위치를 \'묻기\'로, 개인정보 보호 및 보안 › 위치 서비스 › Safari 웹 사이트를 \'앱을 사용하는 동안\'으로 바꾼 뒤 이 페이지를 새로고침해 주세요':/Android/.test(ua)?'위치 허용이 꺼져 있어요 · 주소창 왼쪽 아이콘 › 권한 › 위치를 허용하고 휴대폰 위치도 켠 뒤 다시 눌러 주세요':'위치 허용이 꺼져 있어요 · 주소창 왼쪽 아이콘에서 위치를 허용한 뒤 다시 눌러 주세요')},
   {enableHighAccuracy:true,timeout:12000,maximumAge:60000})});
  /* 앱 화면이 보일 때 이미 현재 위치가 떠 있게, 영상이 나오는 동안 미리 찾아요. 처음 묻는 경우에는 앱이 보일 때 물어봐요.
-    ?demo=1 은 발표 시연용: 권한 창 없이 애월을 현재 위치로 써요 (메뉴에 시연용이라고 적어요) */
+    ?demo=1 은 발표 시연용: 위치를 이미 허용한 기기면 진짜 위치, 아니면 권한 창 없이 애월을 써요 (메뉴에 시연용이라고 적어요) */
  const DEMO=/[?&]demo=1(&|$)/.test(location.search)||/claude/.test(location.hostname),ln=el('locn');
  let asked=false;
- const auto0=()=>{if(asked)return;asked=true;let live=true;const old=ln.textContent,id0=loc,ok=()=>live&&!GEO&&loc===id0,back=()=>{lb.classList.remove('find');if(ok())ln.textContent=old;live=false};
+ const auto0=real=>{if(asked)return;asked=true;let live=true;const old=ln.textContent,id0=loc,ok=()=>live&&!GEO&&loc===id0,back=()=>{lb.classList.remove('find');if(ok())ln.textContent=old;live=false};
   const done=(c,msg)=>{const y=ok();lb.classList.remove('find');live=false;if(!y)return;setLoc(near(c),true,c);say(msg)};
-  if(DEMO){done(TOWN['애월'],'시연용 위치 · 제주시 애월읍 기준');return}
+  const aw=()=>done(TOWN['애월'],'시연용 위치 · 제주시 애월읍 기준');if(DEMO&&!real){aw();return}
   if(!navigator.geolocation)return;
   lb.addEventListener('click',back,{once:true});lb.classList.add('find');ln.textContent='위치 찾는 중…';
-  navigator.geolocation.getCurrentPosition(p=>{const c=[p.coords.latitude,p.coords.longitude];if(inJeju(c))done(c,'날씨는 '+LOC[near(c)].n+' 기준 · 장소는 실제 거리로 골랐어요 · 위치는 저장하지 않아요');else{back();say('지금 제주 밖이에요 · 아래에서 지역을 골라 주세요')}},back,{enableHighAccuracy:true,timeout:12000,maximumAge:60000})};
- const early=()=>{if(DEMO)auto0();else if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted')auto0()}).catch(()=>{})};
+  navigator.geolocation.getCurrentPosition(p=>{const c=[p.coords.latitude,p.coords.longitude];if(inJeju(c))done(c,'날씨는 '+LOC[near(c)].n+' 기준 · 장소는 실제 거리로 골랐어요 · 위치는 저장하지 않아요');else if(DEMO)aw();else{back();say('지금 제주 밖이에요 · 아래에서 지역을 골라 주세요')}},DEMO?aw:back,{enableHighAccuracy:true,timeout:DEMO?8000:12000,maximumAge:DEMO?600000:60000})};
+ const early=()=>{const no=()=>{if(DEMO)auto0(false)};if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted')auto0(true);else no()}).catch(no);else no()};
  document.readyState==='complete'?early():addEventListener('load',early,{once:true});
  const w0=setInterval(()=>{const m=document.querySelector('main');if(window.__intro||!m||m.inert||document.readyState!=='complete')return;clearInterval(w0);auto0()},100)}
 lm.addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);lb.focus()}});
