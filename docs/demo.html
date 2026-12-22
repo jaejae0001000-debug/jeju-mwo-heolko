@@ -543,6 +543,9 @@ html,body{overscroll-behavior-x:none}main{touch-action:pan-y}
 @keyframes pal{0%,100%{translate:0 0}50%{translate:-7px 0}}@keyframes par{0%,100%{translate:0 0}50%{translate:7px 0}}
 .flon .parr,.fset .parr{display:none}
 @media (prefers-reduced-motion:reduce){.parr.on .pa{animation:none}}
+.flm-go{position:absolute;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);height:52px;padding:0 24px 0 18px;border-radius:26px;display:flex;align-items:center;gap:8px;color:#fff;font-size:17px;font-weight:600;white-space:nowrap;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(30,20,10,.25);text-shadow:0 1px 6px rgba(30,20,10,.5);opacity:0;transition:opacity .3s;pointer-events:none}
+.flm-go svg{width:22px;height:22px;filter:drop-shadow(0 1px 4px rgba(30,20,10,.45))}
+.flm-p.first .flm-go{opacity:1}.flm-p.first .flm-b{opacity:0!important}
 </style>
 </head>
 <body><script>window.__intro=!/[?&]intro=0(&|$)/.test(location.search)</script>
@@ -1810,7 +1813,7 @@ const show=()=>{clearTimeout(ht);R.classList.remove('flon','fset');F.classList.a
 const go=n=>{n=Math.max(-1,Math.min(NP,n));if(n<0){const l=document.getElementById('locn');if(l)document.getElementById('cfgloc').textContent=l.textContent.trim()}const was=cur;cur=n;show();requestAnimationFrame(()=>pos(n,true));
  F.classList.toggle('in',n>0);F.inert=!(n>0);F.setAttribute('aria-hidden',n>0?'false':'true');CF.classList.toggle('in',n<0);CF.inert=!(n<0);CF.setAttribute('aria-hidden',n<0?'false':'true');M.inert=n!==0;
  V.forEach((v,i)=>{if(i!==n-1)v.pause()});
- if(n>0&&n!==was){const v=V[n-1];if(v.currentTime)v.currentTime=0;if(window.__introWait){window.__introWait=false;load(n-1);PS[n-1].classList.add('st')}else play(n-1)}
+ if(n>0&&n!==was){const v=V[n-1];if(v.currentTime)v.currentTime=0;if(window.__introWait){window.__introWait=false;load(n-1);const P=PS[n-1];P.classList.add('st','first');P.insertAdjacentHTML('beforeend','<div class="flm-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8c0 .9 1 1.5 1.8 1l10-6.4c.7-.5.7-1.5 0-2l-10-6.4c-.8-.5-1.8.1-1.8 1z"/></svg><span>오늘 제주 보러 가기</span></div>');V[n-1].addEventListener('play',()=>P.classList.remove('first'),{once:true})}else play(n-1)}
  ht=setTimeout(()=>{if(cur>0){R.classList.add('flon');CF.classList.remove('on')}else if(cur<0){R.classList.add('fset');F.classList.remove('on')}else{F.classList.remove('on');CF.classList.remove('on');R.classList.remove('fgo','fly');if(rz){rz=false;dispatchEvent(new Event('resize'))}}
   V.forEach((v,i)=>{if(i!==cur-1){if(v.currentTime)v.currentTime=0;PS[i].classList.remove('st','ld')}})},380)};
 addEventListener('resize',()=>{if(cur)rz=true});
