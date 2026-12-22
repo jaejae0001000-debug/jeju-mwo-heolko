@@ -1817,7 +1817,7 @@ if(matchMedia('(hover:none) and (pointer:coarse)').matches){const b=el('sbar');l
  document.addEventListener('click',e=>{if(cur&&!cur.contains(e.target))hide()},true)}
 const ro=new ResizeObserver(size);ro.observe(document.body);
 size();showNow();{let L0=null;try{L0=JSON.parse(localStorage.getItem(LKEY)||'null')}catch(_){}
- if(!DEMOU&&L0&&L0.d===new Date().toDateString()&&LOC[L0.loc]&&Array.isArray(L0.list)&&L0.list.length&&W[L0.k]){setLoc(L0.loc,false);const z=L0.st&&W[L0.st.sky]&&/^(day|dawn|dusk|night)$/.test(L0.st.t)?L0.st:toST(L0.k);HOLD={k:idOf(z),list:L0.list};if(L0.live===false){const q=Array.isArray(L0.sel)?L0.sel.filter(w=>/^(sun|cloud|rain|snow|wind|dusk|night)$/.test(w)).slice(0,2):[];if(q.length){liveOn=false;SEL=q}}set(liveOn?toST(autoSky()):z)}else set(toST(autoSky()))}
+ if(!DEMOU&&L0&&L0.d===new Date().toDateString()&&LOC[L0.loc]&&Array.isArray(L0.list)&&L0.list.length&&W[L0.k]){setLoc(L0.loc,false);const z=L0.st&&W[L0.st.sky]&&/^(day|dawn|dusk|night)$/.test(L0.st.t)?L0.st:toST(L0.k);HOLD={k:idOf(z),list:L0.list};if(L0.live===false){const q=Array.isArray(L0.sel)?L0.sel.filter(w=>/^(sun|cloud|rain|snow|wind|dusk|night)$/.test(w)).slice(0,2):[];if(q.length){liveOn=false;SEL=q}}set(liveOn?toST(autoSky()):z)}else if(DEMOU)set('sun');/* 발표용 주소는 맑음 미리보기로 시작 */else set(toST(autoSky()))}
 liveLoad();if(!rm)requestAnimationFrame(draw);
 }
 </script>
