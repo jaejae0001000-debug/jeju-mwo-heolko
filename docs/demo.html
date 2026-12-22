@@ -1460,7 +1460,7 @@ lm.querySelectorAll('button[data-l]').forEach(b=>b.addEventListener('click',()=>
 /* current location: asked once when the app first shows, or when tapped. used only on this screen for distance, never stored */
 {const gb=el('geob'),gs=el('geos'),say=t=>{gs.textContent=t},
  inJeju=c=>(c[0]>33.1&&c[0]<33.62&&c[1]>126.1&&c[1]<127)||(c[0]>33.9&&c[0]<34.05&&c[1]>126.2&&c[1]<126.4),
- near=c=>Object.keys(LOC).filter(id=>TOWN[LOCT[id]]).reduce((a,id)=>km(c,TOWN[LOCT[id]])<km(c,TOWN[LOCT[a]])?id:a,'aewol');
+ near=c=>Object.keys(LOC).filter(id=>id!=='all'&&TOWN[LOCT[id]]).reduce((a,id)=>km(c,TOWN[LOCT[id]])<km(c,TOWN[LOCT[a]])?id:a,'aewol');
  gb.addEventListener('click',()=>{if(!navigator.geolocation){say('이 브라우저는 위치를 못 써요 · 아래에서 지역을 골라 주세요');return}
   say('위치 찾는 중…');gb.setAttribute('aria-busy','true');
   navigator.geolocation.getCurrentPosition(p=>{gb.removeAttribute('aria-busy');const c=[p.coords.latitude,p.coords.longitude];
@@ -1468,16 +1468,19 @@ lm.querySelectorAll('button[data-l]').forEach(b=>b.addEventListener('click',()=>
    setLoc(near(c),true,c);say('날씨는 '+LOC[loc].n+' 기준 · 장소는 실제 거리로 골랐어요'+(p.coords.accuracy?' (정확도 약 '+(p.coords.accuracy<1000?Math.round(p.coords.accuracy)+'m':(p.coords.accuracy/1000).toFixed(1)+'km')+')':'')+' · 위치는 저장하지 않아요');menu(false);lb.focus({preventScroll:true})},
   e=>{gb.removeAttribute('aria-busy');const ua=navigator.userAgent;say(/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua)?'앱 안의 브라우저는 위치를 못 쓸 수 있어요 · Safari나 Chrome으로 열어 주세요':e.code!==1?'위치를 찾지 못했어요 · 휴대폰 위치 서비스가 켜져 있는지 확인하거나 아래에서 지역을 골라 주세요':/CriOS/.test(ua)?'위치 허용이 꺼져 있어요 · 아이폰 설정 › Chrome › 위치를 \'앱을 사용하는 동안\'으로 바꾸고, Chrome 주소창 왼쪽 아이콘에서도 위치를 허용해 주세요':/iPhone|iPad|iPod/.test(ua)?'위치 허용이 꺼져 있어요 · 설정 › 앱 › Safari › 위치를 \'묻기\'로, 개인정보 보호 및 보안 › 위치 서비스 › Safari 웹 사이트를 \'앱을 사용하는 동안\'으로 바꾼 뒤 이 페이지를 새로고침해 주세요':/Android/.test(ua)?'위치 허용이 꺼져 있어요 · 주소창 왼쪽 아이콘 › 권한 › 위치를 허용하고 휴대폰 위치도 켠 뒤 다시 눌러 주세요':'위치 허용이 꺼져 있어요 · 주소창 왼쪽 아이콘에서 위치를 허용한 뒤 다시 눌러 주세요')},
   {enableHighAccuracy:true,timeout:12000,maximumAge:60000})});
- /* 앱이 처음 보일 때 현재 위치부터 찾아요. ?demo=1 은 발표 시연용: 권한 창 없이 애월을 현재 위치로 써요 (메뉴에 시연용이라고 적어요) */
+ /* 앱 화면이 보일 때 이미 현재 위치가 떠 있게, 영상이 나오는 동안 미리 찾아요. 처음 묻는 경우에는 앱이 보일 때 물어봐요.
+    ?demo=1 은 발표 시연용: 권한 창 없이 애월을 현재 위치로 써요 (메뉴에 시연용이라고 적어요) */
  const DEMO=/[?&]demo=1(&|$)/.test(location.search)||/claude/.test(location.hostname),ln=el('locn');
- const auto0=()=>{let live=true;const old=ln.textContent,id0=loc,ok=()=>live&&!GEO&&loc===id0,back=()=>{lb.classList.remove('find');if(ok())ln.textContent=old;live=false};
-  lb.addEventListener('click',back,{once:true});
-  const find=()=>{lb.classList.add('find');ln.textContent='위치 찾는 중…'};
+ let asked=false;
+ const auto0=()=>{if(asked)return;asked=true;let live=true;const old=ln.textContent,id0=loc,ok=()=>live&&!GEO&&loc===id0,back=()=>{lb.classList.remove('find');if(ok())ln.textContent=old;live=false};
   const done=(c,msg)=>{const y=ok();lb.classList.remove('find');live=false;if(!y)return;setLoc(near(c),true,c);say(msg)};
-  if(DEMO){find();setTimeout(()=>done(TOWN['애월'],'시연용 위치 · 제주시 애월읍 기준'),1500);return}
+  if(DEMO){done(TOWN['애월'],'시연용 위치 · 제주시 애월읍 기준');return}
   if(!navigator.geolocation)return;
-  find();navigator.geolocation.getCurrentPosition(p=>{const c=[p.coords.latitude,p.coords.longitude];if(inJeju(c))done(c,'날씨는 '+LOC[near(c)].n+' 기준 · 장소는 실제 거리로 골랐어요 · 위치는 저장하지 않아요');else{back();say('지금 제주 밖이에요 · 아래에서 지역을 골라 주세요')}},back,{enableHighAccuracy:true,timeout:12000,maximumAge:60000})};
- const w0=setInterval(()=>{const m=document.querySelector('main');if(window.__intro||!m||m.inert||document.readyState!=='complete')return;clearInterval(w0);setTimeout(auto0,500)},200)}
+  lb.addEventListener('click',back,{once:true});lb.classList.add('find');ln.textContent='위치 찾는 중…';
+  navigator.geolocation.getCurrentPosition(p=>{const c=[p.coords.latitude,p.coords.longitude];if(inJeju(c))done(c,'날씨는 '+LOC[near(c)].n+' 기준 · 장소는 실제 거리로 골랐어요 · 위치는 저장하지 않아요');else{back();say('지금 제주 밖이에요 · 아래에서 지역을 골라 주세요')}},back,{enableHighAccuracy:true,timeout:12000,maximumAge:60000})};
+ const early=()=>{if(DEMO)auto0();else if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted')auto0()}).catch(()=>{})};
+ document.readyState==='complete'?early():addEventListener('load',early,{once:true});
+ const w0=setInterval(()=>{const m=document.querySelector('main');if(window.__intro||!m||m.inert||document.readyState!=='complete')return;clearInterval(w0);auto0()},100)}
 lm.addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);lb.focus()}});
 document.addEventListener('click',e=>{if(!lm.hidden&&!lm.contains(e.target))menu(false)});
 setLoc('aewol',false);
