@@ -536,9 +536,16 @@ html,body{overscroll-behavior-x:none}main{touch-action:pan-y}
 .fset main,.fset #agent,.fset #agtip{visibility:hidden}
 .flon main,.flon>body>canvas,.flon #agent,.flon #agtip{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.fgo .flm-t,.fgo main,.fgo body>canvas,.fgo #agent,.fgo #agtip{transition:none!important}}
+.parr .pa{position:fixed;top:50%;z-index:4;width:44px;height:64px;margin-top:-32px;border:0;padding:0;background:none;box-shadow:none;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s;display:grid;place-items:center}
+.parr .pa svg{width:34px;height:34px;fill:none;stroke:rgba(255,255,255,.85);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+.parr .l{left:max(4px,calc(50vw - 300px))}.parr .r{right:max(4px,calc(50vw - 300px))}
+.parr.on .pa{opacity:1;pointer-events:auto}.parr.on .l{animation:pal 1.6s ease-in-out infinite}.parr.on .r{animation:par 1.6s ease-in-out infinite}
+@keyframes pal{0%,100%{translate:0 0}50%{translate:-7px 0}}@keyframes par{0%,100%{translate:0 0}50%{translate:7px 0}}
+.flon .parr,.fset .parr{display:none}
+@media (prefers-reduced-motion:reduce){.parr.on .pa{animation:none}}
 </style>
 </head>
-<body>
+<body><script>window.__intro=!/[?&]intro=0(&|$)/.test(location.search)</script>
 <canvas id="cv" aria-hidden="true"></canvas>
 <main><div class="col">
  <header class="brand"><h1>오늘 제주<br>뭐 헐코?</h1><p>지금 여기, 날씨가 허락하는<br>제주 자연을 골라 주는 AI&nbsp;가이드</p></header>
@@ -597,7 +604,7 @@ html,body{overscroll-behavior-x:none}main{touch-action:pan-y}
 <div id="sbar" aria-hidden="true"></div>
 <div class="agtip" id="agtip" role="status" hidden><i class="tg" aria-hidden="true"></i><svg aria-hidden="true"></svg><b>궁금한 건 물어보세요</b><span>AI 가이드 · 눌러서 대화해요</span></div>
 <div class="msb" id="msb"></div>
-<div class="cfg" id="cfg" aria-hidden="true" inert><div class="cfg-in"><h2 class="cfg-h">설정</h2><div class="cfg-g"><button type="button" class="glass cfg-c" data-demo><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><b>지역</b><span id="cfgloc">제주시 애월읍</span></button><button type="button" class="glass cfg-c" data-demo><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h7"/><path d="M9 3v2c0 4.42-2.24 8-5 8"/><path d="M5 9c0 2.14 2.95 3.91 6.7 4"/><path d="M12 20l4-9 4 9"/><path d="M19.1 18h-6.2"/></svg><b>언어</b><span>한국어</span></button></div><div class="cfg-s">화면</div><button type="button" class="glass cfg-r" data-demo><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l5-12 5 12"/><path d="M5.7 14h6.6"/><circle cx="18.5" cy="16" r="2.5" fill="currentColor" stroke="none"/></svg><span>글자 색</span><span class="cfg-v"><i aria-hidden="true"></i>흰색</span></button><div class="cfg-s">기록</div><button type="button" class="glass cfg-r" data-demo><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9"/><path d="M12 12v8M9 15l3-3 3 3"/></svg><span>로그인 · 준비 중</span></button><div class="cfg-t" id="cfgt" role="status" aria-live="polite"></div></div></div><div class="flm" id="flm" aria-hidden="true" inert><div class="flm-t"><section class="flm-p" data-src="film-sunny.mp4" aria-label="맑음 버전 영상"><canvas width="36" height="64" aria-hidden="true"></canvas><video playsinline webkit-playsinline preload="none" disablepictureinpicture></video><div class="flm-b" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8c-.7-.5-1.6 0-1.6.8z"/></svg></div><button class="flm-s" type="button" hidden>소리 켜기</button></section><section class="flm-p" data-src="film-magazine.mp4" aria-label="자막 넣은 맑음 버전 영상"><canvas width="36" height="64" aria-hidden="true"></canvas><video playsinline webkit-playsinline preload="none" disablepictureinpicture></video><div class="flm-b" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8c-.7-.5-1.6 0-1.6.8z"/></svg></div><button class="flm-s" type="button" hidden>소리 켜기</button></section></div></div>
+<div class="cfg" id="cfg" aria-hidden="true" inert><div class="cfg-in"><h2 class="cfg-h">설정</h2><div class="cfg-g"><button type="button" class="glass cfg-c" data-demo><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><b>지역</b><span id="cfgloc">제주시 애월읍</span></button><button type="button" class="glass cfg-c" data-demo><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h7"/><path d="M9 3v2c0 4.42-2.24 8-5 8"/><path d="M5 9c0 2.14 2.95 3.91 6.7 4"/><path d="M12 20l4-9 4 9"/><path d="M19.1 18h-6.2"/></svg><b>언어</b><span>한국어</span></button></div><div class="cfg-s">화면</div><button type="button" class="glass cfg-r" data-demo><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l5-12 5 12"/><path d="M5.7 14h6.6"/><circle cx="18.5" cy="16" r="2.5" fill="currentColor" stroke="none"/></svg><span>글자 색</span><span class="cfg-v"><i aria-hidden="true"></i>흰색</span></button><div class="cfg-s">기록</div><button type="button" class="glass cfg-r" data-demo><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9"/><path d="M12 12v8M9 15l3-3 3 3"/></svg><span>로그인 · 준비 중</span></button><div class="cfg-t" id="cfgt" role="status" aria-live="polite"></div></div></div><div class="flm" id="flm" aria-hidden="true" inert><div class="flm-t"><section class="flm-p" data-src="film-magazine-hd.mp4" aria-label="자막 넣은 맑음 버전 영상"><canvas width="36" height="64" aria-hidden="true"></canvas><video playsinline webkit-playsinline preload="none" disablepictureinpicture></video><div class="flm-b" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8c-.7-.5-1.6 0-1.6.8z"/></svg></div><button class="flm-s" type="button" hidden>소리 켜기</button></section></div></div>
 <div class="msheet" id="mapsheet" role="dialog" aria-modal="true" aria-label="추천 동선 지도" aria-hidden="true" inert>
  <div class="grab" aria-hidden="true"></div>
  <div class="mh" id="mh"><div class="mt"><b>추천 동선</b><span id="msum"></span></div>
@@ -1763,8 +1770,10 @@ const tipShape=cx=>{const w=tip.offsetWidth,h=tip.offsetHeight,R=18,T=12,t=8,up=
  v.innerHTML=`<defs><filter id="tsh" x="-30%" y="-50%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><mask id="tsm" maskUnits="userSpaceOnUse" x="-60" y="-60" width="${w+120}" height="${h+160}"><rect x="-60" y="-60" width="${w+120}" height="${h+160}" fill="#fff"/><path d="${d}" fill="#000"/></mask></defs><g mask="url(#tsm)"><path d="${d}" transform="translate(0 7)" fill="rgba(0,0,0,.2)" filter="url(#tsh)"/></g><path d="${d}" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1"/>`};
 const tipPos=()=>{const r=a.getBoundingClientRect(),w=tip.offsetWidth,l=Math.min(Math.max(8,r.left+r.width/2-w+32),innerWidth-w-8);tip.style.left=l+'px';{const up=r.bottom+12+tip.offsetHeight>innerHeight-8;tip.classList.toggle('up',up);tip.style.top=(up?r.top-12-tip.offsetHeight:r.bottom+12)+'px'}tipShape(r.left+r.width/2-l)};
 
-const tipHide=(done)=>{clearTimeout(tipT);tip.classList.remove('on');setTimeout(()=>{tip.hidden=true},400);if(done)try{localStorage.setItem('agentTip','1')}catch(_){}};
-if(!tipSeen())setTimeout(()=>{tip.hidden=false;tipPos();requestAnimationFrame(()=>tip.classList.add('on'));addEventListener('pointerdown',e=>{if(!tip.hidden&&!a.contains(e.target))tipHide(false)},{capture:true,once:true})},900);
+const tipHide=(done)=>{clearTimeout(tipT);tip.classList.remove('on');dispatchEvent(new Event('tiphide'));setTimeout(()=>{tip.hidden=true},400);if(done)try{localStorage.setItem('agentTip','1')}catch(_){}};
+const tipShow=()=>{tip.hidden=false;tipPos();requestAnimationFrame(()=>tip.classList.add('on'));dispatchEvent(new Event('tipshow'));addEventListener('pointerdown',e=>{if(!tip.hidden&&!a.contains(e.target))tipHide(false)},{capture:true,once:true})};
+if(!tipSeen()&&!window.__intro)setTimeout(tipShow,900);
+addEventListener('introdone',()=>{if(tip.hidden)tipShow()});
 a.addEventListener('pointerdown',()=>{if(!tip.hidden)tipHide(true)});a.addEventListener('click',()=>{try{localStorage.setItem('agentTip','1')}catch(_){}});
 addEventListener('resize',()=>{if(!tip.hidden)tipPos()});
 addEventListener('resize',()=>{if(!moved())agentSun();else if(a.style.left)place(a.offsetLeft,a.offsetTop)});}
@@ -1825,10 +1834,17 @@ addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;if(cur&&
 SB.forEach((b,i)=>b.addEventListener('click',()=>{V[i].muted=false;b.hidden=true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur>0)V[cur-1].pause()});
 /* 시연용 주소(?intro): 앱을 열면 맑음 영상이 바로 나오고, 끝나면 맑은 날 앱으로 넘어가요. ?intro=18 처럼 쓰면 18초에서 끝내요 */
-{const IQ=new URLSearchParams(location.search).get('intro');if(IQ!==null){const lim=parseFloat(IQ)||0,v=V[0];let fin=false;
-const end=()=>{if(fin||cur!==1)return;fin=true;go(0);setTimeout(()=>{const b=document.getElementById('w-sun');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()},60)};
+{const IQ=new URLSearchParams(location.search).get('intro');if(window.__intro){const lim=parseFloat(IQ)||0,v=V[0];let fin=false;
+const done=()=>{window.__intro=false;setTimeout(()=>dispatchEvent(new Event('introdone')),450)};
+const end=()=>{if(fin||cur!==1)return;fin=true;go(0);done();setTimeout(()=>{const b=document.getElementById('w-sun');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()},60)};
+let st=false;const wt=setInterval(()=>{if(cur===1)st=true;else if(st&&!fin){fin=true;clearInterval(wt);if(cur===0)done();else window.__intro=false}if(fin)clearInterval(wt)},200);
 v.addEventListener('ended',end);if(lim>0)v.addEventListener('timeupdate',()=>{if(v.currentTime>=lim)end()});
 const start=()=>go(1);document.readyState==='complete'?start():addEventListener('load',start,{once:true})}}
+
+/* 말풍선이 뜰 때 양옆에 다른 페이지가 있다고 알려 주는 흰 화살표 */
+{const A=document.createElement('div');A.className='parr';A.innerHTML='<button type="button" class="pa l" aria-label="영상 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="pa r" aria-label="설정 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>';document.body.appendChild(A);
+const off=()=>A.classList.remove('on');addEventListener('tipshow',()=>{if(cur===0)A.classList.add('on')});addEventListener('tiphide',()=>setTimeout(off,350));
+A.querySelector('.l').addEventListener('click',e=>{e.stopPropagation();off();go(1)});A.querySelector('.r').addEventListener('click',e=>{e.stopPropagation();off();go(-1)});}
 })();
 </script>
 </body>
